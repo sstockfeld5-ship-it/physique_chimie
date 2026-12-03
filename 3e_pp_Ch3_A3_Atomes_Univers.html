@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Activité 4 : Les atomes dans l'Univers — 3ème</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES & PALETTE SCIENTIFIQUE CLAIRE OPTIMISÉE TABLETTE
+       ========================================================================== */
+    :root {
+      --bg-page: #F4F7FB;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EEF3F9;
+      --bg-canvas: #0B132B;
+      --navy: #1E3A5F;
+      --navy-dark: #132742;
+      --teal: #0F766E;
+      --teal-light: #E6F7F5;
+      --teal-border: #5EEAD4;
+      --blue-accent: #0284C7;
+      --gold: #D97706;
+      --gold-bg: #FEF3C7;
+      --text-main: #1E293B;
+      --text-muted: #475569;
+      --border-soft: #DCE4EE;
+      --success: #059669;
+      --success-bg: #ECFDF5;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 4px 16px rgba(30, 58, 95, 0.07);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button, select {
+      font-family: inherit;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       2. BARRE SUPÉRIEURE COMPACTE ET FIXE (STICKY) + SAFE AREAS iOS
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+      padding-top: max(0.6rem, env(safe-area-inset-top));
+      padding-bottom: 0.6rem;
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+      box-shadow: 0 2px 10px rgba(30, 58, 95, 0.06);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .header-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Chronomètre 40 minutes */
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--navy);
+      min-width: 54px;
+      text-align: center;
+    }
+
+    .timer-btn {
+      min-height: 40px;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: background 0.15s;
+    }
+
+    .timer-btn.primary {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .btn-help {
+      min-height: 48px;
+      padding: 0.55rem 1.05rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--blue-accent);
+      background: #E0F2FE;
+      color: #0369A1;
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* ==========================================================================
+       3. NAVIGATION EN 4 GRANDS ONGLETS TACTILES
+       ========================================================================== */
+    .steps-nav-wrap {
+      max-width: 1320px;
+      margin: 0.9rem auto 0.5rem;
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+    }
+
+    .steps-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+    }
+
+    .step-tab {
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.85rem;
+      color: var(--text-muted);
+      text-align: left;
+      box-shadow: 0 2px 6px rgba(30, 58, 95, 0.04);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .step-tab.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(30, 58, 95, 0.22);
+    }
+
+    .step-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .step-tab.active .step-badge {
+      background: #38BDF8;
+      color: var(--navy-dark);
+    }
+
+    .step-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .step-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      line-height: 1.2;
+    }
+
+    .step-time {
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-top: 0.1rem;
+    }
+
+    /* ==========================================================================
+       4. CONTENEUR PRINCIPAL, BANDEAU PAS À PAS & GRILLE PORTRAIT/PAYSAGE
+       ========================================================================== */
+    .main-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding-top: 0.5rem;
+      padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+    }
+
+    .step-panel {
+      display: none;
+    }
+
+    .step-panel.active {
+      display: block;
+    }
+
+    /* Bandeau vert clair très directif "À faire pas à pas sur la tablette" */
+    .directive-banner {
+      background: var(--teal-light);
+      border: 2px solid var(--teal-border);
+      border-left: 7px solid var(--teal);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .directive-title {
+      font-size: 1.02rem;
+      font-weight: 900;
+      color: var(--teal);
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .directive-steps {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.25rem;
+    }
+
+    .directive-steps li {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #134E4A;
+    }
+
+    .dir-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.86rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Grille adaptative : 1 colonne en portrait, 2 colonnes équilibrées en paysage */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+    }
+
+    @media (min-width: 960px) {
+      .layout-grid.two-cols {
+        grid-template-columns: 1.15fr 1fr;
+        align-items: start;
+      }
+      .layout-grid.two-cols-equal {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 2px solid var(--bg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    /* ==========================================================================
+       5. BOUTONS TACTILES GÉNÉREUX (MIN 48-54px)
+       ========================================================================== */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .btn-touch {
+      min-height: 50px;
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-soft);
+      background: var(--bg-subtle);
+      color: var(--navy);
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-touch.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .btn-primary {
+      min-height: 52px;
+      padding: 0.7rem 1.35rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--teal);
+      color: #FFFFFF;
+      font-size: 1rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    }
+
+    .btn-accent {
+      min-height: 52px;
+      padding: 0.7rem 1.35rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 1rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-outline {
+      min-height: 50px;
+      padding: 0.65rem 1.15rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--navy);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    /* Barre de navigation en bas de chaque étape */
+    .step-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-top: 1.35rem;
+      padding-top: 1.1rem;
+      border-top: 2px solid var(--border-soft);
+    }
+
+    .step-footer .btn-primary,
+    .step-footer .btn-outline {
+      min-height: 54px;
+      padding: 0.8rem 1.45rem;
+      font-size: 1.02rem;
+    }
+
+    /* ==========================================================================
+       6. CANVAS SPATIAUX HAUTE DÉFINITION
+       ========================================================================== */
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 280px;
+      background: var(--bg-canvas);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid #1E293B;
+      margin-bottom: 0.9rem;
+    }
+
+    .canvas-box.fusion-box {
+      height: 240px;
+    }
+
+    .canvas-box.supernova-box {
+      height: 340px;
+      margin-bottom: 0;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      border-bottom: none;
+      touch-action: pan-y; /* Permet le swipe horizontal sur tablette */
+    }
+
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      width: fit-content;
+      max-width: calc(100% - 20px);
+      background: rgba(11, 19, 43, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #F8FAFC;
+      padding: 0.38rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       7. ÉTAPE 1 : ENCADRÉS DOC. 1 & ÉQUATION DE FUSION
+       ========================================================================== */
+    .doc-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .doc-cards {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .doc-card {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.05rem;
+    }
+
+    .doc-card-head {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 0.45rem;
+    }
+
+    .doc-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.92rem;
+      flex-shrink: 0;
+    }
+
+    .doc-card p {
+      font-size: 1.02rem;
+      color: var(--text-main);
+    }
+
+    .equation-box {
+      background: #ECFDF5;
+      border: 2px solid var(--success);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #065F46;
+      letter-spacing: 0.2px;
+      transition: opacity 0.25s;
+    }
+
+    /* ==========================================================================
+       8. ÉTAPE 2 : EXPLORATEUR & COMPARATEUR DES 6 MILIEUX
+       ========================================================================== */
+    .env-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .env-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .env-btn {
+      min-height: 54px;
+      padding: 0.7rem 0.6rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-soft);
+      background: var(--bg-subtle);
+      color: var(--navy);
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      text-align: center;
+    }
+
+    .env-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(30, 58, 95, 0.2);
+    }
+
+    .chart-panel {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1.05rem;
+    }
+
+    .chart-heading {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--navy);
+      margin-bottom: 0.9rem;
+    }
+
+    .bar-row {
+      margin-bottom: 0.85rem;
+    }
+
+    .bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .bar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.3rem;
+      font-size: 0.98rem;
+    }
+
+    .bar-label {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .badge-top {
+      background: var(--gold-bg);
+      color: #92400E;
+      border: 1.5px solid #F59E0B;
+      font-size: 0.8rem;
+      font-weight: 900;
+      padding: 0.12rem 0.55rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .bar-pct {
+      font-weight: 900;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-track {
+      height: 18px;
+      background: #DCE4EE;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .compare-selects {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .select-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 0.3rem;
+    }
+
+    .touch-select {
+      width: 100%;
+      min-height: 50px;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--navy);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .compare-cols {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 720px) {
+      .compare-cols {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       9. ÉTAPE 3 : COUP DE POUCE & SCHÉMA SEL MARIN
+       ========================================================================== */
+    .hint-card {
+      background: #EFF6FF;
+      border: 2px solid #93C5FD;
+      border-left: 6px solid var(--blue-accent);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+    }
+
+    .hint-head {
+      font-size: 0.92rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #0369A1;
+      margin-bottom: 0.35rem;
+    }
+
+    .hint-card p {
+      font-size: 1.04rem;
+      color: #0F172A;
+    }
+
+    .salt-block {
+      background: #F0FDF4;
+      border: 2px solid #86EFAC;
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      margin-top: 0.5rem;
+    }
+
+    .salt-block h3 {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #166534;
+      margin-bottom: 0.7rem;
+    }
+
+    .salt-svg-box {
+      background: #0B132B;
+      border-radius: var(--radius-sm);
+      padding: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .salt-points {
+      list-style: none;
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .salt-points li {
+      background: #FFFFFF;
+      border: 1px solid #BBF7D0;
+      border-left: 5px solid var(--success);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.9rem;
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       10. ÉTAPE 4 : SUPERNOVA HD + CONTRÔLES TACTILES + FLASH CHECK
+       ========================================================================== */
+    .sn-text-card {
+      background: var(--navy);
+      color: #FFFFFF;
+      border: 2px solid #1E293B;
+      border-top: 4px solid #F59E0B;
+      border-bottom-left-radius: var(--radius-md);
+      border-bottom-right-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .sn-phase-label {
+      font-size: 0.98rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #FCD34D;
+      margin-bottom: 0.4rem;
+    }
+
+    .sn-phase-text {
+      font-size: 1.12rem;
+      line-height: 1.55;
+      color: #F8FAFC;
+      min-height: 3.4rem;
+    }
+
+    .sn-progress-track {
+      margin-top: 0.85rem;
+      height: 9px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .sn-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38BDF8, #FBBF24);
+      transition: width 0.12s linear;
+    }
+
+    .sn-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .sn-pace-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .sn-timeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .sn-tl-btn {
+      min-height: 52px;
+      padding: 0.45rem 0.35rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-soft);
+      background: var(--bg-subtle);
+      color: var(--navy);
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .sn-tl-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* Quiz Flash Check */
+    .quiz-card {
+      background: #FFFFFF;
+      border: 2px solid #C4B5FD;
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #EDE9FE;
+    }
+
+    .quiz-score-big {
+      background: var(--gold-bg);
+      border: 2px solid #F59E0B;
+      color: #92400E;
+      font-size: 1.15rem;
+      font-weight: 900;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+    }
+
+    .qcm-block {
+      margin-bottom: 1.15rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .qcm-block:last-of-type {
+      margin-bottom: 0.9rem;
+      border-bottom: none;
+    }
+
+    .qcm-question {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 0.65rem;
+    }
+
+    .qcm-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+    }
+
+    @media (min-width: 640px) {
+      .qcm-options {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .qcm-options.two-opts {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .qcm-btn {
+      min-height: 52px;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-soft);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .qcm-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065F46;
+    }
+
+    .qcm-btn.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #991B1B;
+    }
+
+    .qcm-feedback {
+      margin-top: 0.45rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      min-height: 1.4rem;
+    }
+
+    /* ==========================================================================
+       11. MODALE AIDE : SYMBOLES CHIMIQUES (18 ÉLÉMENTS DU DOC. 2)
+       ========================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: #FFFFFF;
+      border-radius: var(--radius-lg);
+      max-width: 860px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 1.25rem;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--bg-subtle);
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .gloss-card {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.75rem;
+    }
+
+    .gloss-sym {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #0B132B;
+      flex-shrink: 0;
+    }
+
+    .gloss-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .gloss-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--navy);
+    }
+
+    .gloss-z {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       12. ADAPTATIONS PETITS ÉCRANS / PORTRAIT
+       ========================================================================== */
+    @media (max-width: 720px) {
+      .steps-nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .compare-selects {
+        grid-template-columns: 1fr;
+      }
+      .sn-timeline {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .canvas-box.supernova-box {
+        height: 290px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       BARRE SUPÉRIEURE FIXE (STICKY)
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-title">🌌 Les atomes dans l'Univers — 3ème</div>
+
+      <div class="header-tools">
+        <div class="timer-box" aria-label="Chronomètre de 40 minutes">
+          <span>⏱️</span>
+          <span id="timer-display" class="timer-display">40:00</span>
+          <button id="btn-timer-toggle" class="timer-btn primary" type="button">Démarrer</button>
+          <button id="btn-timer-reset" class="timer-btn" type="button">Réinitialiser</button>
+        </div>
+
+        <button id="btn-open-glossary" class="btn-help" type="button">📖 Aide : Symboles chimiques</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       BARRE DE NAVIGATION EN 4 GRANDS ONGLETS TACTILES
+       ====================================================================== -->
+  <nav class="steps-nav-wrap" aria-label="Étapes de l'activité">
+    <div class="steps-nav">
+      <button class="step-tab active" data-step="1" type="button">
+        <span class="step-badge">1</span>
+        <span class="step-meta">
+          <span class="step-name">Étape 1</span>
+          <span class="step-time">10 min • Origine</span>
+        </span>
+      </button>
+
+      <button class="step-tab" data-step="2" type="button">
+        <span class="step-badge">2</span>
+        <span class="step-meta">
+          <span class="step-name">Étape 2</span>
+          <span class="step-time">12 min • Milieux</span>
+        </span>
+      </button>
+
+      <button class="step-tab" data-step="3" type="button">
+        <span class="step-badge">3</span>
+        <span class="step-meta">
+          <span class="step-name">Étape 3</span>
+          <span class="step-time">10 min • Molécules</span>
+        </span>
+      </button>
+
+      <button class="step-tab" data-step="4" type="button">
+        <span class="step-badge">4</span>
+        <span class="step-meta">
+          <span class="step-name">Étape 4</span>
+          <span class="step-time">8 min • Supernova</span>
+        </span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================
+       CONTENU DES 4 ÉTAPES
+       ====================================================================== -->
+  <main class="main-container">
+
+    <!-- ====================================================================
+         ÉTAPE 1 : D'OÙ VIENNENT LES ÉLÉMENTS CHIMIQUES ? (10 min)
+         ==================================================================== -->
+    <section id="step-1" class="step-panel active">
+      <div class="directive-banner">
+        <div class="directive-title">📋 À faire pas à pas sur la tablette :</div>
+        <ol class="directive-steps">
+          <li><span class="dir-num">1</span> Lis les 2 encadrés numérotés.</li>
+          <li><span class="dir-num">2</span> Appuie sur « 1. Big Bang » puis « 2. Étoiles ».</li>
+          <li><span class="dir-num">3</span> Réponds aux questions <strong>Q1 et Q2</strong> sur ta feuille.</li>
+          <li><span class="dir-num">4</span> Descends au « Simulateur de fusion » et lance la fusion pour répondre à <strong>Q3</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="layout-grid two-cols">
+        <!-- Bloc gauche : Doc. 1 + Animation Big Bang / Étoiles -->
+        <div class="card">
+          <div class="card-title">
+            <span>🌌 D'où viennent les éléments chimiques ?</span>
+          </div>
+
+          <div class="doc-cards">
+            <div class="doc-card">
+              <div class="doc-card-head">
+                <span class="doc-num">1</span>
+                <span>Le Big Bang (il y a 13,8 milliards d'années)</span>
+              </div>
+              <p>
+                Des protons et des neutrons se regroupent pour former les <strong>2 premiers éléments simples</strong> : l'<strong>Hydrogène (H)</strong> et l'<strong>Hélium (He)</strong>.
+              </p>
+            </div>
+
+            <div class="doc-card">
+              <div class="doc-card-head">
+                <span class="doc-num">2</span>
+                <span>Plus de 100 millions d'années plus tard</span>
+              </div>
+              <p>
+                Au cœur des <strong>étoiles</strong>, les <strong>éléments plus lourds</strong> (Carbone C, Azote N, Oxygène O, Bore B…) se forment par <strong>fusion nucléaire</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btn-s1-bb" class="btn-touch active" type="button">1. Big Bang</button>
+            <button id="btn-s1-stars" class="btn-touch" type="button">2. Étoiles</button>
+          </div>
+
+          <div class="canvas-box">
+            <canvas id="canvas-s1-origin"></canvas>
+            <div id="s1-origin-pill" class="canvas-pill">1. Big Bang : formation de l'Hydrogène (H) et de l'Hélium (He)</div>
+          </div>
+        </div>
+
+        <!-- Bloc droit : Simulateur de fusion nucléaire -->
+        <div class="card">
+          <div class="card-title">
+            <span>⚡ Simulateur de fusion nucléaire</span>
+          </div>
+
+          <p style="margin-bottom:0.85rem; color:var(--text-muted); font-size:0.98rem;">
+            Au cœur d'une étoile, un noyau de <strong>Carbone-12</strong> et un noyau d'<strong>Hélium-4</strong> fusionnent pour former un nouvel élément.
+          </p>
+
+          <div class="btn-row">
+            <button id="btn-fusion-go" class="btn-primary" type="button">⚡ Lancer la fusion nucléaire</button>
+            <button id="btn-fusion-reset" class="btn-outline" type="button">↻ Rejouer</button>
+          </div>
+
+          <div class="canvas-box fusion-box">
+            <canvas id="canvas-s1-fusion"></canvas>
+          </div>
+
+          <div id="fusion-eq-box" class="equation-box" style="opacity:0.45;">
+            ¹²C (Carbone) + ⁴He (Hélium) → ?
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <span></span>
+        <button class="btn-primary" data-goto="2" type="button">Passer à l'Étape suivante →</button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ÉTAPE 2 : OÙ TROUVE-T-ON LES ÉLÉMENTS DANS L'UNIVERS ? (12 min)
+         ==================================================================== -->
+    <section id="step-2" class="step-panel">
+      <div class="directive-banner">
+        <div class="directive-title">📋 À faire pas à pas sur la tablette :</div>
+        <ol class="directive-steps">
+          <li><span class="dir-num">1</span> Appuie sur « Univers », « Soleil », puis « Atmosphère terrestre » pour répondre à <strong>Q4 et Q5</strong>.</li>
+          <li><span class="dir-num">2</span> Repère le badge doré <strong>« ★ N°1 »</strong>.</li>
+          <li><span class="dir-num">3</span> Appuie sur « Comparer 2 milieux » (Terre et Soleil) pour répondre à <strong>Q6</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>📊 Composition des milieux (en pourcentage)</span>
+          <div class="btn-row" style="margin-bottom:0;">
+            <button id="btn-mode-explore" class="btn-touch active" type="button">🔍 Explorer 1 milieu</button>
+            <button id="btn-mode-compare" class="btn-touch" type="button">⚖️ Comparer 2 milieux</button>
+          </div>
+        </div>
+
+        <!-- Mode Explorer 1 milieu -->
+        <div id="s2-explore-view">
+          <div class="env-grid">
+            <button class="env-btn active" data-env="univers" type="button">🌌 Univers</button>
+            <button class="env-btn" data-env="soleil" type="button">☀️ Soleil</button>
+            <button class="env-btn" data-env="terre" type="button">🌍 Terre</button>
+            <button class="env-btn" data-env="atmosphere" type="button">🌬️ Atmosphère terrestre</button>
+            <button class="env-btn" data-env="mer" type="button">🌊 Eau de mer</button>
+            <button class="env-btn" data-env="humain" type="button">🧬 Corps humain</button>
+          </div>
+
+          <div class="chart-panel">
+            <div id="single-chart-title" class="chart-heading">🌌 Univers</div>
+            <div id="single-chart-bars"></div>
+          </div>
+        </div>
+
+        <!-- Mode Comparer 2 milieux (Terre vs Soleil par défaut) -->
+        <div id="s2-compare-view" style="display:none;">
+          <div class="compare-selects">
+            <div>
+              <label for="cmp-sel-a" class="select-label">Milieu de gauche :</label>
+              <select id="cmp-sel-a" class="touch-select">
+                <option value="terre" selected>🌍 Terre</option>
+                <option value="soleil">☀️ Soleil</option>
+                <option value="univers">🌌 Univers</option>
+                <option value="atmosphere">🌬️ Atmosphère terrestre</option>
+                <option value="mer">🌊 Eau de mer</option>
+                <option value="humain">🧬 Corps humain</option>
+              </select>
+            </div>
+            <div>
+              <label for="cmp-sel-b" class="select-label">Milieu de droite :</label>
+              <select id="cmp-sel-b" class="touch-select">
+                <option value="soleil" selected>☀️ Soleil</option>
+                <option value="terre">🌍 Terre</option>
+                <option value="univers">🌌 Univers</option>
+                <option value="atmosphere">🌬️ Atmosphère terrestre</option>
+                <option value="mer">🌊 Eau de mer</option>
+                <option value="humain">🧬 Corps humain</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="compare-cols">
+            <div class="chart-panel">
+              <div id="cmp-title-a" class="chart-heading">🌍 Terre</div>
+              <div id="cmp-bars-a"></div>
+            </div>
+            <div class="chart-panel">
+              <div id="cmp-title-b" class="chart-heading">☀️ Soleil</div>
+              <div id="cmp-bars-b"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button class="btn-outline" data-goto="1" type="button">← Étape précédente</button>
+        <button class="btn-primary" data-goto="3" type="button">Passer à l'Étape suivante →</button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ÉTAPE 3 : DU TABLEAU AUX MOLÉCULES (10 min)
+         ==================================================================== -->
+    <section id="step-3" class="step-panel">
+      <div class="directive-banner">
+        <div class="directive-title">📋 À faire pas à pas sur la tablette :</div>
+        <ol class="directive-steps">
+          <li><span class="dir-num">1</span> Appuie sur « Air » et lis le Coup de pouce → réponds à <strong>Q7</strong>.</li>
+          <li><span class="dir-num">2</span> Appuie sur « Eau de mer », observe la molécule d'eau et le schéma sur le sel → réponds à <strong>Q8 et Q9</strong>.</li>
+          <li><span class="dir-num">3</span> Appuie sur « Corps humain » et lis le Coup de pouce → réponds à <strong>Q10</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔬 Microscope moléculaire</span>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-touch active micro-tab" data-micro="air" type="button">🌬️ Air</button>
+          <button class="btn-touch micro-tab" data-micro="mer" type="button">🌊 Eau de mer</button>
+          <button class="btn-touch micro-tab" data-micro="humain" type="button">🧬 Corps humain</button>
+        </div>
+
+        <div class="layout-grid two-cols">
+          <div>
+            <div class="canvas-box">
+              <canvas id="canvas-s3-micro"></canvas>
+              <div id="s3-micro-pill" class="canvas-pill">Air : ~80 % diazote (N₂ bleues) et ~20 % dioxygène (O₂ rouges)</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="hint-card">
+              <div class="hint-head">💡 Coup de pouce</div>
+              <p id="s3-hint-text">
+                L'air contient <strong>78 % de diazote (N₂)</strong> et <strong>21 % de dioxygène (O₂)</strong> : cela explique pourquoi l'azote (N) et l'oxygène (O) dominent dans l'atmosphère terrestre.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloc illustré affiché automatiquement lorsque "Eau de mer" est sélectionné -->
+        <div id="salt-block" class="salt-block" style="display:none;">
+          <h3>🧂 D'où vient le sel dissous dans la mer ?</h3>
+
+          <div class="salt-svg-box">
+            <svg viewBox="0 0 720 250" width="100%" height="auto" role="img" aria-label="Schéma de l'origine du sel dissous dans la mer">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0F294A"/>
+                  <stop offset="100%" stop-color="#1E4B7A"/>
+                </linearGradient>
+                <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0284C7"/>
+                  <stop offset="100%" stop-color="#0C2A4D"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Ciel et Océan -->
+              <rect x="0" y="0" width="720" height="128" fill="url(#skyGrad)"/>
+              <rect x="215" y="126" width="505" height="124" fill="url(#seaGrad)"/>
+
+              <!-- Continent / Montagnes -->
+              <polygon points="0,250 0,72 64,42 140,86 238,128 286,250" fill="#475569"/>
+              <polygon points="0,72 64,42 140,86 116,96 64,62 0,88" fill="#64748B"/>
+
+              <!-- Fond océanique + Volcan sous-marin / Source hydrothermale -->
+              <polygon points="240,250 470,250 520,186 570,250 720,250" fill="#334155"/>
+              <polygon points="508,202 520,186 532,202" fill="#EF4444"/>
+
+              <!-- Nuage + Pluie -->
+              <g fill="#E2E8F0">
+                <circle cx="72" cy="28" r="14"/>
+                <circle cx="94" cy="24" r="18"/>
+                <circle cx="116" cy="29" r="14"/>
+              </g>
+              <g stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="4,3">
+                <line x1="78" y1="45" x2="70" y2="70"/>
+                <line x1="96" y1="45" x2="88" y2="74"/>
+                <line x1="114" y1="45" x2="106" y2="78"/>
+              </g>
+
+              <!-- Flèche 1 : Rivière + Ions Na+ -->
+              <path d="M104,78 Q162,98 242,130" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+              <polygon points="248,132 234,122 238,136" fill="#38BDF8"/>
+              <circle cx="174" cy="105" r="13" fill="#A855F7"/>
+              <text x="174" y="109" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold">Na⁺</text>
+
+              <!-- Flèche 2 : Volcanisme sous-marin + Ions Cl- -->
+              <path d="M520,184 Q515,160 524,142" fill="none" stroke="#34D399" stroke-width="4" stroke-dasharray="5,3"/>
+              <polygon points="525,135 516,147 531,148" fill="#34D399"/>
+              <circle cx="520" cy="156" r="13" fill="#22C55E"/>
+              <text x="520" y="160" text-anchor="middle" fill="#052E16" font-size="11" font-weight="bold">Cl⁻</text>
+
+              <!-- Soleil + Évaporation -->
+              <circle cx="645" cy="42" r="24" fill="#FBBF24"/>
+              <g stroke="#FDE68A" stroke-width="2.5" fill="none">
+                <path d="M365,118 Q359,96 367,78"/>
+                <path d="M405,118 Q399,96 407,78"/>
+                <path d="M445,118 Q439,96 447,78"/>
+              </g>
+
+              <!-- Étiquettes lisibles -->
+              <rect x="8" y="148" width="222" height="50" rx="8" fill="rgba(11,19,43,0.92)" stroke="#A855F7" stroke-width="1.5"/>
+              <text x="18" y="168" fill="#E9D5FF" font-size="12" font-weight="bold">1. Continents → fleuves → océan</text>
+              <text x="18" y="186" fill="#FFFFFF" font-size="11">Érosion des roches → ions Na⁺</text>
+
+              <rect x="440" y="196" width="270" height="46" rx="8" fill="rgba(11,19,43,0.92)" stroke="#34D399" stroke-width="1.5"/>
+              <text x="450" y="215" fill="#A7F3D0" font-size="12" font-weight="bold">2. Volcans et sources hydrothermales</text>
+              <text x="450" y="232" fill="#FFFFFF" font-size="11">Gaz volcaniques → ions Cl⁻</text>
+
+              <rect x="290" y="16" width="268" height="48" rx="8" fill="rgba(11,19,43,0.92)" stroke="#FBBF24" stroke-width="1.5"/>
+              <text x="302" y="36" fill="#FDE68A" font-size="12" font-weight="bold">3. Évaporation de l'eau pure</text>
+              <text x="302" y="54" fill="#FFFFFF" font-size="11">Le sel reste et s'accumule dans l'océan</text>
+            </svg>
+          </div>
+
+          <ul class="salt-points">
+            <li><strong>1) Ions sodium (Na⁺) :</strong> ils proviennent de l'<strong>érosion des roches continentales</strong> par la pluie et les rivières qui se jettent dans l'océan.</li>
+            <li><strong>2) Ions chlorure (Cl⁻) :</strong> ils sont libérés au fond des océans par les <strong>gaz volcaniques et les sources hydrothermales</strong>.</li>
+            <li><strong>3) Accumulation :</strong> sous l'effet du Soleil, l'eau pure s'évapore sans le sel, qui s'accumule dans les océans depuis des milliards d'années.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-footer">
+        <button class="btn-outline" data-goto="2" type="button">← Étape précédente</button>
+        <button class="btn-primary" data-goto="4" type="button">Passer à l'Étape suivante →</button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ÉTAPE 4 : CONCLURE : DES SUPERNOVAS JUSQU'À LA VIE (8 min)
+         ==================================================================== -->
+    <section id="step-4" class="step-panel">
+      <div class="directive-banner">
+        <div class="directive-title">📋 À faire pas à pas sur la tablette :</div>
+        <ol class="directive-steps">
+          <li><span class="dir-num">1</span> Regarde les 5 phases de l'animation « Supernova » en lisant le texte sous l'image (tu peux glisser le doigt ou appuyer sur Pause / Suivant).</li>
+          <li><span class="dir-num">2</span> Réponds à <strong>Q11</strong> sur ta feuille.</li>
+          <li><span class="dir-num">3</span> Fais le <strong>« Quiz Flash Check »</strong> tout en bas et note ton score sur ta feuille.</li>
+        </ol>
+      </div>
+
+      <!-- Animation Supernova HD -->
+      <div class="card" style="margin-bottom:1.15rem;">
+        <div class="card-title">
+          <span>✨ Des supernovas jusqu'à la vie</span>
+          <span style="font-size:0.86rem; color:var(--text-muted); font-weight:700;">👆 Glisse gauche / droite sur l'image</span>
+        </div>
+
+        <div id="sn-canvas-box" class="canvas-box supernova-box">
+          <canvas id="canvas-s4-supernova"></canvas>
+        </div>
+
+        <div class="sn-text-card">
+          <div id="sn-phase-label" class="sn-phase-label">Phase 1 / 5 — L'étoile massive</div>
+          <p id="sn-phase-text" class="sn-phase-text">
+            Une étoile massive brille et fabrique des éléments chimiques (C, O, Si, Fe…) dans son cœur.
+          </p>
+          <div class="sn-progress-track">
+            <div id="sn-progress-fill" class="sn-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="sn-controls">
+          <div class="btn-row" style="margin-bottom:0;">
+            <button id="btn-sn-prev" class="btn-touch" type="button">◀ Précédent</button>
+            <button id="btn-sn-toggle" class="btn-primary" type="button">⏸ Pause</button>
+            <button id="btn-sn-next" class="btn-touch" type="button">Suivant ▶</button>
+            <button id="btn-sn-replay" class="btn-outline" type="button">↻ Rejouer</button>
+          </div>
+
+          <div class="sn-pace-wrap">
+            <label for="sn-pace-select">Rythme :</label>
+            <select id="sn-pace-select" class="touch-select" style="width:auto; min-width:155px;">
+              <option value="15000">Lent (15 s)</option>
+              <option value="12000" selected>Normal (12 s)</option>
+              <option value="0">Manuel</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sn-timeline">
+          <button class="sn-tl-btn active" data-sn="0" type="button">1. Étoile massive</button>
+          <button class="sn-tl-btn" data-sn="1" type="button">2. Effondrement</button>
+          <button class="sn-tl-btn" data-sn="2" type="button">3. Supernova</button>
+          <button class="sn-tl-btn" data-sn="3" type="button">4. Soleil &amp; Terre</button>
+          <button class="sn-tl-btn" data-sn="4" type="button">5. La Vie</button>
+        </div>
+      </div>
+
+      <!-- Quiz Flash Check -->
+      <div class="quiz-card">
+        <div class="quiz-header">
+          <h2 style="font-size:1.18rem; color:var(--navy);">⚡ Quiz Flash Check (3 questions)</h2>
+          <div id="quiz-score" class="quiz-score-big">Mon score : 0 / 3</div>
+        </div>
+
+        <div class="qcm-block" data-q="0" data-ans="b">
+          <p class="qcm-question">1. Quels sont les deux premiers éléments chimiques formés après le Big Bang ?</p>
+          <div class="qcm-options">
+            <button class="qcm-btn" data-opt="a" type="button">Le Carbone (C) et le Fer (Fe)</button>
+            <button class="qcm-btn" data-opt="b" type="button">L'Hydrogène (H) et l'Hélium (He)</button>
+            <button class="qcm-btn" data-opt="c" type="button">L'Oxygène (O) et l'Azote (N)</button>
+          </div>
+          <div class="qcm-feedback"></div>
+        </div>
+
+        <div class="qcm-block" data-q="1" data-ans="c">
+          <p class="qcm-question">2. Où se sont formés les atomes de carbone, d'oxygène et de fer de notre planète ?</p>
+          <div class="qcm-options">
+            <button class="qcm-btn" data-opt="a" type="button">Dans les océans</button>
+            <button class="qcm-btn" data-opt="b" type="button">Dans l'atmosphère terrestre</button>
+            <button class="qcm-btn" data-opt="c" type="button">Au cœur des étoiles</button>
+          </div>
+          <div class="qcm-feedback"></div>
+        </div>
+
+        <div class="qcm-block" data-q="2" data-ans="a">
+          <p class="qcm-question">3. Les éléments chimiques sont-ils répartis dans les mêmes proportions partout dans l'Univers ?</p>
+          <div class="qcm-options two-opts">
+            <button class="qcm-btn" data-opt="a" type="button">Non, leurs proportions varient selon les milieux</button>
+            <button class="qcm-btn" data-opt="b" type="button">Oui, les proportions sont identiques partout</button>
+          </div>
+          <div class="qcm-feedback"></div>
+        </div>
+
+        <button id="btn-quiz-reset" class="btn-outline" type="button">↻ Recommencer le quiz</button>
+      </div>
+
+      <div class="step-footer">
+        <button class="btn-outline" data-goto="3" type="button">← Étape précédente</button>
+        <span></span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       MODALE AIDE : LES 18 SYMBOLES CHIMIQUES DU DOC. 2
+       ====================================================================== -->
+  <div id="glossary-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="glossary-heading">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="glossary-heading" style="font-size:1.18rem; color:var(--navy);">📖 Aide : Symboles chimiques (Doc. 2)</h2>
+        <button id="btn-close-glossary" class="btn-accent" type="button">✕ Fermer</button>
+      </div>
+      <div id="glossary-grid" class="glossary-grid"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       LOGIQUE INTERACTIVE (100 % HORS-LIGNE, RESIZEOBSERVER + SWIPE)
+       ====================================================================== -->
+  <script>
+    /* ------------------------------------------------------------------------
+       1. DONNÉES EXACTES DU DOC. 2 (18 ÉLÉMENTS & 6 MILIEUX)
+       ------------------------------------------------------------------------ */
+    const ELEMENTS = {
+      H:  { name: "Hydrogène",  z: 1,  color: "#38BDF8" },
+      He: { name: "Hélium",     z: 2,  color: "#FBBF24" },
+      C:  { name: "Carbone",    z: 6,  color: "#94A3B8" },
+      N:  { name: "Azote",      z: 7,  color: "#60A5FA" },
+      O:  { name: "Oxygène",    z: 8,  color: "#F87171" },
+      Ne: { name: "Néon",       z: 10, color: "#F472B6" },
+      Na: { name: "Sodium",     z: 11, color: "#A855F7" },
+      Mg: { name: "Magnésium",  z: 12, color: "#34D399" },
+      Al: { name: "Aluminium",  z: 13, color: "#CBD5E1" },
+      Si: { name: "Silicium",   z: 14, color: "#FB923C" },
+      P:  { name: "Phosphore",  z: 15, color: "#FACC15" },
+      S:  { name: "Soufre",     z: 16, color: "#EAB308" },
+      Cl: { name: "Chlore",     z: 17, color: "#4ADE80" },
+      Ar: { name: "Argon",      z: 18, color: "#C084FC" },
+      K:  { name: "Potassium",  z: 19, color: "#E879F9" },
+      Ca: { name: "Calcium",    z: 20, color: "#2DD4BF" },
+      Fe: { name: "Fer",        z: 26, color: "#F97316" },
+      Ni: { name: "Nickel",     z: 28, color: "#A3E635" }
+    };
+
+    const ENVIRONMENTS = {
+      univers: {
+        title: "🌌 Univers",
+        data: [
+          ["H", 90], ["He", 9], ["O", 0.10], ["C", 0.06],
+          ["Ne", 0.012], ["N", 0.010], ["Mg", 0.005], ["Si", 0.005]
+        ]
+      },
+      soleil: {
+        title: "☀️ Soleil",
+        data: [
+          ["H", 93.8], ["He", 6], ["O", 0.06], ["C", 0.04],
+          ["N", 0.007], ["Si", 0.005], ["Ne", 0.004], ["Mg", 0.004]
+        ]
+      },
+      terre: {
+        title: "🌍 Terre",
+        data: [
+          ["Fe", 32.1], ["O", 30.1], ["Si", 15.1], ["Mg", 13.9],
+          ["S", 2.9], ["Ni", 1.8], ["Ca", 1.5], ["Al", 1.4]
+        ]
+      },
+      atmosphere: {
+        title: "🌬️ Atmosphère terrestre",
+        data: [
+          ["N", 78], ["O", 21], ["Ar", 0.45], ["C", 0.0015]
+        ]
+      },
+      mer: {
+        title: "🌊 Eau de mer",
+        data: [
+          ["H", 66], ["O", 33], ["Cl", 0.33], ["Na", 0.28],
+          ["Mg", 0.036], ["S", 0.017], ["Ca", 0.006], ["K", 0.006]
+        ]
+      },
+      humain: {
+        title: "🧬 Corps humain",
+        data: [
+          ["H", 61], ["O", 24.1], ["C", 12.6], ["N", 1.4],
+          ["P", 0.25], ["Ca", 0.24], ["S", 0.05], ["Na", 0.04], ["K", 0.03]
+        ]
+      }
+    };
+
+    /* ------------------------------------------------------------------------
+       2. NAVIGATION, CHRONOMÈTRE 40 MIN & MODALE SYMBOLES
+       ------------------------------------------------------------------------ */
+    let activeStep = 1;
+
+    function goToStep(stepNum) {
+      activeStep = Number(stepNum);
+      document.querySelectorAll('.step-tab').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.step) === activeStep);
+      });
+      document.querySelectorAll('.step-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `step-${activeStep}`);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.step-tab').forEach(btn => {
+      btn.addEventListener('click', () => goToStep(btn.dataset.step));
+    });
+    document.querySelectorAll('[data-goto]').forEach(btn => {
+      btn.addEventListener('click', () => goToStep(btn.dataset.goto));
+    });
+
+    // Chronomètre 40:00
+    let timerSec = 40 * 60;
+    let timerRunning = false;
+    let timerId = null;
+    const timerDisplay = document.getElementById('timer-display');
+    const btnTimerToggle = document.getElementById('btn-timer-toggle');
+
+    function renderTimer() {
+      const m = Math.floor(timerSec / 60);
+      const s = timerSec % 60;
+      timerDisplay.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    btnTimerToggle.addEventListener('click', () => {
+      if (timerRunning) {
+        clearInterval(timerId);
+        timerRunning = false;
+        btnTimerToggle.textContent = 'Démarrer';
+      } else {
+        timerRunning = true;
+        btnTimerToggle.textContent = 'Pause';
+        timerId = setInterval(() => {
+          if (timerSec > 0) {
+            timerSec--;
+            renderTimer();
+          } else {
+            clearInterval(timerId);
+            timerRunning = false;
+            btnTimerToggle.textContent = 'Terminé';
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById('btn-timer-reset').addEventListener('click', () => {
+      clearInterval(timerId);
+      timerRunning = false;
+      timerSec = 40 * 60;
+      btnTimerToggle.textContent = 'Démarrer';
+      renderTimer();
+    });
+
+    // Modale Aide : Symboles chimiques (triés par numéro atomique Z)
+    const glossaryModal = document.getElementById('glossary-modal');
+    const glossaryGrid = document.getElementById('glossary-grid');
+    Object.entries(ELEMENTS)
+      .sort((a, b) => a[1].z - b[1].z)
+      .forEach(([sym, info]) => {
+        const card = document.createElement('div');
+        card.className = 'gloss-card';
+        card.innerHTML = `
+          <div class="gloss-sym" style="background:${info.color};">${sym}</div>
+          <div class="gloss-info">
+            <span class="gloss-name">${info.name}</span>
+            <span class="gloss-z">Numéro atomique : ${info.z}</span>
+          </div>
+        `;
+        glossaryGrid.appendChild(card);
+      });
+
+    document.getElementById('btn-open-glossary').addEventListener('click', () => glossaryModal.classList.add('open'));
+    document.getElementById('btn-close-glossary').addEventListener('click', () => glossaryModal.classList.remove('open'));
+    glossaryModal.addEventListener('click', (e) => {
+      if (e.target === glossaryModal) glossaryModal.classList.remove('open');
+    });
+
+    /* ------------------------------------------------------------------------
+       3. GESTION HD DES CANVAS AVEC RESIZEOBSERVER (PORTRAIT / PAYSAGE)
+       ------------------------------------------------------------------------ */
+    function bindCanvasResizeObserver(canvas, onResize) {
+      const parent = canvas.parentElement;
+      const updateSize = () => {
+        const rect = parent.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+          if (onResize) onResize(rect.width, rect.height);
+        }
+      };
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(updateSize);
+        ro.observe(parent);
+      } else {
+        window.addEventListener('resize', updateSize);
+      }
+      updateSize();
+    }
+
+    /* ------------------------------------------------------------------------
+       4. ÉTAPE 1 : BIG BANG / ÉTOILES & SIMULATEUR DE FUSION
+       ------------------------------------------------------------------------ */
+    const c1Origin = document.getElementById('canvas-s1-origin');
+    const ctx1Origin = c1Origin.getContext('2d');
+    const c1Fusion = document.getElementById('canvas-s1-fusion');
+    const ctx1Fusion = c1Fusion.getContext('2d');
+
+    let s1Mode = 'bb';
+    let s1Items = [];
+    let fusionState = 'idle'; // idle | running | done
+    let fusionT = 0;
+
+    function setupS1Origin(mode) {
+      s1Mode = mode;
+      s1Items = [];
+      const w = c1Origin.clientWidth || 500;
+      const h = c1Origin.clientHeight || 280;
+      const pill = document.getElementById('s1-origin-pill');
+
+      if (mode === 'bb') {
+        pill.textContent = "1. Big Bang : formation de l'Hydrogène (H) et de l'Hélium (He)";
+        for (let i = 0; i < 18; i++) {
+          s1Items.push({
+            x: 36 + Math.random() * Math.max(80, w - 72),
+            y: 52 + Math.random() * Math.max(80, h - 84),
+            vx: (Math.random() - 0.5) * 1.2,
+            vy: (Math.random() - 0.5) * 1.2,
+            sym: i < 12 ? 'H' : 'He'
+          });
+        }
+      } else {
+        pill.textContent = "2. Étoiles : formation des éléments plus lourds (C, N, O, Fe…)";
+        const syms = ['C', 'O', 'N', 'Fe', 'C', 'O'];
+        for (let i = 0; i < 18; i++) {
+          s1Items.push({
+            angle: (i / 18) * Math.PI * 2,
+            dist: 54 + (i % 3) * 28,
+            speed: 0.006 + (i % 3) * 0.002,
+            sym: syms[i % syms.length]
+          });
+        }
+      }
+    }
+
+    function drawNucleus(ctx, cx, cy, protons, neutrons, r) {
+      const total = protons + neutrons;
+      for (let i = 0; i < total; i++) {
+        const ring = i === 0 ? 0 : (i < 7 ? 1 : 2);
+        const a = i * 2.39996;
+        const d = ring === 0 ? 0 : (ring === 1 ? r * 1.45 : r * 2.65);
+        ctx.fillStyle = i < protons ? '#EF4444' : '#94A3B8';
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    function drawStep1(now) {
+      const dpr = window.devicePixelRatio || 1;
+
+      // Canvas 1 : Origine
+      const w1 = c1Origin.width / dpr;
+      const h1 = c1Origin.height / dpr;
+      if (w1 > 0 && h1 > 0) {
+        ctx1Origin.save();
+        ctx1Origin.scale(dpr, dpr);
+        ctx1Origin.fillStyle = '#0B132B';
+        ctx1Origin.fillRect(0, 0, w1, h1);
+
+        if (s1Mode === 'bb') {
+          s1Items.forEach(p => {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 24 || p.x > w1 - 24) p.vx *= -1;
+            if (p.y < 52 || p.y > h1 - 24) p.vy *= -1;
+            ctx1Origin.fillStyle = ELEMENTS[p.sym].color;
+            ctx1Origin.beginPath();
+            ctx1Origin.arc(p.x, p.y, p.sym === 'H' ? 14 : 18, 0, Math.PI * 2);
+            ctx1Origin.fill();
+            ctx1Origin.fillStyle = '#0B132B';
+            ctx1Origin.font = 'bold 13px sans-serif';
+            ctx1Origin.textAlign = 'center';
+            ctx1Origin.textBaseline = 'middle';
+            ctx1Origin.fillText(p.sym, p.x, p.y);
+          });
+        } else {
+          const cx = w1 / 2, cy = h1 / 2 + 12;
+          const g = ctx1Origin.createRadialGradient(cx, cy, 8, cx, cy, 88);
+          g.addColorStop(0, '#FFFBEB');
+          g.addColorStop(0.4, '#FBBF24');
+          g.addColorStop(0.75, 'rgba(234,88,12,0.4)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx1Origin.fillStyle = g;
+          ctx1Origin.beginPath();
+          ctx1Origin.arc(cx, cy, 88, 0, Math.PI * 2);
+          ctx1Origin.fill();
+
+          s1Items.forEach(p => {
+            p.angle += p.speed;
+            const x = cx + Math.cos(p.angle) * p.dist * 1.25;
+            const y = cy + Math.sin(p.angle) * p.dist * 0.7;
+            ctx1Origin.fillStyle = ELEMENTS[p.sym].color;
+            ctx1Origin.beginPath();
+            ctx1Origin.arc(x, y, 15, 0, Math.PI * 2);
+            ctx1Origin.fill();
+            ctx1Origin.fillStyle = '#0B132B';
+            ctx1Origin.font = 'bold 12px sans-serif';
+            ctx1Origin.textAlign = 'center';
+            ctx1Origin.textBaseline = 'middle';
+            ctx1Origin.fillText(p.sym, x, y);
+          });
+        }
+        ctx1Origin.restore();
+      }
+
+      // Canvas 2 : Simulateur de fusion
+      const w2 = c1Fusion.width / dpr;
+      const h2 = c1Fusion.height / dpr;
+      if (w2 > 0 && h2 > 0) {
+        const cx = w2 / 2, cy = h2 / 2 - 6;
+        ctx1Fusion.save();
+        ctx1Fusion.scale(dpr, dpr);
+        ctx1Fusion.fillStyle = '#0B132B';
+        ctx1Fusion.fillRect(0, 0, w2, h2);
+
+        if (fusionState === 'running') {
+          fusionT += 0.022;
+          if (fusionT >= 1) {
+            fusionT = 1;
+            fusionState = 'done';
+            const eq = document.getElementById('fusion-eq-box');
+            eq.style.opacity = '1';
+            eq.textContent = '¹²C (Carbone)  +  ⁴He (Hélium)  →  ¹⁶O (Oxygène)';
+          }
+        }
+
+        if (fusionState !== 'done') {
+          const offset = (1 - fusionT) * Math.min(130, w2 * 0.25);
+          const xC = cx - offset;
+          const xHe = cx + offset;
+
+          drawNucleus(ctx1Fusion, xC, cy, 6, 6, 6.5);
+          ctx1Fusion.fillStyle = '#F8FAFC';
+          ctx1Fusion.font = 'bold 14px sans-serif';
+          ctx1Fusion.textAlign = 'center';
+          ctx1Fusion.fillText('Carbone (¹²C)', xC, cy + 44);
+
+          drawNucleus(ctx1Fusion, xHe, cy, 2, 2, 6.5);
+          ctx1Fusion.fillStyle = '#FBBF24';
+          ctx1Fusion.fillText('Hélium (⁴He)', xHe, cy + 44);
+
+          if (fusionState === 'idle') {
+            ctx1Fusion.fillStyle = '#38BDF8';
+            ctx1Fusion.font = 'bold 26px sans-serif';
+            ctx1Fusion.fillText('+', cx, cy + 8);
+          }
+        } else {
+          const pulse = 1 + 0.08 * Math.sin(now * 0.007);
+          const fg = ctx1Fusion.createRadialGradient(cx, cy, 10, cx, cy, 92 * pulse);
+          fg.addColorStop(0, 'rgba(255,255,255,0.95)');
+          fg.addColorStop(0.45, 'rgba(56,189,248,0.55)');
+          fg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx1Fusion.fillStyle = fg;
+          ctx1Fusion.beginPath();
+          ctx1Fusion.arc(cx, cy, 92 * pulse, 0, Math.PI * 2);
+          ctx1Fusion.fill();
+
+          drawNucleus(ctx1Fusion, cx, cy, 8, 8, 7);
+          ctx1Fusion.fillStyle = '#34D399';
+          ctx1Fusion.font = 'bold 16px sans-serif';
+          ctx1Fusion.textAlign = 'center';
+          ctx1Fusion.fillText('Oxygène (¹⁶O) formé !', cx, cy + 52);
+        }
+        ctx1Fusion.restore();
+      }
+    }
+
+    document.getElementById('btn-s1-bb').addEventListener('click', () => {
+      document.getElementById('btn-s1-bb').classList.add('active');
+      document.getElementById('btn-s1-stars').classList.remove('active');
+      setupS1Origin('bb');
+    });
+
+    document.getElementById('btn-s1-stars').addEventListener('click', () => {
+      document.getElementById('btn-s1-stars').classList.add('active');
+      document.getElementById('btn-s1-bb').classList.remove('active');
+      setupS1Origin('stars');
+    });
+
+    document.getElementById('btn-fusion-go').addEventListener('click', () => {
+      fusionState = 'running';
+      fusionT = 0;
+    });
+
+    document.getElementById('btn-fusion-reset').addEventListener('click', () => {
+      fusionState = 'idle';
+      fusionT = 0;
+      const eq = document.getElementById('fusion-eq-box');
+      eq.style.opacity = '0.45';
+      eq.textContent = '¹²C (Carbone) + ⁴He (Hélium) → ?';
+    });
+
+    /* ------------------------------------------------------------------------
+       5. ÉTAPE 2 : EXPLORATEUR & COMPARATEUR DES 6 MILIEUX
+       ------------------------------------------------------------------------ */
+    function renderBars(container, envKey) {
+      const env = ENVIRONMENTS[envKey];
+      container.innerHTML = '';
+      const maxVal = Math.max(...env.data.map(d => d[1]));
+
+      env.data.forEach(([sym, val], idx) => {
+        const info = ELEMENTS[sym];
+        const widthPct = Math.max(3, (val / maxVal) * 100);
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        const topBadge = idx === 0 ? '<span class="badge-top">★ N°1</span>' : '';
+        row.innerHTML = `
+          <div class="bar-header">
+            <div class="bar-label">
+              <span>${info.name} (<strong>${sym}</strong>)</span>
+              ${topBadge}
+            </div>
+            <span class="bar-pct">${String(val).replace('.', ',')} %</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="background:${info.color};" data-w="${widthPct}%"></div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      requestAnimationFrame(() => {
+        container.querySelectorAll('.bar-fill').forEach(el => {
+          el.style.width = el.dataset.w;
+        });
+      });
+    }
+
+    function showSingleEnv(envKey) {
+      document.getElementById('single-chart-title').textContent = ENVIRONMENTS[envKey].title;
+      renderBars(document.getElementById('single-chart-bars'), envKey);
+    }
+
+    function showCompareEnvs() {
+      const a = document.getElementById('cmp-sel-a').value;
+      const b = document.getElementById('cmp-sel-b').value;
+      document.getElementById('cmp-title-a').textContent = ENVIRONMENTS[a].title;
+      document.getElementById('cmp-title-b').textContent = ENVIRONMENTS[b].title;
+      renderBars(document.getElementById('cmp-bars-a'), a);
+      renderBars(document.getElementById('cmp-bars-b'), b);
+    }
+
+    document.querySelectorAll('.env-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.env-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        showSingleEnv(btn.dataset.env);
+      });
+    });
+
+    document.getElementById('btn-mode-explore').addEventListener('click', () => {
+      document.getElementById('btn-mode-explore').classList.add('active');
+      document.getElementById('btn-mode-compare').classList.remove('active');
+      document.getElementById('s2-explore-view').style.display = 'block';
+      document.getElementById('s2-compare-view').style.display = 'none';
+    });
+
+    document.getElementById('btn-mode-compare').addEventListener('click', () => {
+      document.getElementById('btn-mode-compare').classList.add('active');
+      document.getElementById('btn-mode-explore').classList.remove('active');
+      document.getElementById('s2-explore-view').style.display = 'none';
+      document.getElementById('s2-compare-view').style.display = 'block';
+      showCompareEnvs();
+    });
+
+    document.getElementById('cmp-sel-a').addEventListener('change', showCompareEnvs);
+    document.getElementById('cmp-sel-b').addEventListener('change', showCompareEnvs);
+
+    /* ------------------------------------------------------------------------
+       6. ÉTAPE 3 : MICROSCOPE MOLÉCULAIRE HD
+       ------------------------------------------------------------------------ */
+    const c3Micro = document.getElementById('canvas-s3-micro');
+    const ctx3Micro = c3Micro.getContext('2d');
+    let microMode = 'air';
+    let microParticles = [];
+
+    function setupMicro(mode) {
+      microMode = mode;
+      microParticles = [];
+      const w = c3Micro.clientWidth || 500;
+      const h = c3Micro.clientHeight || 280;
+      const pill = document.getElementById('s3-micro-pill');
+      const hint = document.getElementById('s3-hint-text');
+      const saltBlock = document.getElementById('salt-block');
+
+      if (mode === 'air') {
+        pill.textContent = "Air : ~80 % diazote (N₂ bleues) et ~20 % dioxygène (O₂ rouges)";
+        hint.innerHTML = "L'air contient <strong>78 % de diazote (N₂)</strong> et <strong>21 % de dioxygène (O₂)</strong> : cela explique pourquoi l'azote (N) et l'oxygène (O) dominent dans l'atmosphère terrestre.";
+        saltBlock.style.display = 'none';
+        for (let i = 0; i < 20; i++) {
+          microParticles.push({
+            kind: i < 16 ? 'N2' : 'O2',
+            x: 32 + Math.random() * Math.max(80, w - 64),
+            y: 52 + Math.random() * Math.max(80, h - 80),
+            vx: (Math.random() - 0.5) * 1.8,
+            vy: (Math.random() - 0.5) * 1.8,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.04
+          });
+        }
+      } else if (mode === 'mer') {
+        pill.textContent = "Eau de mer : molécules H₂O (2 H blancs + 1 O rouge) + ions Na⁺ et Cl⁻";
+        hint.innerHTML = "La formule de l'eau est <strong>H₂O</strong> : elle contient <strong>2 atomes d'hydrogène (H)</strong> pour <strong>1 atome d'oxygène (O)</strong>. Cela explique pourquoi il y a 66 % de H et 33 % de O (2 fois plus de H que de O).";
+        saltBlock.style.display = 'block';
+        for (let i = 0; i < 24; i++) {
+          let kind = 'H2O';
+          if (i >= 18 && i < 21) kind = 'Na+';
+          if (i >= 21) kind = 'Cl-';
+          microParticles.push({
+            kind,
+            x: 32 + Math.random() * Math.max(80, w - 64),
+            y: 52 + Math.random() * Math.max(80, h - 80),
+            vx: (Math.random() - 0.5) * 1.1,
+            vy: (Math.random() - 0.5) * 1.1,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.03
+          });
+        }
+      } else {
+        pill.textContent = "Corps humain : molécules d'eau (H₂O) + chaînes carbonées (C, H, O, N)";
+        hint.innerHTML = "Le corps humain est composé en grande partie d'<strong>eau (H₂O)</strong>, d'où l'abondance de <strong>H (61 %)</strong> et <strong>O (24,1 %)</strong>, plus du <strong>carbone C (12,6 %)</strong> présent dans toute la matière vivante.";
+        saltBlock.style.display = 'none';
+        for (let i = 0; i < 18; i++) {
+          microParticles.push({
+            kind: i < 12 ? 'H2O' : 'CHAIN',
+            x: 36 + Math.random() * Math.max(80, w - 72),
+            y: 52 + Math.random() * Math.max(80, h - 80),
+            vx: (Math.random() - 0.5) * 0.9,
+            vy: (Math.random() - 0.5) * 0.9,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.02
+          });
+        }
+      }
+    }
+
+    function drawStep3() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = c3Micro.width / dpr;
+      const h = c3Micro.height / dpr;
+      if (w <= 0 || h <= 0) return;
+
+      ctx3Micro.save();
+      ctx3Micro.scale(dpr, dpr);
+      ctx3Micro.fillStyle = microMode === 'mer' ? '#07223B' : '#0B132B';
+      ctx3Micro.fillRect(0, 0, w, h);
+
+      microParticles.forEach(m => {
+        m.x += m.vx; m.y += m.vy; m.rot += m.vrot;
+        if (m.x < 24 || m.x > w - 24) m.vx *= -1;
+        if (m.y < 50 || m.y > h - 24) m.vy *= -1;
+
+        ctx3Micro.save();
+        ctx3Micro.translate(m.x, m.y);
+        ctx3Micro.rotate(m.rot);
+
+        if (m.kind === 'N2' || m.kind === 'O2') {
+          const col = m.kind === 'N2' ? '#60A5FA' : '#F87171';
+          ctx3Micro.fillStyle = col;
+          ctx3Micro.beginPath(); ctx3Micro.arc(-9, 0, 10, 0, Math.PI * 2); ctx3Micro.fill();
+          ctx3Micro.beginPath(); ctx3Micro.arc(9, 0, 10, 0, Math.PI * 2); ctx3Micro.fill();
+          ctx3Micro.fillStyle = '#0B132B';
+          ctx3Micro.font = 'bold 10px sans-serif';
+          ctx3Micro.textAlign = 'center'; ctx3Micro.textBaseline = 'middle';
+          const s = m.kind === 'N2' ? 'N' : 'O';
+          ctx3Micro.fillText(s, -9, 0); ctx3Micro.fillText(s, 9, 0);
+        } else if (m.kind === 'H2O') {
+          ctx3Micro.fillStyle = '#F87171';
+          ctx3Micro.beginPath(); ctx3Micro.arc(0, 0, 10, 0, Math.PI * 2); ctx3Micro.fill();
+          ctx3Micro.fillStyle = '#FFFFFF';
+          ctx3Micro.beginPath(); ctx3Micro.arc(-11, 9, 6, 0, Math.PI * 2); ctx3Micro.fill();
+          ctx3Micro.beginPath(); ctx3Micro.arc(11, 9, 6, 0, Math.PI * 2); ctx3Micro.fill();
+        } else if (m.kind === 'Na+' || m.kind === 'Cl-') {
+          const isNa = m.kind === 'Na+';
+          ctx3Micro.strokeStyle = 'rgba(56,189,248,0.5)';
+          ctx3Micro.lineWidth = 2;
+          ctx3Micro.beginPath(); ctx3Micro.arc(0, 0, 19, 0, Math.PI * 2); ctx3Micro.stroke();
+          ctx3Micro.fillStyle = isNa ? '#A855F7' : '#22C55E';
+          ctx3Micro.beginPath(); ctx3Micro.arc(0, 0, 13, 0, Math.PI * 2); ctx3Micro.fill();
+          ctx3Micro.rotate(-m.rot);
+          ctx3Micro.fillStyle = isNa ? '#FFFFFF' : '#052E16';
+          ctx3Micro.font = 'bold 11px sans-serif';
+          ctx3Micro.textAlign = 'center'; ctx3Micro.textBaseline = 'middle';
+          ctx3Micro.fillText(m.kind, 0, 0);
+        } else {
+          ctx3Micro.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx3Micro.lineWidth = 3;
+          ctx3Micro.beginPath();
+          ctx3Micro.moveTo(-16, 0); ctx3Micro.lineTo(0, -6); ctx3Micro.lineTo(16, 0);
+          ctx3Micro.stroke();
+          [[-16, 0, '#94A3B8', 'C'], [0, -6, '#60A5FA', 'N'], [16, 0, '#94A3B8', 'C']].forEach(([px, py, col, sym]) => {
+            ctx3Micro.fillStyle = col;
+            ctx3Micro.beginPath(); ctx3Micro.arc(px, py, 8.5, 0, Math.PI * 2); ctx3Micro.fill();
+            ctx3Micro.fillStyle = '#0B132B';
+            ctx3Micro.font = 'bold 9px sans-serif';
+            ctx3Micro.textAlign = 'center'; ctx3Micro.textBaseline = 'middle';
+            ctx3Micro.fillText(sym, px, py);
+          });
+        }
+        ctx3Micro.restore();
+      });
+      ctx3Micro.restore();
+    }
+
+    document.querySelectorAll('.micro-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.micro-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        setupMicro(btn.dataset.micro);
+      });
+    });
+
+    /* ------------------------------------------------------------------------
+       7. ÉTAPE 4 : SUPERNOVA HD (5 PHASES + SWIPE TACTILE) + QUIZ FLASH CHECK
+       ------------------------------------------------------------------------ */
+    const c4Sn = document.getElementById('canvas-s4-supernova');
+    const ctx4Sn = c4Sn.getContext('2d');
+
+    const SN_PHASES = [
+      {
+        label: "Phase 1 / 5 — L'étoile massive",
+        text: "Une étoile massive brille et fabrique des éléments chimiques (C, O, Si, Fe…) dans son cœur."
+      },
+      {
+        label: "Phase 2 / 5 — L'effondrement du cœur",
+        text: "Fin de vie : le cœur de l'étoile s'effondre brusquement sur lui-même."
+      },
+      {
+        label: "Phase 3 / 5 — Supernova !",
+        text: "Supernova ! L'étoile explose et projette ses éléments chimiques partout dans l'espace (et crée les éléments les plus lourds)."
+      },
+      {
+        label: "Phase 4 / 5 — Formation du Soleil et de la Terre",
+        text: "Un nuage de gaz et de poussières d'étoiles se rassemble pour former le Soleil et la planète Terre."
+      },
+      {
+        label: "Phase 5 / 5 — La vie apparaît sur Terre",
+        text: "La vie apparaît sur Terre : les atomes de notre corps (C, O, Fe, Ca…) viennent d'anciennes étoiles. « Nous sommes des poussières d'étoiles ! »"
+      }
+    ];
+
+    let snPhase = 0;
+    let snElapsed = 0;
+    let snDuration = 12000;
+    let snPaused = false;
+    let snLast = performance.now();
+
+    let snStars = [], snEjecta = [], snDust = [], snLife = [];
+
+    function initSnData() {
+      snStars = Array.from({ length: 120 }, () => ({
+        x: Math.random(), y: Math.random(),
+        r: 0.7 + Math.random() * 1.4,
+        ph: Math.random() * Math.PI * 2,
+        sp: 1.4 + Math.random() * 2.2
+      }));
+
+      const cols = ['#38BDF8', '#FBBF24', '#F472B6', '#FB923C', '#C084FC', '#FFFFFF'];
+      snEjecta = Array.from({ length: 150 }, (_, i) => ({
+        angle: Math.random() * Math.PI * 2,
+        speed: 0.25 + Math.random() * 0.9,
+        size: 1.5 + Math.random() * 2.8,
+        color: cols[i % cols.length]
+      }));
+
+      const syms = ['C', 'O', 'Fe', 'Si', 'N', 'Ca', 'Mg', 'H'];
+      snDust = Array.from({ length: 16 }, (_, i) => ({
+        sym: syms[i % syms.length],
+        angle: (i / 16) * Math.PI * 2,
+        dist: 0.16 + (i % 3) * 0.1,
+        speed: 0.00025 * (i % 2 === 0 ? 1 : -1),
+        color: ELEMENTS[syms[i % syms.length]].color
+      }));
+
+      const bio = ['C', 'O', 'Fe', 'Ca'];
+      snLife = Array.from({ length: 22 }, (_, i) => ({
+        sym: i < 8 ? bio[i % 4] : null,
+        color: i < 8 ? ELEMENTS[bio[i % 4]].color : '#FBBF24',
+        offset: Math.random(),
+        yOff: (Math.random() - 0.5) * 110
+      }));
+    }
+
+    function updateSnUI() {
+      document.getElementById('sn-phase-label').textContent = SN_PHASES[snPhase].label;
+      document.getElementById('sn-phase-text').textContent = SN_PHASES[snPhase].text;
+      document.querySelectorAll('.sn-tl-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.sn) === snPhase);
+      });
+      document.getElementById('btn-sn-toggle').textContent = snPaused ? '▶ Lecture' : '⏸ Pause';
+    }
+
+    function setSnPhase(idx) {
+      snPhase = (idx + SN_PHASES.length) % SN_PHASES.length;
+      snElapsed = 0;
+      updateSnUI();
+    }
+
+    document.getElementById('btn-sn-prev').addEventListener('click', () => setSnPhase(snPhase - 1));
+    document.getElementById('btn-sn-next').addEventListener('click', () => setSnPhase(snPhase + 1));
+    document.getElementById('btn-sn-replay').addEventListener('click', () => {
+      snPaused = false;
+      setSnPhase(0);
+    });
+    document.getElementById('btn-sn-toggle').addEventListener('click', () => {
+      snPaused = !snPaused;
+      updateSnUI();
+    });
+    document.getElementById('sn-pace-select').addEventListener('change', (e) => {
+      snDuration = Number(e.target.value);
+      snElapsed = 0;
+    });
+    document.querySelectorAll('.sn-tl-btn').forEach(btn => {
+      btn.addEventListener('click', () => setSnPhase(Number(btn.dataset.sn)));
+    });
+
+    // Support du balayage tactile (swipe gauche/droite sur le canvas Supernova)
+    let touchStartX = 0;
+    const snBox = document.getElementById('sn-canvas-box');
+    snBox.addEventListener('touchstart', (e) => {
+      if (e.changedTouches && e.changedTouches.length > 0) {
+        touchStartX = e.changedTouches[0].clientX;
+      }
+    }, { passive: true });
+    snBox.addEventListener('touchend', (e) => {
+      if (e.changedTouches && e.changedTouches.length > 0) {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 40) {
+          if (dx < 0) setSnPhase(snPhase + 1);
+          else setSnPhase(snPhase - 1);
+        }
+      }
+    }, { passive: true });
+
+    function drawStep4(now) {
+      const dt = Math.min(80, now - snLast);
+      snLast = now;
+
+      if (!snPaused && snDuration > 0) {
+        snElapsed += dt;
+        if (snElapsed >= snDuration) {
+          snElapsed = 0;
+          snPhase = (snPhase + 1) % SN_PHASES.length;
+          updateSnUI();
+        }
+      }
+
+      const progress = snDuration > 0 ? Math.min(1, snElapsed / snDuration) : 0.5;
+      document.getElementById('sn-progress-fill').style.width = snDuration > 0 ? `${(progress * 100).toFixed(1)}%` : '100%';
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = c4Sn.width / dpr;
+      const h = c4Sn.height / dpr;
+      if (w <= 0 || h <= 0) return;
+
+      const cx = w / 2, cy = h / 2;
+      const tSec = now * 0.001;
+
+      ctx4Sn.save();
+      ctx4Sn.scale(dpr, dpr);
+      ctx4Sn.fillStyle = '#0B132B';
+      ctx4Sn.fillRect(0, 0, w, h);
+
+      // Fond étoilé
+      snStars.forEach(s => {
+        const a = 0.25 + 0.7 * (0.5 + 0.5 * Math.sin(tSec * s.sp + s.ph));
+        ctx4Sn.fillStyle = `rgba(226, 240, 255, ${a.toFixed(2)})`;
+        ctx4Sn.beginPath(); ctx4Sn.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx4Sn.fill();
+      });
+
+      // PHASE 1 : Étoile massive en couches (C, O, Si, Fe)
+      if (snPhase === 0) {
+        const maxR = Math.min(w, h) * 0.35 * (1 + 0.025 * Math.sin(tSec * 2.5));
+        const halo = ctx4Sn.createRadialGradient(cx, cy, maxR * 0.5, cx, cy, maxR * 1.85);
+        halo.addColorStop(0, 'rgba(251,191,36,0.55)');
+        halo.addColorStop(0.55, 'rgba(234,88,12,0.22)');
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx4Sn.fillStyle = halo;
+        ctx4Sn.beginPath(); ctx4Sn.arc(cx, cy, maxR * 1.85, 0, Math.PI * 2); ctx4Sn.fill();
+
+        const shells = [
+          { r: 1.00, col: '#EA580C', lbl: 'H / He' },
+          { r: 0.74, col: '#F59E0B', lbl: 'C' },
+          { r: 0.52, col: '#38BDF8', lbl: 'O / Si' },
+          { r: 0.26, col: '#E2E8F0', lbl: 'Fe' }
+        ];
+        shells.forEach((sh, i) => {
+          const sr = maxR * sh.r;
+          ctx4Sn.fillStyle = sh.col;
+          ctx4Sn.beginPath(); ctx4Sn.arc(cx, cy, sr, 0, Math.PI * 2); ctx4Sn.fill();
+          ctx4Sn.fillStyle = i === 3 ? '#0B132B' : '#FFFFFF';
+          ctx4Sn.font = 'bold 13px sans-serif';
+          ctx4Sn.textAlign = 'center'; ctx4Sn.textBaseline = 'middle';
+          ctx4Sn.fillText(sh.lbl, cx, i === 3 ? cy : cy - sr + maxR * 0.12);
+        });
+      }
+      // PHASE 2 : Effondrement du cœur
+      else if (snPhase === 1) {
+        const p = snDuration > 0 ? progress : ((tSec % 5) / 5);
+        const r = Math.max(14, Math.min(w, h) * 0.32 * (1 - p * 0.85));
+        const sx = Math.sin(tSec * 45) * 4 * p;
+        const sy = Math.cos(tSec * 42) * 4 * p;
+
+        const g = ctx4Sn.createRadialGradient(cx + sx, cy + sy, 4, cx + sx, cy + sy, r * 1.8);
+        g.addColorStop(0, '#FFFFFF');
+        g.addColorStop(0.45, '#38BDF8');
+        g.addColorStop(0.8, 'rgba(234,88,12,0.4)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx4Sn.fillStyle = g;
+        ctx4Sn.beginPath(); ctx4Sn.arc(cx + sx, cy + sy, r * 1.8, 0, Math.PI * 2); ctx4Sn.fill();
+
+        ctx4Sn.strokeStyle = 'rgba(251,191,36,0.9)';
+        ctx4Sn.lineWidth = 3;
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const r1 = r + 52 - p * 22;
+          const r2 = r + 15;
+          ctx4Sn.beginPath();
+          ctx4Sn.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+          ctx4Sn.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+          ctx4Sn.stroke();
+        }
+      }
+      // PHASE 3 : Supernova !
+      else if (snPhase === 2) {
+        const p = snDuration > 0 ? progress : ((tSec % 6) / 6);
+        const maxD = Math.max(w, h) * 0.56;
+
+        ctx4Sn.save();
+        ctx4Sn.globalCompositeOperation = 'lighter';
+        const flashR = 85 + p * maxD;
+        const fg = ctx4Sn.createRadialGradient(cx, cy, 8, cx, cy, flashR);
+        fg.addColorStop(0, 'rgba(255,255,255,0.98)');
+        fg.addColorStop(0.35, 'rgba(251,191,36,0.75)');
+        fg.addColorStop(0.7, 'rgba(56,189,248,0.35)');
+        fg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx4Sn.fillStyle = fg;
+        ctx4Sn.beginPath(); ctx4Sn.arc(cx, cy, flashR, 0, Math.PI * 2); ctx4Sn.fill();
+
+        ctx4Sn.strokeStyle = `rgba(56,189,248,${Math.max(0.15, 1 - p * 0.8)})`;
+        ctx4Sn.lineWidth = 5;
+        ctx4Sn.beginPath(); ctx4Sn.arc(cx, cy, p * maxD, 0, Math.PI * 2); ctx4Sn.stroke();
+
+        snEjecta.forEach(e => {
+          const d = p * maxD * e.speed;
+          ctx4Sn.fillStyle = e.color;
+          ctx4Sn.beginPath();
+          ctx4Sn.arc(cx + Math.cos(e.angle) * d, cy + Math.sin(e.angle) * d, e.size, 0, Math.PI * 2);
+          ctx4Sn.fill();
+        });
+        ctx4Sn.restore();
+      }
+      // PHASE 4 : Formation du Soleil et de la Terre
+      else if (snPhase === 3) {
+        // Nuage de poussières
+        ctx4Sn.save();
+        ctx4Sn.globalCompositeOperation = 'lighter';
+        const g = ctx4Sn.createRadialGradient(cx, cy, 12, cx, cy, Math.min(w, h) * 0.45);
+        g.addColorStop(0, 'rgba(251,191,36,0.35)');
+        g.addColorStop(0.5, 'rgba(56,189,248,0.2)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx4Sn.fillStyle = g;
+        ctx4Sn.beginPath(); ctx4Sn.arc(cx, cy, Math.min(w, h) * 0.45, 0, Math.PI * 2); ctx4Sn.fill();
+        ctx4Sn.restore();
+
+        // Soleil au centre
+        const sg = ctx4Sn.createRadialGradient(cx, cy, 4, cx, cy, 34);
+        sg.addColorStop(0, '#FFFBEB');
+        sg.addColorStop(0.55, '#FBBF24');
+        sg.addColorStop(1, '#EA580C');
+        ctx4Sn.fillStyle = sg;
+        ctx4Sn.beginPath(); ctx4Sn.arc(cx, cy, 30, 0, Math.PI * 2); ctx4Sn.fill();
+        ctx4Sn.fillStyle = '#FDE68A';
+        ctx4Sn.font = 'bold 12px sans-serif';
+        ctx4Sn.textAlign = 'center';
+        ctx4Sn.fillText('Soleil', cx, cy + 46);
+
+        // Orbite + Terre
+        const orbitR = Math.min(w, h) * 0.32;
+        ctx4Sn.strokeStyle = 'rgba(148,163,184,0.35)';
+        ctx4Sn.lineWidth = 1.5;
+        ctx4Sn.beginPath(); ctx4Sn.arc(cx, cy, orbitR, 0, Math.PI * 2); ctx4Sn.stroke();
+
+        const ea = tSec * 0.7;
+        const ex = cx + Math.cos(ea) * orbitR;
+        const ey = cy + Math.sin(ea) * orbitR;
+        ctx4Sn.fillStyle = '#38BDF8';
+        ctx4Sn.beginPath(); ctx4Sn.arc(ex, ey, 14, 0, Math.PI * 2); ctx4Sn.fill();
+        ctx4Sn.fillStyle = '#34D399';
+        ctx4Sn.beginPath(); ctx4Sn.arc(ex - 4, ey - 3, 5, 0, Math.PI * 2); ctx4Sn.fill();
+        ctx4Sn.fillStyle = '#FFFFFF';
+        ctx4Sn.fillText('Terre', ex, ey + 26);
+
+        // Poussières d'atomes autour
+        snDust.forEach(a => {
+          const ang = a.angle + now * a.speed;
+          const ax = cx + Math.cos(ang) * a.dist * w * 0.9;
+          const ay = cy + Math.sin(ang) * a.dist * h * 0.85;
+          ctx4Sn.fillStyle = a.color;
+          ctx4Sn.beginPath(); ctx4Sn.arc(ax, ay, 13, 0, Math.PI * 2); ctx4Sn.fill();
+          ctx4Sn.fillStyle = '#0B132B';
+          ctx4Sn.font = 'bold 11px sans-serif';
+          ctx4Sn.textAlign = 'center'; ctx4Sn.textBaseline = 'middle';
+          ctx4Sn.fillText(a.sym, ax, ay);
+        });
+      }
+      // PHASE 5 : La vie apparaît sur Terre ("Nous sommes des poussières d'étoiles !")
+      else {
+        const ex = w * 0.24, ey = cy;
+        const eg = ctx4Sn.createRadialGradient(ex - 10, ey - 10, 6, ex, ey, 44);
+        eg.addColorStop(0, '#38BDF8');
+        eg.addColorStop(0.65, '#1D4ED8');
+        eg.addColorStop(1, '#0F172A');
+        ctx4Sn.fillStyle = eg;
+        ctx4Sn.beginPath(); ctx4Sn.arc(ex, ey, 44, 0, Math.PI * 2); ctx4Sn.fill();
+
+        ctx4Sn.fillStyle = '#34D399';
+        ctx4Sn.beginPath();
+        ctx4Sn.arc(ex - 12, ey - 8, 12, 0, Math.PI * 2);
+        ctx4Sn.arc(ex + 13, ey + 10, 10, 0, Math.PI * 2);
+        ctx4Sn.fill();
+
+        ctx4Sn.fillStyle = '#E0F2FE';
+        ctx4Sn.font = 'bold 13px sans-serif';
+        ctx4Sn.textAlign = 'center';
+        ctx4Sn.fillText('Planète Terre', ex, ey + 64);
+
+        const hx = w * 0.74, hy = cy;
+        snLife.forEach(p => {
+          const k = (tSec * 0.22 + p.offset) % 1;
+          const x = ex + 48 + (hx - ex - 68) * k;
+          const y = ey + p.yOff * Math.sin(k * Math.PI);
+          if (p.sym) {
+            ctx4Sn.fillStyle = p.color;
+            ctx4Sn.beginPath(); ctx4Sn.arc(x, y, 13, 0, Math.PI * 2); ctx4Sn.fill();
+            ctx4Sn.fillStyle = '#0B132B';
+            ctx4Sn.font = 'bold 11px sans-serif';
+            ctx4Sn.textAlign = 'center'; ctx4Sn.textBaseline = 'middle';
+            ctx4Sn.fillText(p.sym, x, y);
+          } else {
+            ctx4Sn.fillStyle = `rgba(251,191,36,${Math.sin(k * Math.PI) * 0.9})`;
+            ctx4Sn.beginPath(); ctx4Sn.arc(x, y, 2.5, 0, Math.PI * 2); ctx4Sn.fill();
+          }
+        });
+
+        ctx4Sn.save();
+        ctx4Sn.shadowColor = '#FBBF24';
+        ctx4Sn.shadowBlur = 16;
+        ctx4Sn.fillStyle = '#FDE68A';
+        ctx4Sn.beginPath(); ctx4Sn.arc(hx, hy - 42, 13, 0, Math.PI * 2); ctx4Sn.fill();
+        ctx4Sn.strokeStyle = '#FDE68A';
+        ctx4Sn.lineWidth = 7;
+        ctx4Sn.lineCap = 'round';
+        ctx4Sn.beginPath();
+        ctx4Sn.moveTo(hx, hy - 26); ctx4Sn.lineTo(hx, hy + 18);
+        ctx4Sn.moveTo(hx - 22, hy - 10); ctx4Sn.lineTo(hx + 22, hy - 10);
+        ctx4Sn.moveTo(hx, hy + 18); ctx4Sn.lineTo(hx - 15, hy + 52);
+        ctx4Sn.moveTo(hx, hy + 18); ctx4Sn.lineTo(hx + 15, hy + 52);
+        ctx4Sn.stroke();
+        ctx4Sn.restore();
+
+        ctx4Sn.fillStyle = '#FDE68A';
+        ctx4Sn.font = 'bold 13px sans-serif';
+        ctx4Sn.textAlign = 'center';
+        ctx4Sn.fillText('Êtres vivants', hx, hy + 72);
+      }
+
+      ctx4Sn.restore();
+    }
+
+    // Quiz Flash Check
+    const quizStatus = [false, false, false];
+    function updateQuizScore() {
+      const score = quizStatus.filter(Boolean).length;
+      document.getElementById('quiz-score').textContent = `Mon score : ${score} / 3`;
+    }
+
+    document.querySelectorAll('.qcm-block').forEach(block => {
+      const qIdx = Number(block.dataset.q);
+      const ans = block.dataset.ans;
+      const fb = block.querySelector('.qcm-feedback');
+      block.querySelectorAll('.qcm-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          block.querySelectorAll('.qcm-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+          if (btn.dataset.opt === ans) {
+            btn.classList.add('correct');
+            quizStatus[qIdx] = true;
+            fb.style.color = '#059669';
+            fb.textContent = '✅ Bravo ! Bonne réponse.';
+          } else {
+            btn.classList.add('wrong');
+            quizStatus[qIdx] = false;
+            fb.style.color = '#DC2626';
+            fb.textContent = '❌ Essaie une autre réponse !';
+          }
+          updateQuizScore();
+        });
+      });
+    });
+
+    document.getElementById('btn-quiz-reset').addEventListener('click', () => {
+      quizStatus.fill(false);
+      updateQuizScore();
+      document.querySelectorAll('.qcm-block').forEach(block => {
+        block.querySelectorAll('.qcm-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+        block.querySelector('.qcm-feedback').textContent = '';
+      });
+    });
+
+    /* ------------------------------------------------------------------------
+       8. INITIALISATION & BOUCLE D'ANIMATION
+       ------------------------------------------------------------------------ */
+    function animate(now) {
+      if (activeStep === 1) drawStep1(now);
+      if (activeStep === 3) drawStep3();
+      if (activeStep === 4) drawStep4(now);
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      bindCanvasResizeObserver(c1Origin);
+      bindCanvasResizeObserver(c1Fusion);
+      bindCanvasResizeObserver(c3Micro);
+      bindCanvasResizeObserver(c4Sn);
+
+      setupS1Origin('bb');
+      showSingleEnv('univers');
+      setupMicro('air');
+      initSnData();
+      updateSnUI();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
