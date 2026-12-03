@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QCM 3ème – Qu'est-ce qui différencie les atomes ?</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+    }
+
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 780px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      padding: 28px;
+      margin-top: 10px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* Bouton et panneau du tableau périodique */
+    .pt-wrapper {
+      margin-bottom: 20px;
+    }
+
+    .pt-toggle {
+      width: 100%;
+      background: #eff6ff;
+      color: var(--primary-dark);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s;
+    }
+
+    .pt-toggle:hover {
+      background: #dbeafe;
+    }
+
+    .pt-panel {
+      margin-top: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+
+    .pt-panel.hidden {
+      display: none;
+    }
+
+    .pt-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(64px, 1fr));
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .pt-extra {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .pt-cell {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 3px;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .pt-cell.empty {
+      background: transparent;
+      border: none;
+    }
+
+    .pt-z {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: left;
+      padding-left: 3px;
+    }
+
+    .pt-sym {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .pt-name {
+      font-size: 0.65rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pt-legend {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-container {
+      margin-bottom: 20px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .question-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    /* Notation symbolique A/Z X */
+    .nuc {
+      display: inline-flex;
+      align-items: center;
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+      font-weight: bold;
+      margin: 0 3px;
+      vertical-align: middle;
+    }
+    .nuc-nums {
+      display: inline-flex;
+      flex-direction: column;
+      font-size: 0.72em;
+      line-height: 1.05;
+      text-align: right;
+      margin-right: 2px;
+    }
+    .nuc-sym {
+      font-size: 1.15em;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 13px 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.98rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: #7f1d1d;
+    }
+
+    .feedback {
+      padding: 13px 15px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 0.94rem;
+      display: none;
+    }
+
+    .feedback.correct {
+      display: block;
+      background: var(--success-bg);
+      color: #14532d;
+      border-left: 4px solid var(--success);
+    }
+
+    .feedback.wrong {
+      display: block;
+      background: var(--error-bg);
+      color: #7f1d1d;
+      border-left: 4px solid var(--error);
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .result-box {
+      text-align: center;
+    }
+
+    .score-circle {
+      width: 115px;
+      height: 115px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 6px solid var(--primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0 auto 16px;
+    }
+
+    .result-msg {
+      font-size: 1.08rem;
+      margin-bottom: 20px;
+      color: var(--text);
+    }
+
+    .recap-list {
+      text-align: left;
+      margin-bottom: 20px;
+      max-height: 300px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .recap-item {
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .recap-item.ok {
+      background: #f0fdf4;
+      border-left: 3px solid var(--success);
+    }
+
+    .recap-item.ko {
+      background: #fef2f2;
+      border-left: 3px solid var(--error);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Chapitre 3 – Activité 3 : Différence entre les atomes</h1>
+    <p>QCM aléatoire : 10 questions tirées parmi 40</p>
+  </header>
+
+  <!-- Extrait du tableau périodique -->
+  <div class="pt-wrapper" id="pt-wrapper">
+    <button type="button" class="pt-toggle" id="pt-toggle">
+      <span>📋 Extrait du tableau périodique (Z = nombre de protons)</span>
+      <span id="pt-arrow">Afficher ▼</span>
+    </button>
+    <div class="pt-panel hidden" id="pt-panel">
+      <div class="pt-legend">En bleu en haut à gauche de chaque case : <strong>numéro atomique Z</strong> (nombre de protons).</div>
+      <div class="pt-grid">
+        <!-- Ligne 1 -->
+        <div class="pt-cell"><div class="pt-z">1</div><div class="pt-sym">H</div><div class="pt-name">Hydrogène</div></div>
+        <div class="pt-cell empty"></div>
+        <div class="pt-cell empty"></div>
+        <div class="pt-cell empty"></div>
+        <div class="pt-cell empty"></div>
+        <div class="pt-cell empty"></div>
+        <div class="pt-cell empty"></div>
+        <div class="pt-cell"><div class="pt-z">2</div><div class="pt-sym">He</div><div class="pt-name">Hélium</div></div>
+
+        <!-- Ligne 2 -->
+        <div class="pt-cell"><div class="pt-z">3</div><div class="pt-sym">Li</div><div class="pt-name">Lithium</div></div>
+        <div class="pt-cell"><div class="pt-z">4</div><div class="pt-sym">Be</div><div class="pt-name">Béryllium</div></div>
+        <div class="pt-cell"><div class="pt-z">5</div><div class="pt-sym">B</div><div class="pt-name">Bore</div></div>
+        <div class="pt-cell"><div class="pt-z">6</div><div class="pt-sym">C</div><div class="pt-name">Carbone</div></div>
+        <div class="pt-cell"><div class="pt-z">7</div><div class="pt-sym">N</div><div class="pt-name">Azote</div></div>
+        <div class="pt-cell"><div class="pt-z">8</div><div class="pt-sym">O</div><div class="pt-name">Oxygène</div></div>
+        <div class="pt-cell"><div class="pt-z">9</div><div class="pt-sym">F</div><div class="pt-name">Fluor</div></div>
+        <div class="pt-cell"><div class="pt-z">10</div><div class="pt-sym">Ne</div><div class="pt-name">Néon</div></div>
+
+        <!-- Ligne 3 -->
+        <div class="pt-cell"><div class="pt-z">11</div><div class="pt-sym">Na</div><div class="pt-name">Sodium</div></div>
+        <div class="pt-cell"><div class="pt-z">12</div><div class="pt-sym">Mg</div><div class="pt-name">Magnésium</div></div>
+        <div class="pt-cell"><div class="pt-z">13</div><div class="pt-sym">Al</div><div class="pt-name">Aluminium</div></div>
+        <div class="pt-cell"><div class="pt-z">14</div><div class="pt-sym">Si</div><div class="pt-name">Silicium</div></div>
+        <div class="pt-cell"><div class="pt-z">15</div><div class="pt-sym">P</div><div class="pt-name">Phosphore</div></div>
+        <div class="pt-cell"><div class="pt-z">16</div><div class="pt-sym">S</div><div class="pt-name">Soufre</div></div>
+        <div class="pt-cell"><div class="pt-z">17</div><div class="pt-sym">Cl</div><div class="pt-name">Chlore</div></div>
+        <div class="pt-cell"><div class="pt-z">18</div><div class="pt-sym">Ar</div><div class="pt-name">Argon</div></div>
+      </div>
+
+      <div class="pt-extra">
+        <span>Autres éléments de l'activité :</span>
+        <div class="pt-cell" style="min-width:68px;"><div class="pt-z">20</div><div class="pt-sym">Ca</div><div class="pt-name">Calcium</div></div>
+        <div class="pt-cell" style="min-width:68px;"><div class="pt-z">25</div><div class="pt-sym">Mn</div><div class="pt-name">Manganèse</div></div>
+        <div class="pt-cell" style="min-width:68px;"><div class="pt-z">29</div><div class="pt-sym">Cu</div><div class="pt-name">Cuivre</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="quiz-screen">
+    <div class="progress-container">
+      <div class="progress-info">
+        <span id="question-counter">Question 1 / 10</span>
+        <span id="score-live">Score : 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options-container"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-primary hidden" id="next-btn">Question suivante</button>
+  </div>
+
+  <div id="result-screen" class="result-box hidden">
+    <div class="score-circle" id="final-score">0/10</div>
+    <p class="result-msg" id="result-msg"></p>
+    <div class="recap-list" id="recap-list"></div>
+    <button class="btn-primary" id="restart-btn">Nouveau tirage (10 questions)</button>
+  </div>
+</div>
+
+<script>
+  // Fonction utilitaire pour afficher la notation A/Z X
+  function nuc(A, Z, X) {
+    return `<span class="nuc"><span class="nuc-nums"><span>${A}</span><span>${Z}</span></span><span class="nuc-sym">${X}</span></span>`;
+  }
+
+  // Banque de 40 questions basées sur l'activité 3
+  const questionBank = [
+    // --- TABLEAU PÉRIODIQUE ---
+    {
+      q: "Comment les éléments chimiques sont-ils classés dans le tableau périodique ?",
+      options: [
+        "Par nombre de protons croissant",
+        "Par ordre alphabétique de leur nom",
+        "Par nombre de neutrons décroissant",
+        "Par date de découverte"
+      ],
+      answer: 0,
+      exp: "Dans la classification périodique, les éléments sont classés par numéro atomique (nombre de protons) croissant."
+    },
+    {
+      q: "Que peut-on dire des éléments situés dans une même colonne du tableau périodique ?",
+      options: [
+        "Ils ont des propriétés chimiques similaires",
+        "Ils ont le même nombre de protons",
+        "Ils ont exactement la même masse",
+        "Ils portent le même symbole"
+      ],
+      answer: 0,
+      exp: "Les éléments d'une même colonne forment une famille et possèdent des propriétés similaires."
+    },
+    {
+      q: "Quel est l'intérêt du symbole atomique d'un élément chimique ?",
+      options: [
+        "Il représente l'atome partout dans le monde, quelle que soit la langue",
+        "Il indique la couleur de l'atome",
+        "Il change selon le pays où l'on se trouve",
+        "Il indique si l'atome est solide ou liquide"
+      ],
+      answer: 0,
+      exp: "Le symbole atomique est universel : il représente l'atome partout dans le monde quel que soit son nom commun."
+    },
+    {
+      q: "À l'aide de l'extrait du tableau périodique, quel atome possède 6 protons ?",
+      options: ["Le carbone (C)", "L'azote (N)", "Le bore (B)", "L'oxygène (O)"],
+      answer: 0,
+      exp: "Le numéro atomique Z = 6 correspond au carbone (C)."
+    },
+    {
+      q: "À l'aide de l'extrait du tableau périodique, quel atome possède 29 protons ?",
+      options: ["Le cuivre (Cu)", "Le calcium (Ca)", "Le manganèse (Mn)", "Le carbone (C)"],
+      answer: 0,
+      exp: "Le numéro atomique Z = 29 correspond au cuivre (Cu)."
+    },
+    {
+      q: "À l'aide de l'extrait du tableau périodique, quel atome possède 11 protons ?",
+      options: ["Le sodium (Na)", "Le magnésium (Mg)", "Le néon (Ne)", "L'aluminium (Al)"],
+      answer: 0,
+      exp: "Le numéro atomique Z = 11 correspond au sodium (Na)."
+    },
+    {
+      q: "À l'aide de l'extrait du tableau périodique, quel atome possède 20 protons ?",
+      options: ["Le calcium (Ca)", "Le carbone (C)", "Le chlore (Cl)", "Le cuivre (Cu)"],
+      answer: 0,
+      exp: "Le numéro atomique Z = 20 correspond au calcium (Ca)."
+    },
+    {
+      q: "À l'aide de l'extrait du tableau périodique, quel atome possède 25 protons ?",
+      options: ["Le manganèse (Mn)", "Le magnésium (Mg)", "Le calcium (Ca)", "Le cuivre (Cu)"],
+      answer: 0,
+      exp: "Le numéro atomique Z = 25 correspond au manganèse (Mn)."
+    },
+    {
+      q: "À l'aide de l'extrait du tableau périodique, quel atome possède 3 protons ?",
+      options: ["Le lithium (Li)", "L'hélium (He)", "Le béryllium (Be)", "Le bore (B)"],
+      answer: 0,
+      exp: "Le numéro atomique Z = 3 correspond au lithium (Li)."
+    },
+    {
+      q: "À l'aide de l'extrait du tableau périodique, quel atome possède 7 protons ?",
+      options: ["L'azote (N)", "Le carbone (C)", "L'oxygène (O)", "Le fluor (F)"],
+      answer: 0,
+      exp: "Le numéro atomique Z = 7 correspond à l'azote (N)."
+    },
+
+    // --- NUMÉRO ATOMIQUE Z ET NOMBRE DE MASSE A ---
+    {
+      q: "Que représente le numéro atomique noté Z ?",
+      options: [
+        "Le nombre de protons dans le noyau",
+        "Le nombre de neutrons dans le noyau",
+        "Le nombre total de nucléons",
+        "La masse de l'atome en grammes"
+      ],
+      answer: 0,
+      exp: "Le numéro atomique Z représente toujours le nombre de protons contenus dans l'atome."
+    },
+    {
+      q: "Que représente le nombre de masse noté A ?",
+      options: [
+        "Le nombre de nucléons (protons + neutrons)",
+        "Le nombre de protons uniquement",
+        "Le nombre de neutrons uniquement",
+        "Le nombre d'électrons"
+      ],
+      answer: 0,
+      exp: "Le nombre de masse A correspond au nombre de nucléons, c'est-à-dire la somme des protons et des neutrons."
+    },
+    {
+      q: "Comment appelle-t-on l'ensemble des protons et des neutrons du noyau ?",
+      options: [
+        "Les nucléons",
+        "Les électrons",
+        "Les isotopes",
+        "Les molécules"
+      ],
+      answer: 0,
+      exp: "Les particules qui composent le noyau (protons + neutrons) sont appelées des nucléons."
+    },
+    {
+      q: "Quelle formule permet de calculer le nombre de neutrons d'un atome ?",
+      options: [
+        "A − Z",
+        "A + Z",
+        "Z − A",
+        "A × Z"
+      ],
+      answer: 0,
+      exp: "Puisque A = protons + neutrons et Z = protons, on a : nombre de neutrons = A − Z."
+    },
+    {
+      q: `Dans la notation symbolique ${nuc("A", "Z", "X")}, où se trouve le numéro atomique Z ?`,
+      options: [
+        "En bas à gauche du symbole",
+        "En haut à gauche du symbole",
+        "En haut à droite du symbole",
+        "En bas à droite du symbole"
+      ],
+      answer: 0,
+      exp: "Le numéro atomique Z est toujours écrit en bas à gauche du symbole de l'élément."
+    },
+    {
+      q: `Dans la notation symbolique ${nuc("A", "Z", "X")}, où se trouve le nombre de masse A ?`,
+      options: [
+        "En haut à gauche du symbole",
+        "En bas à gauche du symbole",
+        "En haut à droite du symbole",
+        "En bas à droite du symbole"
+      ],
+      answer: 0,
+      exp: "Le nombre de masse A est toujours écrit en haut à gauche du symbole de l'élément."
+    },
+
+    // --- NEUTRALITÉ ÉLECTRIQUE ---
+    {
+      q: "Quelle est la charge électrique globale d'un atome ?",
+      options: [
+        "0 (elle est nulle)",
+        "+1",
+        "−1",
+        "Elle dépend du nombre de neutrons"
+      ],
+      answer: 0,
+      exp: "Un atome est électriquement neutre : sa charge électrique globale est égale à 0."
+    },
+    {
+      q: "Pourquoi un atome est-il électriquement neutre ?",
+      options: [
+        "Il possède autant de protons que d'électrons",
+        "Il possède autant de protons que de neutrons",
+        "Il ne contient aucune particule chargée",
+        "Les neutrons annulent la charge des électrons"
+      ],
+      answer: 0,
+      exp: "Un atome possède exactement le même nombre de protons (positifs) que d'électrons (négatifs)."
+    },
+    {
+      q: "Si une espèce chimique n'a pas le même nombre de protons et d'électrons, elle est :",
+      options: [
+        "Électriquement chargée",
+        "Électriquement neutre",
+        "Un isotope",
+        "Un nucléon"
+      ],
+      answer: 0,
+      exp: "Dès que le nombre de protons diffère du nombre d'électrons, la charge globale n'est plus nulle : l'espèce est chargée."
+    },
+    {
+      q: "Un atome possède 11 protons. Combien d'électrons possède-t-il ?",
+      options: ["11", "22", "0", "On ne peut pas savoir"],
+      answer: 0,
+      exp: "Un atome étant électriquement neutre, il a autant d'électrons que de protons, soit 11."
+    },
+
+    // --- APPLICATIONS SUR LES ATOMES DE L'ACTIVITÉ ---
+    {
+      q: `Combien de protons contient l'atome de carbone ${nuc(12, 6, "C")} ?`,
+      options: ["6", "12", "18", "4"],
+      answer: 0,
+      exp: "Le numéro atomique en bas à gauche est Z = 6, donc l'atome de carbone a 6 protons."
+    },
+    {
+      q: `Combien de neutrons contient l'atome de carbone ${nuc(12, 6, "C")} ?`,
+      options: ["6", "12", "18", "0"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = 12 − 6 = 6 neutrons."
+    },
+    {
+      q: `Combien de protons contient l'atome de lithium ${nuc(7, 3, "Li")} ?`,
+      options: ["3", "7", "4", "10"],
+      answer: 0,
+      exp: "Le numéro atomique du lithium est Z = 3, il possède donc 3 protons."
+    },
+    {
+      q: `Combien de neutrons contient l'atome de lithium ${nuc(7, 3, "Li")} ?`,
+      options: ["4", "3", "7", "10"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = 7 − 3 = 4 neutrons."
+    },
+    {
+      q: `Combien d'électrons possède l'atome de lithium ${nuc(7, 3, "Li")} ?`,
+      options: ["3", "4", "7", "0"],
+      answer: 0,
+      exp: "L'atome de lithium est neutre et a 3 protons, il possède donc 3 électrons."
+    },
+    {
+      q: `Combien de protons contient l'atome d'hélium ${nuc(4, 2, "He")} ?`,
+      options: ["2", "4", "6", "1"],
+      answer: 0,
+      exp: "Z = 2, donc l'atome d'hélium contient 2 protons."
+    },
+    {
+      q: `Combien de neutrons contient l'atome de béryllium ${nuc(9, 4, "Be")} ?`,
+      options: ["5", "4", "9", "13"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = 9 − 4 = 5 neutrons."
+    },
+    {
+      q: `Combien d'électrons possède l'atome de béryllium ${nuc(9, 4, "Be")} ?`,
+      options: ["4", "5", "9", "2"],
+      answer: 0,
+      exp: "L'atome de béryllium a Z = 4 protons ; comme il est neutre, il a 4 électrons."
+    },
+    {
+      q: `Combien de protons contient l'atome de fluor ${nuc(19, 9, "F")} ?`,
+      options: ["9", "19", "10", "28"],
+      answer: 0,
+      exp: "Le numéro atomique du fluor est Z = 9, il contient donc 9 protons."
+    },
+    {
+      q: `Combien de neutrons contient l'atome de fluor ${nuc(19, 9, "F")} ?`,
+      options: ["10", "9", "19", "28"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = 19 − 9 = 10 neutrons."
+    },
+    {
+      q: `Combien de nucléons contient l'atome de fluor ${nuc(19, 9, "F")} ?`,
+      options: ["19", "9", "10", "28"],
+      answer: 0,
+      exp: "Le nombre de nucléons correspond au nombre de masse A = 19."
+    },
+    {
+      q: `Combien de neutrons contient l'atome d'oxygène ${nuc(16, 8, "O")} ?`,
+      options: ["8", "16", "24", "0"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = 16 − 8 = 8 neutrons."
+    },
+    {
+      q: "Un atome possède 8 protons et 10 neutrons. Quel est son nombre de masse A ?",
+      options: ["18", "8", "10", "2"],
+      answer: 0,
+      exp: "Le nombre de masse A est la somme des protons et des neutrons : 8 + 10 = 18."
+    },
+    {
+      q: "Un atome possède 4 protons, 5 neutrons et 4 électrons. À l'aide du tableau périodique, de quel atome s'agit-il ?",
+      options: [
+        `Béryllium ${nuc(9, 4, "Be")}`,
+        `Carbone ${nuc(12, 6, "C")}`,
+        `Lithium ${nuc(7, 3, "Li")}`,
+        `Bore ${nuc(9, 5, "B")}`
+      ],
+      answer: 0,
+      exp: "Z = 4 protons correspond au béryllium (Be), et A = 4 + 5 = 9."
+    },
+
+    // --- ÉLÉMENT CHIMIQUE ET ISOTOPES ---
+    {
+      q: "Qu'est-ce qui caractérise un élément chimique ?",
+      options: [
+        "Son nombre de protons (numéro atomique Z)",
+        "Son nombre de neutrons",
+        "Sa masse totale",
+        "Son nombre de nucléons A"
+      ],
+      answer: 0,
+      exp: "Un élément chimique est l'ensemble des atomes possédant le même nombre de protons."
+    },
+    {
+      q: "Que sont des isotopes ?",
+      options: [
+        "Des atomes ayant le même nombre de protons mais un nombre de neutrons différent",
+        "Des atomes ayant le même nombre de neutrons mais un nombre de protons différent",
+        "Des atomes ayant perdu des électrons",
+        "Des atomes situés dans la même colonne du tableau périodique"
+      ],
+      answer: 0,
+      exp: "Les isotopes appartiennent au même élément chimique (même Z) mais diffèrent par leur nombre de neutrons (donc par A)."
+    },
+    {
+      q: `Pourquoi ${nuc(16, 8, "O")}, ${nuc(17, 8, "O")} et ${nuc(18, 8, "O")} représentent-ils le même élément chimique ?`,
+      options: [
+        "Parce qu'ils possèdent tous les trois 8 protons",
+        "Parce qu'ils possèdent le même nombre de neutrons",
+        "Parce qu'ils ont exactement la même masse",
+        "Parce qu'ils ont le même nombre de nucléons"
+      ],
+      answer: 0,
+      exp: "Ils ont tous le même numéro atomique Z = 8 (8 protons) : ils appartiennent donc tous à l'élément oxygène."
+    },
+    {
+      q: `Combien de neutrons possède l'isotope oxygène 17 (${nuc(17, 8, "O")}) ?`,
+      options: ["9", "8", "17", "25"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = 17 − 8 = 9 neutrons."
+    },
+    {
+      q: `Combien de neutrons possède l'isotope oxygène 18 (${nuc(18, 8, "O")}) ?`,
+      options: ["10", "8", "18", "9"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = 18 − 8 = 10 neutrons."
+    },
+    {
+      q: "Parmi les trois isotopes stables de l'oxygène (16, 17 et 18), lequel est le plus abondant dans la nature ?",
+      options: [
+        "L'oxygène 16 (99,76 %)",
+        "L'oxygène 17 (0,04 %)",
+        "L'oxygène 18 (0,20 %)",
+        "Ils sont tous présents à parts égales"
+      ],
+      answer: 0,
+      exp: "L'oxygène 16 représente 99,76 % de l'oxygène naturel."
+    }
+  ];
+
+  let currentQuestions = [];
+  let currentIndex = 0;
+  let score = 0;
+  let history = [];
+
+  const ptToggle = document.getElementById("pt-toggle");
+  const ptPanel = document.getElementById("pt-panel");
+  const ptArrow = document.getElementById("pt-arrow");
+
+  const quizScreen = document.getElementById("quiz-screen");
+  const resultScreen = document.getElementById("result-screen");
+  const questionCounter = document.getElementById("question-counter");
+  const scoreLive = document.getElementById("score-live");
+  const progressFill = document.getElementById("progress-fill");
+  const questionText = document.getElementById("question-text");
+  const optionsContainer = document.getElementById("options-container");
+  const feedback = document.getElementById("feedback");
+  const nextBtn = document.getElementById("next-btn");
+  const finalScore = document.getElementById("final-score");
+  const resultMsg = document.getElementById("result-msg");
+  const recapList = document.getElementById("recap-list");
+  const restartBtn = document.getElementById("restart-btn");
+
+  // Afficher / masquer le tableau périodique
+  ptToggle.addEventListener("click", () => {
+    const isHidden = ptPanel.classList.toggle("hidden");
+    ptArrow.textContent = isHidden ? "Afficher ▼" : "Masquer ▲";
+  });
+
+  // Mélange de Fisher-Yates
+  function shuffle(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function startQuiz() {
+    currentQuestions = shuffle(questionBank).slice(0, 10).map(item => {
+      const indexedOptions = item.options.map((opt, idx) => ({
+        text: opt,
+        isCorrect: idx === item.answer
+      }));
+      return {
+        q: item.q,
+        options: shuffle(indexedOptions),
+        exp: item.exp
+      };
+    });
+
+    currentIndex = 0;
+    score = 0;
+    history = [];
+
+    resultScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const qObj = currentQuestions[currentIndex];
+    questionCounter.textContent = `Question ${currentIndex + 1} / 10`;
+    scoreLive.textContent = `Score : ${score}`;
+    progressFill.style.width = `${(currentIndex / 10) * 100}%`;
+
+    questionText.innerHTML = qObj.q;
+    optionsContainer.innerHTML = "";
+    feedback.className = "feedback";
+    feedback.innerHTML = "";
+    nextBtn.classList.add("hidden");
+
+    qObj.options.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.innerHTML = opt.text;
+      btn.addEventListener("click", () => handleAnswer(btn, opt, qObj));
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  function handleAnswer(clickedBtn, selectedOpt, qObj) {
+    const allBtns = optionsContainer.querySelectorAll(".option-btn");
+    allBtns.forEach(b => b.disabled = true);
+
+    const correctOpt = qObj.options.find(o => o.isCorrect);
+
+    if (selectedOpt.isCorrect) {
+      clickedBtn.classList.add("correct");
+      score++;
+      scoreLive.textContent = `Score : ${score}`;
+      feedback.className = "feedback correct";
+      feedback.innerHTML = `<strong>Bonne réponse !</strong> ${qObj.exp}`;
+      history.push({ q: qObj.q, ok: true, correct: correctOpt.text });
+    } else {
+      clickedBtn.classList.add("wrong");
+      allBtns.forEach((b, idx) => {
+        if (qObj.options[idx].isCorrect) b.classList.add("correct");
+      });
+      feedback.className = "feedback wrong";
+      feedback.innerHTML = `<strong>Incorrect.</strong> ${qObj.exp}`;
+      history.push({ q: qObj.q, ok: false, correct: correctOpt.text });
+    }
+
+    nextBtn.textContent = currentIndex === 9 ? "Voir le résultat" : "Question suivante";
+    nextBtn.classList.remove("hidden");
+  }
+
+  nextBtn.addEventListener("click", () => {
+    currentIndex++;
+    if (currentIndex < 10) {
+      renderQuestion();
+    } else {
+      showResults();
+    }
+  });
+
+  function showResults() {
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+    progressFill.style.width = "100%";
+
+    finalScore.textContent = `${score}/10`;
+
+    if (score === 10) {
+      resultMsg.textContent = "Parfait ! Tu maîtrises totalement la structure et l'identité des atomes.";
+    } else if (score >= 7) {
+      resultMsg.textContent = "Très bien ! L'essentiel de l'activité est acquis.";
+    } else if (score >= 5) {
+      resultMsg.textContent = "Pas mal, mais quelques notions méritent encore d'être revues.";
+    } else {
+      resultMsg.textContent = "Relis bien ton activité 3 (numéro atomique Z, nombre de masse A, isotopes) puis retente un tirage !";
+    }
+
+    recapList.innerHTML = history.map((item, idx) => `
+      <div class="recap-item ${item.ok ? "ok" : "ko"}">
+        <strong>Q${idx + 1} :</strong> ${item.q}<br>
+        <span>${item.ok ? "✔ Réussi" : "✘ Réponse attendue : " + item.correct}</span>
+      </div>
+    `).join("");
+  }
+
+  restartBtn.addEventListener("click", startQuiz);
+
+  // Lancement initial
+  startQuiz();
+</script>
+
+</body>
+</html>
