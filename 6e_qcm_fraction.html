@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QCM d'Anglais — Entraînement Vocabulaire (10 / 40)</title>
-  <!-- Tailwind CSS -->
+  <title>QCM d'Anglais — Les prépositions de lieu (10 / 40)</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Police arrondie et lisible pour les élèves -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -24,15 +22,12 @@
   </script>
 
   <style>
-    /* Léger motif de cahier scolaire en arrière-plan */
     .notebook-bg {
       background-color: #f8fafc;
-      background-image:
-        radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
       background-size: 24px 24px;
     }
 
-    /* Animation douce d'apparition */
     @keyframes fadeSlideUp {
       from {
         opacity: 0;
@@ -51,29 +46,25 @@
 </head>
 <body class="notebook-bg min-h-screen text-slate-800 flex flex-col items-center justify-center p-4 sm:p-6">
 
-  <!-- Conteneur principal centré -->
   <main class="w-full max-w-2xl">
 
     <!-- ==================== ÉCRAN D'ACCUEIL ==================== -->
     <section id="screen-welcome" class="bg-white rounded-3xl shadow-xl border-2 border-indigo-100 p-6 sm:p-10 text-center animate-fade-up">
       <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-indigo-50 text-5xl mb-5 shadow-sm">
-        🇬🇧
+        🐭
       </div>
 
       <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mb-3">
-        QCM d'Anglais
+        QCM : Où est-il ?
       </h1>
       <p class="text-base sm:text-lg text-slate-600 max-w-md mx-auto mb-6 leading-relaxed">
-        Entraîne-toi sur ta fiche de vocabulaire ! À chaque partie, <strong class="text-indigo-600">10 questions</strong> sont piochées au hasard parmi <strong class="text-indigo-600">40</strong>.
+        Entraîne-toi sur ta leçon d'anglais ! À chaque partie, <strong class="text-indigo-600">10 questions</strong> sont piochées au hasard parmi <strong class="text-indigo-600">40</strong>.
       </p>
 
-      <!-- Aperçu des 5 thèmes -->
       <div class="flex flex-wrap items-center justify-center gap-2 mb-8">
-        <span class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-rose-100 text-rose-700">❤️ Goûts</span>
-        <span class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-700">🌳 Saisons</span>
-        <span class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-100 text-amber-800">🍽️ Nourriture & Boissons</span>
-        <span class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-orange-100 text-orange-700">🍎 Fruits</span>
-        <span class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-sky-100 text-sky-700">🎨 Couleurs</span>
+        <span class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-indigo-100 text-indigo-700">📦 Prépositions de lieu</span>
+        <span class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-700">💬 Where's... / He's...</span>
+        <span class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-100 text-amber-800">🗣️ Prononciation & Lexique</span>
       </div>
 
       <button
@@ -88,7 +79,6 @@
     <!-- ==================== ÉCRAN DU QCM ==================== -->
     <section id="screen-quiz" class="hidden bg-white rounded-3xl shadow-xl border-2 border-indigo-100 p-5 sm:p-8 animate-fade-up">
 
-      <!-- En-tête : Progression, Score et bouton Relancer -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="flex items-center gap-2">
           <span id="question-counter" class="text-sm sm:text-base font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-xl">
@@ -109,7 +99,6 @@
         </button>
       </div>
 
-      <!-- Barre de progression -->
       <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-6">
         <div
           id="progress-bar"
@@ -118,24 +107,17 @@
         ></div>
       </div>
 
-      <!-- Badge de catégorie -->
       <div class="mb-3">
         <span id="category-badge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold">
-          <!-- Injecté en JS -->
         </span>
       </div>
 
-      <!-- Énoncé de la question -->
       <h2 id="question-text" class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-6 leading-snug">
-        <!-- Injecté en JS -->
       </h2>
 
-      <!-- Grille des 4 choix de réponse -->
       <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
-        <!-- Boutons injectés en JS -->
       </div>
 
-      <!-- Zone de feedback pédagogique (cachée tant que non répondu) -->
       <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 mb-6 border-2 animate-fade-up">
         <div class="flex items-start gap-3">
           <span id="feedback-icon" class="text-2xl leading-none mt-0.5"></span>
@@ -146,7 +128,6 @@
         </div>
       </div>
 
-      <!-- Bouton Question suivante -->
       <div class="flex justify-end">
         <button
           id="btn-next"
@@ -170,21 +151,17 @@
           <span class="text-2xl font-extrabold text-slate-400"> / 10</span>
         </div>
         <p id="result-message" class="text-base sm:text-lg font-bold text-slate-600 max-w-md mx-auto mt-2">
-          <!-- Message d'encouragement injecté en JS -->
         </p>
       </div>
 
-      <!-- Récapitulatif des 10 questions -->
       <div class="mb-8">
         <h3 class="text-lg font-extrabold text-slate-800 mb-3 flex items-center gap-2">
           📋 Récapitulatif de tes réponses
         </h3>
         <div id="results-summary" class="space-y-3 max-h-96 overflow-y-auto pr-1">
-          <!-- Cartes de récapitulatif injectées en JS -->
         </div>
       </div>
 
-      <!-- Bouton pour relancer une nouvelle série -->
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
         <button
           id="btn-new-series"
@@ -196,353 +173,342 @@
       </div>
     </section>
 
-    <!-- Pied de page discret -->
     <footer class="text-center text-xs text-slate-400 font-semibold mt-5">
-      Banque de 40 questions • Vocabulaire d'anglais (Goûts, Saisons, Nourriture, Fruits, Couleurs)
+      Banque de 40 questions • Prépositions de lieu, Where's...? et Prononciation
     </footer>
   </main>
 
   <script>
-    /**
-     * ============================================================================
-     * BANQUE COMPLÈTE DE 40 QUESTIONS QCM
-     * Basée exclusivement sur le vocabulaire de la fiche scolaire :
-     * - Goûts (5) : I love, I like, I don't like, I hate, I prefer
-     * - Saisons (4) : winter, spring, summer, autumn
-     * - Nourriture & Boissons (14) : salad, carrots, peas, fish, meat, pasta,
-     *   cheese, milk, tea, coffee, chips, chocolate, cookies, cake
-     * - Fruits (6) : oranges, apples, pears, lemons, bananas, apricots
-     * - Couleurs (10) : black, grey, pink, brown, yellow, white, red, green,
-     *   orange, blue
-     * ============================================================================
-     */
     const QUESTION_BANK = [
-      // ==================== 1. GOÛTS (7 questions) ====================
+      // ==================== 1. PRÉPOSITIONS DE LIEU (18 questions) ====================
       {
-        category: "Goûts",
-        question: "Comment dit-on « J'adore » en anglais ?",
-        options: ["I love", "I like", "I prefer", "I hate"],
-        answer: "I love",
-        explanation: "« I love » signifie « J'adore » (représenté par un cœur qui brille sur la fiche)."
+        category: "Prépositions de lieu",
+        question: "Comment dit-on « sur » en anglais ?",
+        options: ["on", "in", "under", "behind"],
+        answer: "on",
+        explanation: "« on » signifie « sur » (comme la souris posée sur la boîte grise)."
       },
       {
-        category: "Goûts",
-        question: "Que signifie l'expression « I don't like » en français ?",
-        options: ["Je n'aime pas", "Je déteste", "J'aime", "Je préfère"],
-        answer: "Je n'aime pas",
-        explanation: "« I don't like » veut dire « Je n'aime pas » (un seul cœur barré sur la fiche)."
+        category: "Prépositions de lieu",
+        question: "Comment dit-on « dans » en anglais ?",
+        options: ["in", "on", "next to", "between"],
+        answer: "in",
+        explanation: "« in » signifie « dans » (comme la souris à l'intérieur de la boîte orange)."
       },
       {
-        category: "Goûts",
-        question: "Comment dit-on « Je déteste » en anglais ?",
-        options: ["I hate", "I don't like", "I prefer", "I love"],
-        answer: "I hate",
-        explanation: "« I hate » signifie « Je déteste » (représenté par deux cœurs barrés sur la fiche)."
+        category: "Prépositions de lieu",
+        question: "Comment dit-on « sous » en anglais ?",
+        options: ["under", "on", "behind", "in front of"],
+        answer: "under",
+        explanation: "« under » signifie « sous » (comme la souris cachée sous la boîte verte)."
       },
       {
-        category: "Goûts",
-        question: "Que signifie « I like » en français ?",
-        options: ["J'aime", "J'adore", "Je préfère", "Je n'aime pas"],
-        answer: "J'aime",
-        explanation: "« I like » veut dire « J'aime » (un cœur simple sur la fiche)."
+        category: "Prépositions de lieu",
+        question: "Comment dit-on « à côté de » en anglais ?",
+        options: ["next to", "between", "in front of", "behind"],
+        answer: "next to",
+        explanation: "« next to » signifie « à côté de » (comme la souris à côté de la boîte rouge)."
       },
       {
-        category: "Goûts",
-        question: "Quelle expression utiliser pour dire qu'on préfère un aliment à un autre ?",
-        options: ["I prefer", "I love", "I like", "I hate"],
-        answer: "I prefer",
-        explanation: "« I prefer » signifie « Je préfère » (représenté par un cœur avec un signe +)."
+        category: "Prépositions de lieu",
+        question: "Comment dit-on « entre » en anglais ?",
+        options: ["between", "next to", "under", "in"],
+        answer: "between",
+        explanation: "« between » signifie « entre » (comme la souris entre les deux boîtes jaunes)."
       },
       {
-        category: "Goûts",
-        question: "Sur la fiche, quelle expression correspond au cœur barré d'une croix ?",
-        options: ["I don't like", "I love", "I prefer", "I like"],
-        answer: "I don't like",
-        explanation: "Un cœur barré correspond à « I don't like » (Je n'aime pas)."
+        category: "Prépositions de lieu",
+        question: "Comment dit-on « devant » en anglais ?",
+        options: ["in front of", "behind", "next to", "on"],
+        answer: "in front of",
+        explanation: "« in front of » signifie « devant » (comme la souris devant la boîte bleue)."
       },
       {
-        category: "Goûts",
-        question: "Sur la fiche, quelle expression correspond au cœur avec un signe « + » ?",
-        options: ["I prefer", "I hate", "I don't like", "I like"],
-        answer: "I prefer",
-        explanation: "Le cœur accompagné d'un « + » illustre « I prefer » (Je préfère)."
-      },
-
-      // ==================== 2. SAISONS (6 questions) ====================
-      {
-        category: "Saisons",
-        question: "Comment dit-on « l'hiver » en anglais ?",
-        options: ["winter", "spring", "summer", "autumn"],
-        answer: "winter",
-        explanation: "« winter » signifie « l'hiver »."
+        category: "Prépositions de lieu",
+        question: "Comment dit-on « derrière » en anglais ?",
+        options: ["behind", "in front of", "under", "between"],
+        answer: "behind",
+        explanation: "« behind » signifie « derrière » (comme la souris derrière la boîte violette)."
       },
       {
-        category: "Saisons",
-        question: "Que signifie « spring » en français ?",
-        options: ["le printemps", "l'été", "l'automne", "l'hiver"],
-        answer: "le printemps",
-        explanation: "« spring » veut dire « le printemps » (la saison où les fleurs poussent sur l'arbre)."
+        category: "Prépositions de lieu",
+        question: "Que signifie « on » en français ?",
+        options: ["sur", "sous", "dans", "devant"],
+        answer: "sur",
+        explanation: "« on » veut dire « sur »."
       },
       {
-        category: "Saisons",
-        question: "Comment dit-on « l'été » en anglais ?",
-        options: ["summer", "autumn", "winter", "spring"],
-        answer: "summer",
-        explanation: "« summer » signifie « l'été »."
+        category: "Prépositions de lieu",
+        question: "Que signifie « in » en français ?",
+        options: ["dans", "sur", "entre", "derrière"],
+        answer: "dans",
+        explanation: "« in » veut dire « dans »."
       },
       {
-        category: "Saisons",
-        question: "Que signifie « autumn » en français ?",
-        options: ["l'automne", "le printemps", "l'hiver", "l'été"],
-        answer: "l'automne",
-        explanation: "« autumn » veut dire « l'automne » (la saison où les feuilles tombent)."
+        category: "Prépositions de lieu",
+        question: "Que signifie « under » en français ?",
+        options: ["sous", "sur", "à côté de", "devant"],
+        answer: "sous",
+        explanation: "« under » veut dire « sous »."
       },
       {
-        category: "Saisons",
-        question: "En quelle saison l'arbre de la fiche n'a-t-il plus aucune feuille ?",
-        options: ["winter", "spring", "summer", "autumn"],
-        answer: "winter",
-        explanation: "En hiver (« winter »), les branches de l'arbre sont complètement nues."
+        category: "Prépositions de lieu",
+        question: "Que signifie « next to » en français ?",
+        options: ["à côté de", "entre", "derrière", "dans"],
+        answer: "à côté de",
+        explanation: "« next to » veut dire « à côté de »."
       },
       {
-        category: "Saisons",
-        question: "En quelle saison les feuilles tombent-elles autour de l'arbre ?",
-        options: ["autumn", "spring", "summer", "winter"],
-        answer: "autumn",
-        explanation: "C'est en automne (« autumn ») que les feuilles tombent au sol."
-      },
-
-      // ==================== 3. NOURRITURE & BOISSONS (11 questions) ====================
-      {
-        category: "Nourriture & Boissons",
-        question: "Comment dit-on « les petits pois » en anglais ?",
-        options: ["peas", "carrots", "salad", "pasta"],
-        answer: "peas",
-        explanation: "« peas » signifie « les petits pois »."
+        category: "Prépositions de lieu",
+        question: "Que signifie « between » en français ?",
+        options: ["entre", "à côté de", "sous", "devant"],
+        answer: "entre",
+        explanation: "« between » veut dire « entre »."
       },
       {
-        category: "Nourriture & Boissons",
-        question: "Que signifie « fish » en français ?",
-        options: ["le poisson", "la viande", "le fromage", "les frites"],
-        answer: "le poisson",
-        explanation: "« fish » veut dire « le poisson »."
+        category: "Prépositions de lieu",
+        question: "Que signifie « in front of » en français ?",
+        options: ["devant", "derrière", "sur", "à côté de"],
+        answer: "devant",
+        explanation: "« in front of » veut dire « devant »."
       },
       {
-        category: "Nourriture & Boissons",
-        question: "Comment dit-on « la viande » en anglais ?",
-        options: ["meat", "fish", "cheese", "cake"],
-        answer: "meat",
-        explanation: "« meat » signifie « la viande »."
+        category: "Prépositions de lieu",
+        question: "Que signifie « behind » en français ?",
+        options: ["derrière", "devant", "sous", "entre"],
+        answer: "derrière",
+        explanation: "« behind » veut dire « derrière »."
       },
       {
-        category: "Nourriture & Boissons",
-        question: "Que signifie « cheese » en français ?",
-        options: ["le fromage", "le lait", "le gâteau", "le chocolat"],
-        answer: "le fromage",
-        explanation: "« cheese » veut dire « le fromage »."
+        category: "Prépositions de lieu",
+        question: "Quel est le contraire de « on » (sur) ?",
+        options: ["under", "in", "between", "next to"],
+        answer: "under",
+        explanation: "Le contraire de « on » (sur) est « under » (sous)."
       },
       {
-        category: "Nourriture & Boissons",
-        question: "Comment dit-on « les frites » en anglais (sur la fiche) ?",
-        options: ["chips", "pasta", "cookies", "carrots"],
-        answer: "chips",
-        explanation: "En anglais britannique (comme sur la fiche), « chips » signifie « les frites »."
+        category: "Prépositions de lieu",
+        question: "Quel est le contraire de « in front of » (devant) ?",
+        options: ["behind", "under", "next to", "on"],
+        answer: "behind",
+        explanation: "Le contraire de « in front of » (devant) est « behind » (derrière)."
       },
       {
-        category: "Nourriture & Boissons",
-        question: "Que signifie « pasta » en français ?",
-        options: ["les pâtes", "la salade", "les biscuits", "le gâteau"],
-        answer: "les pâtes",
-        explanation: "« pasta » veut dire « les pâtes »."
+        category: "Prépositions de lieu",
+        question: "Sur la leçon, où est la souris par rapport aux deux boîtes jaunes ?",
+        options: ["between", "in", "on", "under"],
+        answer: "between",
+        explanation: "La souris est entre les deux boîtes jaunes : « between »."
       },
       {
-        category: "Nourriture & Boissons",
-        question: "Comment dit-on « le gâteau » en anglais ?",
-        options: ["cake", "cookies", "chocolate", "cheese"],
-        answer: "cake",
-        explanation: "« cake » signifie « le gâteau »."
-      },
-      {
-        category: "Nourriture & Boissons",
-        question: "Que signifie « tea » en français ?",
-        options: ["le thé", "le café", "le lait", "le chocolat"],
-        answer: "le thé",
-        explanation: "« tea » veut dire « le thé »."
-      },
-      {
-        category: "Nourriture & Boissons",
-        question: "Comment dit-on « le café » en anglais ?",
-        options: ["coffee", "tea", "milk", "chocolate"],
-        answer: "coffee",
-        explanation: "« coffee » signifie « le café »."
-      },
-      {
-        category: "Nourriture & Boissons",
-        question: "De quelle couleur est le lait (« milk ») ?",
-        options: ["white", "black", "green", "red"],
-        answer: "white",
-        explanation: "Le lait (« milk ») est blanc (« white »)."
-      },
-      {
-        category: "Nourriture & Boissons",
-        question: "Lequel de ces mots désigne une boisson ?",
-        options: ["milk", "salad", "carrots", "cookies"],
-        answer: "milk",
-        explanation: "« milk » (le lait) est une boisson, tout comme « tea » et « coffee »."
+        category: "Prépositions de lieu",
+        question: "Sur la leçon, où est la souris par rapport à la boîte violette ?",
+        options: ["behind", "in front of", "in", "next to"],
+        answer: "behind",
+        explanation: "La souris est cachée derrière la boîte violette : « behind »."
       },
 
-      // ==================== 4. FRUITS (8 questions) ====================
+      // ==================== 2. WHERE'S...? & RÉPONSES (12 questions) ====================
       {
-        category: "Fruits",
-        question: "Que signifie « pears » en français ?",
-        options: ["les poires", "les pommes", "les pêches", "les citrons"],
-        answer: "les poires",
-        explanation: "« pears » veut dire « les poires »."
+        category: "Questions & Réponses",
+        question: "Que signifie la question « Where's the old man? » ?",
+        options: [
+          "Où est le vieil homme ?",
+          "Qui est le vieil homme ?",
+          "Comment va le vieil homme ?",
+          "Quel âge a le vieil homme ?"
+        ],
+        answer: "Où est le vieil homme ?",
+        explanation: "« Where's » est la contraction de « Where is » (Où est)."
       },
       {
-        category: "Fruits",
-        question: "Comment dit-on « les pommes » en anglais ?",
-        options: ["apples", "pears", "oranges", "apricots"],
-        answer: "apples",
-        explanation: "« apples » signifie « les pommes »."
+        category: "Questions & Réponses",
+        question: "De quels mots « Where's » est-il la contraction ?",
+        options: ["Where is", "Where are", "Who is", "What is"],
+        answer: "Where is",
+        explanation: "« Where's » = « Where is » (Où est)."
       },
       {
-        category: "Fruits",
-        question: "Que signifie « lemons » en français ?",
-        options: ["les citrons", "les bananes", "les oranges", "les abricots"],
-        answer: "les citrons",
-        explanation: "« lemons » veut dire « les citrons »."
+        category: "Questions & Réponses",
+        question: "Comment commencer la réponse à « Where's the old man? » ?",
+        options: ["He's ...", "She's ...", "It's ...", "They're ..."],
+        answer: "He's ...",
+        explanation: "« the old man » est un homme, on utilise donc « He's » (He is = Il est)."
       },
       {
-        category: "Fruits",
-        question: "Comment dit-on « les abricots » en anglais ?",
-        options: ["apricots", "oranges", "apples", "bananas"],
-        answer: "apricots",
-        explanation: "« apricots » signifie « les abricots »."
+        category: "Questions & Réponses",
+        question: "Comment demander « Où est la baby-sitter ? » en anglais ?",
+        options: [
+          "Where's the babysitter?",
+          "Who's the babysitter?",
+          "What's the babysitter?",
+          "Where are the babysitter?"
+        ],
+        answer: "Where's the babysitter?",
+        explanation: "On utilise « Where's the babysitter? » pour demander où elle se trouve."
       },
       {
-        category: "Fruits",
-        question: "Quelle est la couleur des « lemons » (citrons) ?",
-        options: ["yellow", "blue", "pink", "brown"],
-        answer: "yellow",
-        explanation: "Les citrons (« lemons ») sont jaunes (« yellow »)."
+        category: "Questions & Réponses",
+        question: "Si la baby-sitter est une femme, comment commence-t-on la réponse ?",
+        options: ["She's ...", "He's ...", "It's ...", "We're ..."],
+        answer: "She's ...",
+        explanation: "Pour une fille ou une femme, on utilise « She's » (She is = Elle est)."
       },
       {
-        category: "Fruits",
-        question: "Quelle est la couleur des « bananas » (bananes) ?",
-        options: ["yellow", "grey", "black", "blue"],
-        answer: "yellow",
-        explanation: "Les bananes (« bananas ») sont jaunes (« yellow »)."
+        category: "Questions & Réponses",
+        question: "Pour parler d'un objet ou d'un animal (ex : la souris), quel pronom utilise-t-on ?",
+        options: ["It's ...", "He's ...", "She's ...", "You're ..."],
+        answer: "It's ...",
+        explanation: "Pour un objet ou un animal en anglais, on utilise « It's » (It is)."
       },
       {
-        category: "Fruits",
-        question: "Quel aliment appartient à la famille des fruits ?",
-        options: ["oranges", "carrots", "peas", "meat"],
-        answer: "oranges",
-        explanation: "« oranges » est un fruit, alors que « carrots » et « peas » sont des légumes."
+        category: "Questions & Réponses",
+        question: "Complète : « Where's the old man? — ___ next to the tree. »",
+        options: ["He's", "She's", "It's", "I'm"],
+        answer: "He's",
+        explanation: "« the old man » (le vieil homme) est remplacé par « He's »."
       },
       {
-        category: "Fruits",
-        question: "Quel mot anglais se traduit par « les bananes » ?",
-        options: ["bananas", "pears", "apricots", "apples"],
-        answer: "bananas",
-        explanation: "« bananas » signifie « les bananes »."
+        category: "Questions & Réponses",
+        question: "Complète : « The mouse is ___ the box. » (La souris est dans la boîte.)",
+        options: ["in", "on", "behind", "between"],
+        answer: "in",
+        explanation: "« dans la boîte » se dit « in the box »."
+      },
+      {
+        category: "Questions & Réponses",
+        question: "Complète : « The kid is ___ the two trees. » (L'enfant est entre les deux arbres.)",
+        options: ["between", "under", "in", "on"],
+        answer: "between",
+        explanation: "« entre les deux arbres » se dit « between the two trees »."
+      },
+      {
+        category: "Questions & Réponses",
+        question: "Complète : « The man is ___ the park. » (L'homme est dans le parc.)",
+        options: ["in", "under", "between", "on"],
+        answer: "in",
+        explanation: "« dans le parc » se dit « in the park »."
+      },
+      {
+        category: "Questions & Réponses",
+        question: "Complète : « He's ___ the tree. » (Il est sous l'arbre.)",
+        options: ["under", "on", "in", "between"],
+        answer: "under",
+        explanation: "« sous l'arbre » se dit « under the tree »."
+      },
+      {
+        category: "Questions & Réponses",
+        question: "Complète : « She's ___ the man. » (Elle est devant l'homme.)",
+        options: ["in front of", "behind", "under", "in"],
+        answer: "in front of",
+        explanation: "« devant l'homme » se dit « in front of the man »."
       },
 
-      // ==================== 5. COULEURS (8 questions) ====================
+      // ==================== 3. PRONONCIATION & LEXIQUE (10 questions) ====================
       {
-        category: "Couleurs",
-        question: "Comment dit-on « noir » en anglais ?",
-        options: ["black", "white", "grey", "brown"],
-        answer: "black",
-        explanation: "« black » signifie « noir »."
+        category: "Prononciation & Lexique",
+        question: "Quel son entend-on dans le mot « kid » ?",
+        options: ["/ɪ/ (i court)", "/iː/ (i long)", "/ɑ/ (a long)", "/æ/ (a ouvert)"],
+        answer: "/ɪ/ (i court)",
+        explanation: "Dans « kid », le « i » est court : /ɪ/."
       },
       {
-        category: "Couleurs",
-        question: "Que signifie « grey » en français ?",
-        options: ["gris", "vert", "marron", "bleu"],
-        answer: "gris",
-        explanation: "« grey » veut dire « gris »."
+        category: "Prononciation & Lexique",
+        question: "Quel son entend-on dans le mot « tree » ?",
+        options: ["/iː/ (i long)", "/ɪ/ (i court)", "/æ/ (a ouvert)", "/ɑ/ (a long)"],
+        answer: "/iː/ (i long)",
+        explanation: "Dans « tree », le « ee » se prononce comme un « i » long : /iː/."
       },
       {
-        category: "Couleurs",
-        question: "Comment dit-on « rose » en anglais ?",
-        options: ["pink", "red", "orange", "yellow"],
-        answer: "pink",
-        explanation: "« pink » signifie « rose »."
+        category: "Prononciation & Lexique",
+        question: "Quel son entend-on dans le mot « park » ?",
+        options: ["/ɑ/ (a long)", "/æ/ (a ouvert)", "/ɪ/ (i court)", "/iː/ (i long)"],
+        answer: "/ɑ/ (a long)",
+        explanation: "Dans « park », on entend le son /ɑ/ (a long)."
       },
       {
-        category: "Couleurs",
-        question: "Que signifie « brown » en français ?",
-        options: ["marron", "noir", "blanc", "gris"],
-        answer: "marron",
-        explanation: "« brown » veut dire « marron » (comme le chocolat !)."
+        category: "Prononciation & Lexique",
+        question: "Quel son entend-on dans le mot « man » ?",
+        options: ["/æ/ (a ouvert)", "/ɑ/ (a long)", "/iː/ (i long)", "/ɪ/ (i court)"],
+        answer: "/æ/ (a ouvert)",
+        explanation: "Dans « man », le « a » se prononce /æ/."
       },
       {
-        category: "Couleurs",
-        question: "Comment dit-on « vert » en anglais ?",
-        options: ["green", "grey", "blue", "yellow"],
-        answer: "green",
-        explanation: "« green » signifie « vert » (comme « salad » et « peas »)."
+        category: "Prononciation & Lexique",
+        question: "Que signifie le mot « tree » en français ?",
+        options: ["un arbre", "un parc", "un enfant", "une boîte"],
+        answer: "un arbre",
+        explanation: "« tree » signifie « arbre »."
       },
       {
-        category: "Couleurs",
-        question: "Que signifie « red » en français ?",
-        options: ["rouge", "rose", "orange", "marron"],
-        answer: "rouge",
-        explanation: "« red » veut dire « rouge »."
+        category: "Prononciation & Lexique",
+        question: "Que signifie le mot « kid » en français ?",
+        options: ["un enfant", "un homme", "un arbre", "un parc"],
+        answer: "un enfant",
+        explanation: "« kid » signifie « enfant » (gamin)."
       },
       {
-        category: "Couleurs",
-        question: "Comment dit-on « bleu » en anglais ?",
-        options: ["blue", "black", "brown", "white"],
-        answer: "blue",
-        explanation: "« blue » signifie « bleu »."
+        category: "Prononciation & Lexique",
+        question: "Que signifie « an old man » en français ?",
+        options: ["un vieil homme", "un jeune garçon", "une baby-sitter", "un ami"],
+        answer: "un vieil homme",
+        explanation: "« old » = vieux / âgé, « man » = homme."
       },
       {
-        category: "Couleurs",
-        question: "De quelle couleur sont les « carrots » (carottes) ?",
-        options: ["orange", "blue", "pink", "white"],
-        answer: "orange",
-        explanation: "Les carottes (« carrots ») sont de couleur « orange »."
+        category: "Prononciation & Lexique",
+        question: "Dans « Where's », comment se prononce le « s » final ?",
+        options: ["/z/", "/s/", "/θ/", "/t/"],
+        answer: "/z/",
+        explanation: "Dans « Where's », le « s » se prononce /z/."
+      },
+      {
+        category: "Prononciation & Lexique",
+        question: "Que signifie la consigne « Play in pairs » ?",
+        options: [
+          "Jouez par deux",
+          "Jouez en équipes",
+          "Écoutez le script",
+          "Écrivez dans le cahier"
+        ],
+        answer: "Jouez par deux",
+        explanation: "« in pairs » signifie « par deux » (en binôme)."
+      },
+      {
+        category: "Prononciation & Lexique",
+        question: "Que signifie la consigne « Play in teams » ?",
+        options: [
+          "Jouez en équipes",
+          "Jouez par deux",
+          "Parlez maintenant",
+          "Lisez la page"
+        ],
+        answer: "Jouez en équipes",
+        explanation: "« in teams » signifie « en équipes »."
       }
     ];
 
-    /**
-     * Styles visuels et emojis associés à chaque catégorie
-     */
     const CATEGORY_STYLES = {
-      "Goûts": {
-        emoji: "❤️",
-        classes: "bg-rose-100 text-rose-700"
+      "Prépositions de lieu": {
+        emoji: "📦",
+        classes: "bg-indigo-100 text-indigo-700"
       },
-      "Saisons": {
-        emoji: "🌳",
+      "Questions & Réponses": {
+        emoji: "💬",
         classes: "bg-emerald-100 text-emerald-700"
       },
-      "Nourriture & Boissons": {
-        emoji: "🍽️",
+      "Prononciation & Lexique": {
+        emoji: "🗣️",
         classes: "bg-amber-100 text-amber-800"
-      },
-      "Fruits": {
-        emoji: "🍎",
-        classes: "bg-orange-100 text-orange-700"
-      },
-      "Couleurs": {
-        emoji: "🎨",
-        classes: "bg-sky-100 text-sky-700"
       }
     };
 
-    // ==================== ÉTAT DE L'APPLICATION ====================
     const QUESTIONS_PER_GAME = 10;
-    let currentSeries = [];     // Les 10 questions piochées pour la partie
-    let currentIndex = 0;       // Index de la question actuelle (0 à 9)
-    let score = 0;              // Score actuel
-    let hasAnswered = false;    // Empêche de cliquer plusieurs fois sur une question
-    let userHistory = [];       // Historique pour le récapitulatif final
+    let currentSeries = [];
+    let currentIndex = 0;
+    let score = 0;
+    let hasAnswered = false;
+    let userHistory = [];
 
-    // ==================== RÉFÉRENCES DOM ====================
     const screenWelcome = document.getElementById("screen-welcome");
     const screenQuiz = document.getElementById("screen-quiz");
     const screenResults = document.getElementById("screen-results");
@@ -569,11 +535,6 @@
     const resultMessage = document.getElementById("result-message");
     const resultsSummary = document.getElementById("results-summary");
 
-    // ==================== ALGORITHME FISHER-YATES ====================
-    /**
-     * Mélange une copie d'un tableau de manière parfaitement aléatoire
-     * (algorithme de Fisher-Yates).
-     */
     function shuffleArray(array) {
       const copy = [...array];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -583,7 +544,6 @@
       return copy;
     }
 
-    // ==================== GESTION DES ÉCRANS ====================
     function showScreen(screenToShow) {
       screenWelcome.classList.add("hidden");
       screenQuiz.classList.add("hidden");
@@ -591,44 +551,32 @@
       screenToShow.classList.remove("hidden");
     }
 
-    // ==================== DÉMARRAGE D'UNE SÉRIE ====================
     function startNewSeries() {
-      // Pioche 10 questions distinctes parmi les 40
       const shuffledBank = shuffleArray(QUESTION_BANK);
       currentSeries = shuffledBank.slice(0, QUESTIONS_PER_GAME);
-
       currentIndex = 0;
       score = 0;
       userHistory = [];
-
       showScreen(screenQuiz);
       renderQuestion();
     }
 
-    // ==================== AFFICHAGE D'UNE QUESTION ====================
     function renderQuestion() {
       hasAnswered = false;
       const q = currentSeries[currentIndex];
 
-      // Mise à jour en-tête et barre de progression
       questionCounter.textContent = `Question ${currentIndex + 1} / ${QUESTIONS_PER_GAME}`;
       scoreBadge.textContent = `Score : ${score}`;
-      const progressPercent = ((currentIndex + 1) / QUESTIONS_PER_GAME) * 100;
-      progressBar.style.width = `${progressPercent}%`;
+      progressBar.style.width = `${((currentIndex + 1) / QUESTIONS_PER_GAME) * 100}%`;
 
-      // Badge de catégorie
       const catStyle = CATEGORY_STYLES[q.category] || { emoji: "📚", classes: "bg-slate-100 text-slate-700" };
       categoryBadge.className = `inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold ${catStyle.classes}`;
       categoryBadge.textContent = `${catStyle.emoji} ${q.category}`;
 
-      // Texte de la question
       questionText.textContent = q.question;
-
-      // Cacher le feedback et le bouton suivant
       feedbackBox.classList.add("hidden");
       btnNext.classList.add("hidden");
 
-      // Mélanger l'ordre des 4 options
       const shuffledOptions = shuffleArray(q.options);
       optionsContainer.innerHTML = "";
 
@@ -652,7 +600,6 @@
       });
     }
 
-    // ==================== TRAITEMENT D'UNE RÉPONSE ====================
     function handleAnswer(clickedBtn, selectedOption, questionObj) {
       if (hasAnswered) return;
       hasAnswered = true;
@@ -663,7 +610,6 @@
         scoreBadge.textContent = `Score : ${score}`;
       }
 
-      // Enregistrer dans l'historique pour le récapitulatif
       userHistory.push({
         question: questionObj.question,
         category: questionObj.category,
@@ -672,7 +618,6 @@
         isCorrect: isCorrect
       });
 
-      // Styliser tous les boutons et les désactiver
       const allButtons = optionsContainer.querySelectorAll(".option-btn");
       allButtons.forEach((btn) => {
         btn.disabled = true;
@@ -683,26 +628,22 @@
         const letterBadge = btn.querySelector(".option-letter");
 
         if (val === questionObj.answer) {
-          // Bonne réponse toujours affichée en vert
           btn.classList.remove("border-slate-200", "bg-slate-50", "text-slate-800");
           btn.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
           letterBadge.classList.remove("text-indigo-600", "border-slate-200");
           letterBadge.classList.add("bg-emerald-500", "text-white", "border-emerald-500");
           letterBadge.textContent = "✓";
         } else if (btn === clickedBtn && !isCorrect) {
-          // Mauvaise réponse cliquée affichée en rouge
           btn.classList.remove("border-slate-200", "bg-slate-50", "text-slate-800");
           btn.classList.add("border-rose-500", "bg-rose-50", "text-rose-900");
           letterBadge.classList.remove("text-indigo-600", "border-slate-200");
           letterBadge.classList.add("bg-rose-500", "text-white", "border-rose-500");
           letterBadge.textContent = "✕";
         } else {
-          // Autres propositions atténuées
           btn.classList.add("opacity-55");
         }
       });
 
-      // Afficher le feedback pédagogique
       feedbackBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-200", "text-emerald-900", "bg-rose-50", "border-rose-200", "text-rose-900");
       if (isCorrect) {
         feedbackBox.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-900");
@@ -715,13 +656,11 @@
       }
       feedbackExplanation.textContent = questionObj.explanation;
 
-      // Afficher le bouton suivant (ou voir les résultats à la fin)
       btnNext.textContent =
         currentIndex === QUESTIONS_PER_GAME - 1 ? "Voir mes résultats 🏆" : "Question suivante →";
       btnNext.classList.remove("hidden");
     }
 
-    // ==================== PASSAGE À LA QUESTION SUIVANTE ====================
     function goToNextQuestion() {
       currentIndex++;
       if (currentIndex < QUESTIONS_PER_GAME) {
@@ -731,18 +670,16 @@
       }
     }
 
-    // ==================== AFFICHAGE DES RÉSULTATS ====================
     function renderResults() {
       showScreen(screenResults);
       finalScoreEl.textContent = score;
 
-      // Message d'encouragement adapté au score
       if (score === 10) {
         resultEmoji.textContent = "🏆";
-        resultMessage.textContent = "Incroyable ! Un sans-faute ! Tu maîtrises parfaitement ton vocabulaire !";
+        resultMessage.textContent = "Incroyable ! Un sans-faute ! Tu maîtrises parfaitement les prépositions de lieu !";
       } else if (score >= 8) {
         resultEmoji.textContent = "🌟";
-        resultMessage.textContent = "Excellent travail ! Tu connais très bien ta fiche d'anglais !";
+        resultMessage.textContent = "Excellent travail ! Tu connais très bien ta leçon !";
       } else if (score >= 5) {
         resultEmoji.textContent = "👍";
         resultMessage.textContent = "Bien joué ! Encore une petite série pour devenir imbattable !";
@@ -751,7 +688,6 @@
         resultMessage.textContent = "C'est en s'entraînant qu'on progresse ! Relance une série pour t'améliorer.";
       }
 
-      // Construction du récapitulatif des 10 questions
       resultsSummary.innerHTML = "";
       userHistory.forEach((item, index) => {
         const card = document.createElement("div");
@@ -786,7 +722,6 @@
       });
     }
 
-    // ==================== ÉCOUTEURS D'ÉVÉNEMENTS ====================
     btnStart.addEventListener("click", startNewSeries);
     btnRestartTop.addEventListener("click", startNewSeries);
     btnNext.addEventListener("click", goToNextQuestion);
