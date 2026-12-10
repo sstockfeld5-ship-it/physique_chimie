@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QCM — Qu'est-ce qui différencie les atomes entre eux ?</title>
+  <style>
+    :root {
+      --navy: #1f4e79;
+      --navy-dark: #163858;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber-bg: #fefce8;
+      --amber-border: #ca8a04;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 18px 12px 36px;
+      line-height: 1.45;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .header {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 18px 22px;
+      text-align: center;
+    }
+    .header .chapter {
+      font-size: 0.9rem;
+      color: #dbeafe;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .header h1 {
+      font-size: 1.35rem;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .content {
+      padding: 22px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Intro screen */
+    .intro-box {
+      background: var(--blue-soft);
+      border-left: 5px solid var(--navy);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.98rem;
+    }
+    .intro-box ul {
+      margin-top: 8px;
+      padding-left: 20px;
+    }
+    .intro-box li {
+      margin-bottom: 4px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+    label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--navy-dark);
+    }
+    input[type="text"], select {
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fff;
+      color: var(--text);
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--navy);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--navy-dark); }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    .error-msg {
+      color: var(--red);
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      min-height: 1.2em;
+    }
+
+    /* Progress bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .theme-badge {
+      background: var(--blue-soft);
+      color: var(--navy);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      border: 1px solid var(--blue-border);
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--navy);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Question & Schema */
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 14px;
+    }
+    .schema-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 10px 0 18px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+    .schema-container svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Choices */
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .choice-btn {
+      text-align: left;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 600;
+      background: #ffffff;
+      color: var(--text);
+      border: 2px solid #cbd5e1;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--navy);
+      background: var(--blue-soft);
+    }
+    .choice-btn:disabled { cursor: default; }
+    .choice-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--navy-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .choice-btn.correct {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #14532d;
+    }
+    .choice-btn.correct .choice-letter {
+      background: var(--green);
+      color: #fff;
+    }
+    .choice-btn.wrong {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: #7f1d1d;
+    }
+    .choice-btn.wrong .choice-letter {
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* Feedback */
+    .feedback {
+      padding: 13px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.96rem;
+      border-left: 5px solid transparent;
+    }
+    .feedback.ok {
+      background: var(--green-bg);
+      border-left-color: var(--green);
+      color: #14532d;
+    }
+    .feedback.ko {
+      background: var(--red-bg);
+      border-left-color: var(--red);
+      color: #7f1d1d;
+    }
+    .feedback strong { display: block; margin-bottom: 3px; }
+
+    /* Result screen */
+    .score-card {
+      text-align: center;
+      padding: 20px 16px;
+      background: var(--blue-soft);
+      border: 2px solid var(--blue-border);
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    .score-big {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+    .score-sub {
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+    .sync-status {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .sync-pending { background: #fef9c3; color: #854d0e; }
+    .sync-ok { background: var(--green-bg); color: var(--green); }
+    .sync-warn { background: #ffedd5; color: #9a3412; }
+
+    .review-list {
+      margin: 16px 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .review-item {
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+    .review-item.r-ok { border-left: 4px solid var(--green); }
+    .review-item.r-ko { border-left: 4px solid var(--red); }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .content { padding: 16px; }
+      .header h1 { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="chapter">3ème — Chapitre 3 : L'infiniment petit</div>
+    <h1>QCM : Qu'est-ce qui différencie les atomes entre eux ?</h1>
+  </div>
+
+  <!-- ÉCRAN 1 : ACCUEIL -->
+  <div id="screen-start" class="content">
+    <div class="intro-box">
+      <strong>Consignes :</strong>
+      <ul>
+        <li>Ce quiz comporte <strong>10 questions</strong> tirées au sort.</li>
+        <li>Prends le temps d'observer les schémas avant de répondre.</li>
+        <li>Une explication s'affiche après chaque question pour t'aider à progresser.</li>
+        <li>À la fin, ta note est envoyée automatiquement à ton professeur.</li>
+      </ul>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="prenom">Prénom</label>
+        <input type="text" id="prenom" placeholder="Ex : Lucas" autocomplete="given-name">
+      </div>
+      <div class="form-group">
+        <label for="nom">Nom</label>
+        <input type="text" id="nom" placeholder="Ex : Martin" autocomplete="family-name">
+      </div>
+      <div class="form-group full">
+        <label for="classe">Classe</label>
+        <input type="text" id="classe" placeholder="Ex : 3ème A" value="3ème ">
+      </div>
+    </div>
+
+    <div id="start-error" class="error-msg"></div>
+    <button class="btn btn-primary" onclick="startQuiz()">Commencer le QCM</button>
+  </div>
+
+  <!-- ÉCRAN 2 : QUESTION -->
+  <div id="screen-quiz" class="content hidden">
+    <div class="top-bar">
+      <span id="q-counter">Question 1 / 10</span>
+      <span id="q-theme" class="theme-badge">Thème</span>
+    </div>
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <div id="q-text" class="question-text"></div>
+    <div id="q-schema" class="schema-container hidden"></div>
+    <div id="q-choices" class="choices"></div>
+    <div id="q-feedback" class="feedback hidden"></div>
+
+    <button id="btn-next" class="btn btn-primary hidden" onclick="nextQuestion()">Question suivante →</button>
+  </div>
+
+  <!-- ÉCRAN 3 : RÉSULTAT -->
+  <div id="screen-result" class="content hidden">
+    <div class="score-card">
+      <div id="res-student" style="font-weight:700; color:#475569; margin-bottom:6px;"></div>
+      <div id="res-score" class="score-big">0 / 10</div>
+      <div id="res-message" class="score-sub"></div>
+      <div id="sync-status" class="sync-status sync-pending">Envoi de la note en cours...</div>
+    </div>
+
+    <h3 style="font-size:1rem; color:#1f4e79; margin-bottom:8px;">Bilan de tes réponses :</h3>
+    <div id="review-list" class="review-list"></div>
+
+    <button class="btn btn-primary" onclick="restartQuiz()">Recommencer (10 nouvelles questions)</button>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // CONFIGURATION GOOGLE SHEETS (Collez l'URL de votre Web App Apps Script)
+  // =========================================================================
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNWanCNM280c-A7Kp0EWA9TJHXvPUabs6Xbvvd_U_8u52eXsyQKqvzfHrGXDMc2GSq/exec";
+  const QUIZ_NAME = "3e_CH3_A3_Atomes";
+  const NB_QUESTIONS = 10;
+
+  // =========================================================================
+  // GÉNÉRATEURS DE SCHÉMAS SVG HAUTE QUALITÉ
+  // =========================================================================
+
+  // 1. Case du tableau périodique
+  function svgPeriodicTile(Z, sym, name, bg = "#fef9c3", border = "#ca8a04") {
+    return `
+      <svg viewBox="0 0 220 190" width="200" aria-label="Case ${name}">
+        <rect x="20" y="10" width="180" height="170" rx="14" fill="${bg}" stroke="${border}" stroke-width="4"/>
+        <text x="36" y="48" font-size="28" font-weight="800" fill="#1f4e79">${Z}</text>
+        <text x="110" y="114" font-size="56" font-weight="800" fill="#0f172a" text-anchor="middle">${sym}</text>
+        <text x="110" y="156" font-size="22" font-weight="700" fill="#334155" text-anchor="middle">${name}</text>
+      </svg>`;
+  }
+
+  // 2. Notation symbolique A / Z X
+  function svgNuclide(A, Z, sym, name = "") {
+    return `
+      <svg viewBox="0 0 280 155" width="260" aria-label="Symbole ${name}">
+        <rect x="10" y="10" width="260" height="135" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+        <text x="108" y="64" font-size="34" font-weight="800" fill="#0f766e" text-anchor="end">${A}</text>
+        <text x="108" y="114" font-size="34" font-weight="800" fill="#7e22ce" text-anchor="end">${Z}</text>
+        <text x="120" y="100" font-size="68" font-weight="800" fill="#0f172a" text-anchor="start">${sym}</text>
+        ${name ? `<text x="140" y="136" font-size="17" font-weight="700" fill="#475569" text-anchor="middle">Atome de ${name}</text>` : ""}
+      </svg>`;
+  }
+
+  // 3. Schéma simplifié d'un atome (+Z au centre, électrons '-' autour)
+  function svgSimplifiedAtom(Z, nElectrons, showHint = "") {
+    const cx = 140, cy = 110, rOuter = 82, rNuc = 30;
+    let electrons = "";
+    for (let i = 0; i < nElectrons; i++) {
+      const angle = (2 * Math.PI * i) / nElectrons - Math.PI / 2;
+      const rOrbit = (nElectrons > 6 && i % 2 === 1) ? 62 : 56;
+      const ex = cx + rOrbit * Math.cos(angle);
+      const ey = cy + rOrbit * Math.sin(angle);
+      electrons += `
+        <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="11" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+        <text x="${ex.toFixed(1)}" y="${(ey + 5).toFixed(1)}" font-size="18" font-weight="800" fill="#1e40af" text-anchor="middle">−</text>`;
+    }
+    const hintBlock = showHint ? `<text x="140" y="214" font-size="14" font-weight="700" fill="#1f4e79" text-anchor="middle">${showHint}</text>` : "";
+    const vh = showHint ? 226 : 208;
+    return `
+      <svg viewBox="0 0 280 ${vh}" width="265" aria-label="Schéma simplifié d'un atome">
+        <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#f8fafc" stroke="#64748b" stroke-width="2.5" stroke-dasharray="8 6"/>
+        <circle cx="${cx}" cy="${cy}" r="${rNuc}" fill="#fee2e2" stroke="#b91c1c" stroke-width="3"/>
+        <text x="${cx}" y="${cy + 9}" font-size="24" font-weight="800" fill="#991b1b" text-anchor="middle">+${Z}</text>
+        ${electrons}
+        ${hintBlock}
+      </svg>`;
+  }
+
+  // 4. Carte de particules (style animation PhET) + mini-tableau d'aide optionnel
+  function svgParticleCard(nP, nN, nE, miniTable = "") {
+    let pCircles = "", nCircles = "", eCircles = "";
+    const startX = 128, gap = 30;
+    for (let i = 0; i < nP; i++) {
+      const x = startX + i * gap;
+      pCircles += `<circle cx="${x}" cy="38" r="11" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+                   <text x="${x}" y="43" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">+</text>`;
+    }
+    for (let i = 0; i < nN; i++) {
+      const x = startX + i * gap;
+      nCircles += `<circle cx="${x}" cy="76" r="11" fill="#94a3b8" stroke="#475569" stroke-width="2"/>`;
+    }
+    if (nE === null) {
+      eCircles = `<text x="${startX - 8}" y="119" font-size="16" font-weight="800" fill="#1d4ed8">?  (à trouver)</text>`;
+    } else {
+      for (let i = 0; i < nE; i++) {
+        const x = startX + i * gap;
+        eCircles += `<circle cx="${x}" cy="114" r="9" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+                     <text x="${x}" y="118" font-size="14" font-weight="800" fill="#fff" text-anchor="middle">−</text>`;
+      }
+    }
+    const h = miniTable ? 186 : 148;
+    const helper = miniTable
+      ? `<rect x="14" y="148" width="352" height="30" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+         <text x="190" y="168" font-size="13.5" font-weight="700" fill="#1f4e79" text-anchor="middle">Aide : ${miniTable}</text>`
+      : "";
+    return `
+      <svg viewBox="0 0 380 ${h}" width="365" aria-label="Particules de l'atome">
+        <rect x="14" y="10" width="352" height="128" rx="14" fill="#fefce8" stroke="#ca8a04" stroke-width="2.5"/>
+        <text x="28" y="43" font-size="16" font-weight="700" fill="#0f172a">Protons :</text>
+        <text x="28" y="81" font-size="16" font-weight="700" fill="#0f172a">Neutrons :</text>
+        <text x="28" y="119" font-size="16" font-weight="700" fill="#0f172a">Électrons :</text>
+        ${pCircles}
+        ${nCircles}
+        ${eCircles}
+        ${helper}
+      </svg>`;
+  }
+
+  // 5. Comparaison d'isotopes
+  function svgIsotopes(items) {
+    const w = items.length * 145 + 20;
+    let cards = "";
+    items.forEach((it, idx) => {
+      const x = 14 + idx * 145;
+      cards += `
+        <rect x="${x}" y="12" width="132" height="112" rx="12" fill="#ffffff" stroke="#1f4e79" stroke-width="2.2"/>
+        <text x="${x + 66}" y="35" font-size="14" font-weight="700" fill="#1f4e79" text-anchor="middle">${it.label}</text>
+        <text x="${x + 56}" y="66" font-size="22" font-weight="800" fill="#0f766e" text-anchor="end">${it.A}</text>
+        <text x="${x + 56}" y="96" font-size="22" font-weight="800" fill="#7e22ce" text-anchor="end">${it.Z}</text>
+        <text x="${x + 64}" y="88" font-size="42" font-weight="800" fill="#0f172a" text-anchor="start">${it.sym}</text>
+      `;
+    });
+    return `<svg viewBox="0 0 ${w} 136" width="${Math.min(w, 460)}" aria-label="Comparaison d'isotopes">${cards}</svg>`;
+  }
+
+  // 6. Compteur de charge électrique (neutre : 3+ et 3-)
+  function svgChargeNeutral(n) {
+    let pairs = "";
+    for (let i = 0; i < n; i++) {
+      const x = 155 + i * 38;
+      pairs += `
+        <circle cx="${x}" cy="46" r="13" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+        <text x="${x}" y="52" font-size="18" font-weight="800" fill="#fff" text-anchor="middle">+</text>
+        <circle cx="${x}" cy="86" r="13" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="${x}" y="92" font-size="18" font-weight="800" fill="#fff" text-anchor="middle">−</text>`;
+    }
+    return `
+      <svg viewBox="0 0 320 124" width="300" aria-label="Bilan des charges">
+        <rect x="8" y="8" width="304" height="108" rx="14" fill="#fefce8" stroke="#ca8a04" stroke-width="2.5"/>
+        <rect x="26" y="28" width="96" height="68" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+        <text x="74" y="54" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">Charge</text>
+        <text x="74" y="82" font-size="26" font-weight="800" fill="#1f4e79" text-anchor="middle">?</text>
+        ${pairs}
+      </svg>`;
+  }
+
+  // =========================================================================
+  // BANQUE DE 40 QUESTIONS (3ème — Chapitre 3 — Activité 3)
+  // =========================================================================
+  const QUESTION_BANK = [
+    // --- THÈME 1 : TABLEAU PÉRIODIQUE & CARTE D'IDENTITÉ (8 questions) ---
+    {
+      id: 1, theme: "Tableau périodique",
+      q: "Comment les éléments chimiques sont-ils classés dans le tableau périodique ?",
+      schema: "",
+      choices: [
+        "Par nombre de protons croissant",
+        "Par ordre alphabétique",
+        "Par couleur de la matière",
+        "Par date de découverte"
+      ],
+      answer: 0,
+      exp: "Les éléments sont rangés par numéro atomique Z croissant, c'est-à-dire par nombre de protons croissant."
+    },
+    {
+      id: 2, theme: "Tableau périodique",
+      q: "Observe cette case du tableau périodique. Que représente le nombre 12 ?",
+      schema: svgPeriodicTile(12, "Mg", "Magnésium"),
+      choices: [
+        "Le numéro atomique Z (nombre de protons)",
+        "Le nombre de neutrons",
+        "La température de fusion",
+        "La date de découverte"
+      ],
+      answer: 0,
+      exp: "Le nombre en haut à gauche (12) est le numéro atomique Z : il indique que l'atome de magnésium possède 12 protons."
+    },
+    {
+      id: 3, theme: "Tableau périodique",
+      q: "Observe cette case du tableau périodique. Quel est le symbole chimique du Carbone ?",
+      schema: svgPeriodicTile(6, "C", "Carbone", "#e0f2fe", "#0284c7"),
+      choices: ["C", "Ca", "6", "Cb"],
+      answer: 0,
+      exp: "Le symbole du Carbone est la lettre majuscule C. Il est identique partout dans le monde."
+    },
+    {
+      id: 4, theme: "Tableau périodique",
+      q: "D'après cette case du tableau périodique, combien de protons possède un atome de Cuivre ?",
+      schema: svgPeriodicTile(29, "Cu", "Cuivre", "#ffedd5", "#ea580c"),
+      choices: ["29 protons", "2 protons", "9 protons", "58 protons"],
+      answer: 0,
+      exp: "Le numéro atomique du cuivre est Z = 29, donc son noyau contient 29 protons."
+    },
+    {
+      id: 5, theme: "Tableau périodique",
+      q: "Quel est le numéro atomique Z de l'Argon d'après cette case ?",
+      schema: svgPeriodicTile(18, "Ar", "Argon", "#f3e8ff", "#9333ea"),
+      choices: ["18", "1", "8", "36"],
+      answer: 0,
+      exp: "Le numéro atomique Z est écrit en haut à gauche de la case : pour l'Argon, Z = 18."
+    },
+    {
+      id: 6, theme: "Tableau périodique",
+      q: "Observe cette case. Quel est le symbole chimique du Sodium ?",
+      schema: svgPeriodicTile(11, "Na", "Sodium", "#dcfce7", "#16a34a"),
+      choices: ["Na", "So", "S", "11"],
+      answer: 0,
+      exp: "Le symbole du Sodium est Na (du latin Natrium). Il commence toujours par une majuscule."
+    },
+    {
+      id: 7, theme: "Tableau périodique",
+      q: "Quelle règle s'applique toujours à l'écriture d'un symbole chimique ?",
+      schema: "",
+      choices: [
+        "1 lettre majuscule, parfois suivie d'une lettre minuscule",
+        "Toujours 2 lettres majuscules",
+        "Toujours 3 lettres minuscules",
+        "Uniquement des chiffres"
+      ],
+      answer: 0,
+      exp: "Un symbole chimique s'écrit avec une majuscule (ex : C, O) parfois suivie d'une minuscule (ex : Cu, Mg, Na)."
+    },
+    {
+      id: 8, theme: "Tableau périodique",
+      q: "Dans le tableau périodique, qu'ont en commun les éléments placés dans une même colonne ?",
+      schema: "",
+      choices: [
+        "Ils ont des propriétés chimiques similaires",
+        "Ils ont le même nombre de protons",
+        "Ils ont tous le même symbole",
+        "Ils ont tous le même nombre de neutrons"
+      ],
+      answer: 0,
+      exp: "Les éléments d'une même colonne forment une famille chimique : ils possèdent des propriétés similaires."
+    },
+
+    // --- THÈME 2 : LIRE LA NOTATION A / Z X (10 questions) ---
+    {
+      id: 9, theme: "Notation de l'atome",
+      q: "Combien de protons contient cet atome de Lithium ?",
+      schema: svgNuclide(7, 3, "Li", "Lithium"),
+      choices: ["3 protons", "7 protons", "4 protons", "10 protons"],
+      answer: 0,
+      exp: "Le nombre du bas (Z = 3) indique toujours le nombre de protons."
+    },
+    {
+      id: 10, theme: "Notation de l'atome",
+      q: "Pour l'atome de Lithium ci-dessous, que représente le nombre 7 écrit en haut à gauche ?",
+      schema: svgNuclide(7, 3, "Li", "Lithium"),
+      choices: [
+        "Le nombre de masse A (protons + neutrons)",
+        "Le nombre d'électrons",
+        "Le nombre de neutrons seuls",
+        "La charge électrique globale"
+      ],
+      answer: 0,
+      exp: "Le nombre du haut est le nombre de masse A : c'est le nombre total de nucléons (protons + neutrons)."
+    },
+    {
+      id: 11, theme: "Notation de l'atome",
+      q: "Comment calcule-t-on le nombre de neutrons de cet atome de Lithium ?",
+      schema: svgNuclide(7, 3, "Li", "Lithium"),
+      choices: ["7 − 3 = 4 neutrons", "7 + 3 = 10 neutrons", "3 neutrons", "7 neutrons"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = nombre du haut − nombre du bas = 7 − 3 = 4."
+    },
+    {
+      id: 12, theme: "Notation de l'atome",
+      q: "Combien de protons contient cet atome de Béryllium ?",
+      schema: svgNuclide(9, 4, "Be", "Béryllium"),
+      choices: ["4 protons", "9 protons", "5 protons", "13 protons"],
+      answer: 0,
+      exp: "Le numéro atomique Z est le nombre du bas : Z = 4, donc 4 protons."
+    },
+    {
+      id: 13, theme: "Notation de l'atome",
+      q: "Combien de neutrons contient cet atome de Béryllium ?",
+      schema: svgNuclide(9, 4, "Be", "Béryllium"),
+      choices: ["5 neutrons", "4 neutrons", "9 neutrons", "13 neutrons"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = 9 − 4 = 5 neutrons."
+    },
+    {
+      id: 14, theme: "Notation de l'atome",
+      q: "Combien de nucléons (protons + neutrons) y a-t-il dans le noyau de cet atome d'Oxygène ?",
+      schema: svgNuclide(16, 8, "O", "Oxygène"),
+      choices: ["16 nucléons", "8 nucléons", "24 nucléons", "2 nucléons"],
+      answer: 0,
+      exp: "Le nombre de nucléons est le nombre de masse A écrit en haut : ici A = 16."
+    },
+    {
+      id: 15, theme: "Notation de l'atome",
+      q: "Combien de neutrons contient cet atome d'Oxygène ?",
+      schema: svgNuclide(16, 8, "O", "Oxygène"),
+      choices: ["8 neutrons", "16 neutrons", "24 neutrons", "4 neutrons"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = 16 − 8 = 8 neutrons."
+    },
+    {
+      id: 16, theme: "Notation de l'atome",
+      q: "Combien de neutrons contient cet atome de Fluor ?",
+      schema: svgNuclide(19, 9, "F", "Fluor"),
+      choices: ["10 neutrons", "9 neutrons", "19 neutrons", "28 neutrons"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = 19 − 9 = 10 neutrons."
+    },
+    {
+      id: 17, theme: "Notation de l'atome",
+      q: "Quelle est la composition du noyau de cet atome de Néon ?",
+      schema: svgNuclide(20, 10, "Ne", "Néon"),
+      choices: [
+        "10 protons et 10 neutrons",
+        "20 protons et 10 neutrons",
+        "10 protons et 20 neutrons",
+        "20 protons et 20 neutrons"
+      ],
+      answer: 0,
+      exp: "Z = 10 donne 10 protons, et A − Z = 20 − 10 = 10 neutrons."
+    },
+    {
+      id: 18, theme: "Notation de l'atome",
+      q: "Pour cet atome de Carbone, que vaut le nombre de masse A ?",
+      schema: svgNuclide(12, 6, "C", "Carbone"),
+      choices: ["A = 12", "A = 6", "A = 18", "A = 2"],
+      answer: 0,
+      exp: "Le nombre de masse A est toujours le nombre écrit en haut à gauche : ici A = 12."
+    },
+
+    // --- THÈME 3 : CHARGES ET NEUTRALITÉ ÉLECTRIQUE (8 questions) ---
+    {
+      id: 19, theme: "Charges électriques",
+      q: "Quelle est la charge électrique d'un proton ?",
+      schema: "",
+      choices: ["Positive (+)", "Négative (−)", "Nulle (0)", "Variable"],
+      answer: 0,
+      exp: "Retiens le moyen mémo : Proton = Positif (+)."
+    },
+    {
+      id: 20, theme: "Charges électriques",
+      q: "Quelle est la charge électrique d'un électron ?",
+      schema: "",
+      choices: ["Négative (−)", "Positive (+)", "Nulle (0)", "Doublement positive (+2)"],
+      answer: 0,
+      exp: "Les électrons portent chacun une charge électrique négative (−)."
+    },
+    {
+      id: 21, theme: "Charges électriques",
+      q: "Quelle est la charge électrique d'un neutron ?",
+      schema: "",
+      choices: ["Nulle (0), il est neutre", "Positive (+)", "Négative (−)", "Positive (+2)"],
+      answer: 0,
+      exp: "Retiens le moyen mémo : Neutron = Neutre (charge électrique égale à 0)."
+    },
+    {
+      id: 22, theme: "Structure de l'atome",
+      q: "Où se trouvent les protons et les neutrons dans un atome ?",
+      schema: "",
+      choices: [
+        "Dans le noyau, au centre de l'atome",
+        "Ils tournent loin autour du noyau",
+        "À l'extérieur de l'atome",
+        "Uniquement dans les liquides"
+      ],
+      answer: 0,
+      exp: "Les protons et les neutrons forment ensemble le noyau, situé au centre de l'atome."
+    },
+    {
+      id: 23, theme: "Structure de l'atome",
+      q: "Où se trouvent les électrons dans un atome ?",
+      schema: "",
+      choices: [
+        "Ils se déplacent autour du noyau",
+        "Ils sont collés dans le noyau",
+        "Il n'y a pas d'électrons dans un atome",
+        "Ils sont uniquement dans les métaux"
+      ],
+      answer: 0,
+      exp: "Les électrons (charges négatives) se déplacent autour du noyau central."
+    },
+    {
+      id: 24, theme: "Neutralité électrique",
+      q: "Cet atome possède 3 protons (+) et 3 électrons (−). Quelle est sa charge électrique globale ?",
+      schema: svgChargeNeutral(3),
+      choices: ["0", "+3", "−3", "+6"],
+      answer: 0,
+      exp: "Les 3 charges positives (+) et les 3 charges négatives (−) se compensent : (+3) + (−3) = 0."
+    },
+    {
+      id: 25, theme: "Neutralité électrique",
+      q: "Un atome est toujours électriquement neutre. Cela signifie qu'il possède...",
+      schema: "",
+      choices: [
+        "Autant de protons que d'électrons",
+        "Autant de protons que de neutrons",
+        "Plus d'électrons que de protons",
+        "Uniquement des neutrons"
+      ],
+      answer: 0,
+      exp: "Pour être électriquement neutre, un atome a toujours le même nombre de charges positives (protons) et négatives (électrons)."
+    },
+    {
+      id: 26, theme: "Neutralité électrique",
+      q: "Observe cet atome neutre. Combien d'électrons faut-il placer autour du noyau ?",
+      schema: svgParticleCard(6, 6, null),
+      choices: ["6 électrons", "12 électrons", "3 électrons", "0 électron"],
+      answer: 0,
+      exp: "Cet atome a 6 protons (+). Comme un atome est neutre, il possède aussi 6 électrons (−)."
+    },
+
+    // --- THÈME 4 : SCHÉMAS SIMPLIFIÉS & "QUI SUIS-JE ?" (8 questions) ---
+    {
+      id: 27, theme: "Schéma de l'atome",
+      q: "Observe ce schéma simplifié de l'atome d'Hélium. Combien possède-t-il d'électrons ?",
+      schema: svgSimplifiedAtom(2, 2),
+      choices: ["2 électrons", "4 électrons", "1 électron", "0 électron"],
+      answer: 0,
+      exp: "On compte 2 charges négatives (−) autour du noyau : l'atome d'hélium possède 2 électrons."
+    },
+    {
+      id: 28, theme: "Schéma de l'atome",
+      q: "D'après ce schéma simplifié, quel est le numéro atomique Z de cet atome ?",
+      schema: svgSimplifiedAtom(3, 3),
+      choices: ["Z = 3", "Z = 6", "Z = 0", "Z = 9"],
+      answer: 0,
+      exp: "Le noyau porte la charge +3, ce qui indique 3 protons, donc un numéro atomique Z = 3."
+    },
+    {
+      id: 29, theme: "Schéma de l'atome",
+      q: "Sur ce schéma simplifié, que signifie l'indication « +4 » au centre ?",
+      schema: svgSimplifiedAtom(4, 4),
+      choices: [
+        "Le noyau contient 4 protons",
+        "L'atome contient 4 neutrons",
+        "La charge globale de l'atome vaut +4",
+        "L'atome a 4 noyaux"
+      ],
+      answer: 0,
+      exp: "Dans le schéma simplifié, le nombre positif au centre représente les charges positives du noyau, donc les 4 protons."
+    },
+    {
+      id: 30, theme: "Qui suis-je ?",
+      q: "En t'aidant de la légende sous le schéma, quel est cet atome ?",
+      schema: svgSimplifiedAtom(6, 6, "Li : Z=3  |  B : Z=5  |  C : Z=6  |  N : Z=7"),
+      choices: ["Carbone (C)", "Lithium (Li)", "Bore (B)", "Azote (N)"],
+      answer: 0,
+      exp: "Le noyau indique +6, donc Z = 6 protons : c'est l'atome de Carbone (C)."
+    },
+    {
+      id: 31, theme: "Qui suis-je ?",
+      q: "Observe la composition de cet atome et identifie-le à l'aide du mini-tableau.",
+      schema: svgParticleCard(2, 2, 2, "H : Z=1 | He : Z=2 | Li : Z=3 | Be : Z=4"),
+      choices: ["Hélium (He)", "Hydrogène (H)", "Lithium (Li)", "Béryllium (Be)"],
+      answer: 0,
+      exp: "Cet atome possède 2 protons (Z = 2) : il s'agit de l'Hélium (He)."
+    },
+    {
+      id: 32, theme: "Qui suis-je ?",
+      q: "Observe la composition de cet atome et identifie-le à l'aide du mini-tableau.",
+      schema: svgParticleCard(5, 5, 5, "Be : Z=4 | B : Z=5 | C : Z=6 | N : Z=7"),
+      choices: ["Bore (B)", "Béryllium (Be)", "Carbone (C)", "Azote (N)"],
+      answer: 0,
+      exp: "Cet atome possède 5 protons (Z = 5) : c'est l'atome de Bore (B)."
+    },
+    {
+      id: 33, theme: "Qui suis-je ?",
+      q: "Observe la composition de cet atome et identifie-le à l'aide du mini-tableau.",
+      schema: svgParticleCard(7, 7, 7, "C : Z=6 | N : Z=7 | O : Z=8 | F : Z=9"),
+      choices: ["Azote (N)", "Carbone (C)", "Oxygène (O)", "Fluor (F)"],
+      answer: 0,
+      exp: "Cet atome possède 7 protons (Z = 7) : c'est l'atome d'Azote (N)."
+    },
+    {
+      id: 34, theme: "Schéma de l'atome",
+      q: "On veut dessiner le schéma simplifié de l'atome d'Oxygène (noyau +8). Combien d'électrons (−) faut-il dessiner autour ?",
+      schema: svgSimplifiedAtom(8, 0, "À compléter autour du noyau"),
+      choices: ["8 électrons", "16 électrons", "4 électrons", "2 électrons"],
+      answer: 0,
+      exp: "Un atome est électriquement neutre : avec 8 protons (+8) dans le noyau, il faut dessiner 8 électrons (−) autour."
+    },
+
+    // --- THÈME 5 : ISOTOPES & ÉLÉMENT CHIMIQUE (6 questions) ---
+    {
+      id: 35, theme: "Élément chimique",
+      q: "Qu'est-ce qui caractérise un élément chimique (sa véritable « carte d'identité ») ?",
+      schema: "",
+      choices: [
+        "Son nombre de protons (Z)",
+        "Son nombre de neutrons",
+        "Sa masse totale uniquement",
+        "Sa température"
+      ],
+      answer: 0,
+      exp: "Un élément chimique regroupe tous les atomes qui possèdent le même nombre de protons (même numéro atomique Z)."
+    },
+    {
+      id: 36, theme: "Isotopes",
+      q: "Pourquoi ces trois atomes appartiennent-ils au même élément chimique (l'Oxygène) ?",
+      schema: svgIsotopes([
+        { label: "Oxygène 16", A: 16, Z: 8, sym: "O" },
+        { label: "Oxygène 17", A: 17, Z: 8, sym: "O" },
+        { label: "Oxygène 18", A: 18, Z: 8, sym: "O" }
+      ]),
+      choices: [
+        "Ils ont tous le même nombre de protons (8)",
+        "Ils ont tous le même nombre de neutrons",
+        "Ils ont tous le même nombre de masse A",
+        "Ils ont tous la même masse"
+      ],
+      answer: 0,
+      exp: "Les trois isotopes ont tous Z = 8 protons : ils représentent donc le même élément chimique (l'oxygène)."
+    },
+    {
+      id: 37, theme: "Isotopes",
+      q: "Qu'est-ce qui différencie ces trois isotopes de l'Oxygène entre eux ?",
+      schema: svgIsotopes([
+        { label: "Oxygène 16", A: 16, Z: 8, sym: "O" },
+        { label: "Oxygène 17", A: 17, Z: 8, sym: "O" },
+        { label: "Oxygène 18", A: 18, Z: 8, sym: "O" }
+      ]),
+      choices: [
+        "Leur nombre de neutrons",
+        "Leur nombre de protons",
+        "Leur symbole chimique",
+        "Leur numéro atomique Z"
+      ],
+      answer: 0,
+      exp: "Des isotopes ont le même nombre de protons (8) mais un nombre différent de neutrons (8, 9 ou 10)."
+    },
+    {
+      id: 38, theme: "Isotopes",
+      q: "Combien de neutrons contient l'isotope Oxygène 17 ?",
+      schema: svgNuclide(17, 8, "O", "Oxygène 17"),
+      choices: ["9 neutrons", "8 neutrons", "17 neutrons", "10 neutrons"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = 17 − 8 = 9 neutrons."
+    },
+    {
+      id: 39, theme: "Isotopes",
+      q: "Combien de neutrons contient l'isotope Oxygène 18 ?",
+      schema: svgNuclide(18, 8, "O", "Oxygène 18"),
+      choices: ["10 neutrons", "8 neutrons", "9 neutrons", "18 neutrons"],
+      answer: 0,
+      exp: "Nombre de neutrons = A − Z = 18 − 8 = 10 neutrons."
+    },
+    {
+      id: 40, theme: "Isotopes",
+      q: "Observe ces deux atomes. S'agit-il de deux isotopes du même élément chimique ?",
+      schema: svgIsotopes([
+        { label: "Carbone 12", A: 12, Z: 6, sym: "C" },
+        { label: "Carbone 14", A: 14, Z: 6, sym: "C" }
+      ]),
+      choices: [
+        "Oui, car ils ont tous les deux 6 protons",
+        "Non, car ils n'ont pas le même nombre en haut",
+        "Non, car ils ont trop de neutrons",
+        "On ne peut pas savoir"
+      ],
+      answer: 0,
+      exp: "Oui ! Ils ont le même nombre de protons (Z = 6) et un nombre de neutrons différent (6 et 8) : ce sont deux isotopes du carbone."
+    }
+  ];
+
+  // =========================================================================
+  // LOGIQUE DU QUIZ
+  // =========================================================================
+  let student = { prenom: "", nom: "", classe: "" };
+  let selectedQuestions = [];
+  let currentIndex = 0;
+  let score = 0;
+  let history = [];
+  let startTime = 0;
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function startQuiz() {
+    const prenom = document.getElementById("prenom").value.trim();
+    const nom = document.getElementById("nom").value.trim();
+    const classe = document.getElementById("classe").value.trim();
+    const errEl = document.getElementById("start-error");
+
+    if (!prenom || !nom || !classe) {
+      errEl.textContent = "Merci de renseigner ton prénom, ton nom et ta classe avant de commencer.";
+      return;
+    }
+    errEl.textContent = "";
+    student = { prenom, nom, classe };
+
+    // Tirage aléatoire de 10 questions parmi les 40
+    selectedQuestions = shuffle(QUESTION_BANK).slice(0, NB_QUESTIONS);
+    currentIndex = 0;
+    score = 0;
+    history = [];
+    startTime = Date.now();
+
+    document.getElementById("screen-start").classList.add("hidden");
+    document.getElementById("screen-result").classList.add("hidden");
+    document.getElementById("screen-quiz").classList.remove("hidden");
+
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const item = selectedQuestions[currentIndex];
+    document.getElementById("q-counter").textContent = `Question ${currentIndex + 1} / ${NB_QUESTIONS}`;
+    document.getElementById("q-theme").textContent = item.theme;
+    document.getElementById("progress-fill").style.width = `${((currentIndex) / NB_QUESTIONS) * 100}%`;
+    document.getElementById("q-text").textContent = item.q;
+
+    const schemaBox = document.getElementById("q-schema");
+    if (item.schema) {
+      schemaBox.innerHTML = item.schema;
+      schemaBox.classList.remove("hidden");
+    } else {
+      schemaBox.innerHTML = "";
+      schemaBox.classList.add("hidden");
+    }
+
+    // Mélanger les 4 propositions tout en mémorisant la bonne réponse
+    const indexedChoices = item.choices.map((text, idx) => ({ text, isCorrect: idx === item.answer }));
+    const shuffledChoices = shuffle(indexedChoices);
+    const letters = ["A", "B", "C", "D"];
+
+    const choicesBox = document.getElementById("q-choices");
+    choicesBox.innerHTML = "";
+
+    shuffledChoices.forEach((ch, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.innerHTML = `<span class="choice-letter">${letters[idx]}</span><span>${ch.text}</span>`;
+      btn.dataset.correct = ch.isCorrect ? "1" : "0";
+      btn.onclick = () => handleAnswer(btn, ch.isCorrect, item);
+      choicesBox.appendChild(btn);
+    });
+
+    const fb = document.getElementById("q-feedback");
+    fb.className = "feedback hidden";
+    fb.innerHTML = "";
+
+    const btnNext = document.getElementById("btn-next");
+    btnNext.classList.add("hidden");
+    btnNext.textContent = (currentIndex === NB_QUESTIONS - 1) ? "Voir mon résultat →" : "Question suivante →";
+  }
+
+  function handleAnswer(clickedBtn, isCorrect, item) {
+    const allBtns = document.querySelectorAll(".choice-btn");
+    allBtns.forEach(b => {
+      b.disabled = true;
+      if (b.dataset.correct === "1") b.classList.add("correct");
+    });
+
+    const fb = document.getElementById("q-feedback");
+    if (isCorrect) {
+      score++;
+      fb.className = "feedback ok";
+      fb.innerHTML = `<strong>Bravo ! Bonne réponse.</strong>${item.exp}`;
+    } else {
+      clickedBtn.classList.add("wrong");
+      fb.className = "feedback ko";
+      fb.innerHTML = `<strong>Ce n'est pas tout à fait ça.</strong>${item.exp}`;
+    }
+
+    history.push({
+      id: item.id,
+      q: item.q,
+      ok: isCorrect,
+      bonneReponse: item.choices[item.answer]
+    });
+
+    document.getElementById("progress-fill").style.width = `${((currentIndex + 1) / NB_QUESTIONS) * 100}%`;
+    document.getElementById("btn-next").classList.remove("hidden");
+  }
+
+  function nextQuestion() {
+    currentIndex++;
+    if (currentIndex < NB_QUESTIONS) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById("screen-quiz").classList.add("hidden");
+    document.getElementById("screen-result").classList.remove("hidden");
+
+    const elapsedSec = Math.round((Date.now() - startTime) / 1000);
+    const noteSur20 = score * 2;
+
+    document.getElementById("res-student").textContent = `${student.prenom} ${student.nom} — ${student.classe}`;
+    document.getElementById("res-score").textContent = `${score} / ${NB_QUESTIONS}`;
+
+    let msg = "";
+    if (score >= 9) msg = "Excellent travail ! Tu maîtrises très bien ce chapitre.";
+    else if (score >= 7) msg = "Très bien ! Les notions essentielles sont comprises.";
+    else if (score >= 5) msg = "Pas mal ! Relis les explications ci-dessous pour progresser.";
+    else msg = "Continue tes efforts ! Relis la fiche d'activité puis retente ta chance.";
+    document.getElementById("res-message").textContent = msg;
+
+    const revBox = document.getElementById("review-list");
+    revBox.innerHTML = "";
+    history.forEach((h, i) => {
+      const div = document.createElement("div");
+      div.className = `review-item ${h.ok ? "r-ok" : "r-ko"}`;
+      div.innerHTML = `<strong>${i + 1}. ${h.ok ? "✓" : "✗"} ${h.q}</strong><br><span style="color:#475569;">Réponse attendue : ${h.bonneReponse}</span>`;
+      revBox.appendChild(div);
+    });
+
+    sendToGoogleSheets({
+      date: new Date().toLocaleString("fr-FR"),
+      quiz: QUIZ_NAME,
+      nom: student.nom,
+      prenom: student.prenom,
+      classe: student.classe,
+      score: score,
+      total: NB_QUESTIONS,
+      noteSur20: noteSur20,
+      tempsSecondes: elapsedSec,
+      details: history.map(h => `Q${h.id}:${h.ok ? 1 : 0}`).join(" | ")
+    });
+  }
+
+  async function sendToGoogleSheets(payload) {
+    const statusEl = document.getElementById("sync-status");
+
+    if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("COLLEZ_ICI")) {
+      statusEl.className = "sync-status sync-warn";
+      statusEl.textContent = "Envoi non configuré (URL Google Apps Script à renseigner dans le fichier HTML).";
+      return;
+    }
+
+    statusEl.className = "sync-status sync-pending";
+    statusEl.textContent = "Envoi de la note en cours...";
+
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      statusEl.className = "sync-status sync-ok";
+      statusEl.textContent = "✓ Note enregistrée dans le tableau du professeur !";
+    } catch (err) {
+      statusEl.className = "sync-status sync-warn";
+      statusEl.textContent = "Impossible d'envoyer la note (vérifie ta connexion Internet).";
+    }
+  }
+
+  function restartQuiz() {
+    selectedQuestions = shuffle(QUESTION_BANK).slice(0, NB_QUESTIONS);
+    currentIndex = 0;
+    score = 0;
+    history = [];
+    startTime = Date.now();
+    document.getElementById("screen-result").classList.add("hidden");
+    document.getElementById("screen-quiz").classList.remove("hidden");
+    renderQuestion();
+  }
+</script>
+</body>
+</html>
