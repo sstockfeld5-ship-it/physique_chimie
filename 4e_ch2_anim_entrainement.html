@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Entraînement Contrôle 4ème — Tension et Intensité Électriques</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts : Inter & Orbitron (pour les écrans LCD) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .lcd-font {
+            font-family: 'Orbitron', monospace;
+            letter-spacing: 2px;
+        }
+        .lcd-screen {
+            background: linear-gradient(180deg, #a7b8a3 0%, #bcccb8 100%);
+            box-shadow: inset 0 3px 8px rgba(15, 23, 42, 0.35);
+            border: 3px solid #334155;
+        }
+        /* Masquer la barre de défilement horizontale sur les onglets */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Animation douce d'apparition des panneaux */
+        .tab-panel { animation: fadeIn 0.22s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Animation du courant électrique sur les schémas validés */
+        @keyframes currentFlow {
+            from { stroke-dashoffset: 32; }
+            to { stroke-dashoffset: 0; }
+        }
+        .current-flow-anim {
+            stroke-dasharray: 6 10;
+            animation: currentFlow 0.85s linear infinite;
+        }
+
+        /* Jetons draggables tactiles : touch-action: none UNIQUEMENT sur les jetons */
+        .drag-token {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: grab;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .drag-token:active {
+            cursor: grabbing;
+            transform: scale(0.96);
+        }
+        .token-selected {
+            box-shadow: 0 0 0 4px #f59e0b, 0 8px 16px rgba(245, 158, 11, 0.35);
+            transform: scale(1.06);
+        }
+
+        /* Zones de dépôt sur le schéma SVG */
+        .drop-zone-svg {
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .drop-zone-hover {
+            filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.7));
+        }
+
+        /* Jeton flottant pendant le glisser au doigt */
+        #floating-token {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -135%);
+            box-shadow: 0 14px 28px rgba(15, 23, 42, 0.35);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- JETON FLOTTANT POUR LE GLISSER-DÉPOSER TACTILE (POINTER EVENTS)       -->
+    <!-- ===================================================================== -->
+    <div id="floating-token" class="hidden min-w-[60px] min-h-[48px] px-4 py-2 rounded-2xl font-extrabold text-lg flex items-center justify-center border-2"></div>
+
+    <!-- ===================================================================== -->
+    <!-- BANDEAU SUPÉRIEUR STICKY + PROGRESSION + BOUTON FICHE MÉMO            -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-r from-indigo-950 via-blue-900 to-indigo-950 text-white shadow-lg border-b-4 border-amber-400 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex flex-col gap-2.5">
+            <!-- Ligne 1 : Titre + Score + Bouton Mémo -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-amber-400 text-indigo-950 font-extrabold px-2.5 py-1 rounded-xl text-xs shadow shrink-0">
+                        ⚡ 4ème • Ch. 2
+                    </div>
+                    <div>
+                        <h1 class="text-sm sm:text-lg font-extrabold tracking-tight leading-tight">
+                            Entraînement Contrôle : Tension &amp; Intensité
+                        </h1>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Score / 20 -->
+                    <div class="bg-indigo-950/80 border border-blue-400/30 rounded-xl px-3 py-1.5 flex items-center gap-2">
+                        <span class="text-[11px] text-blue-200 font-bold hidden sm:inline">SCORE</span>
+                        <span class="text-base sm:text-lg font-extrabold text-amber-400"><span id="global-score">0</span><span class="text-xs text-blue-200 font-semibold"> / 20</span></span>
+                    </div>
+                    <!-- Bouton Fiche Mémo accessible à tout moment -->
+                    <button onclick="openMemoModal()" class="min-h-[44px] px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-indigo-950 font-extrabold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+                        <span>📖</span> <span>Fiche Mémo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Barre de progression fine -->
+            <div class="w-full h-2 bg-slate-800/90 rounded-full overflow-hidden">
+                <div id="global-progress-bar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- Onglets de navigation défilables sur mobile -->
+            <nav class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar" aria-label="Navigation des défis">
+                <button onclick="switchTab(1)" id="nav-tab-1" class="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-amber-400 text-indigo-950 shadow">
+                    <span>⚡</span> 1. Quiz <span id="badge-1" class="bg-indigo-950/20 px-1.5 py-0.5 rounded text-[10px]">0/4</span>
+                </button>
+                <button onclick="switchTab(2)" id="nav-tab-2" class="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-blue-950/70 text-blue-100 hover:bg-blue-800">
+                    <span>📐</span> 2. Schéma <span id="badge-2" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0/4</span>
+                </button>
+                <button onclick="switchTab(3)" id="nav-tab-3" class="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-blue-950/70 text-blue-100 hover:bg-blue-800">
+                    <span>🔍</span> 3. Inspecteur <span id="badge-3" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0/4</span>
+                </button>
+                <button onclick="switchTab(4)" id="nav-tab-4" class="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-blue-950/70 text-blue-100 hover:bg-blue-800">
+                    <span>📟</span> 4. Multimètre <span id="badge-4" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0/4</span>
+                </button>
+                <button onclick="switchTab(5)" id="nav-tab-5" class="min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-blue-950/70 text-blue-100 hover:bg-blue-800">
+                    <span>🖥️</span> 5. Écrans <span id="badge-5" class="bg-white/15 px-1.5 py-0.5 rounded text-[10px]">0/4</span>
+                </button>
+                <button onclick="switchTab(6)" id="nav-tab-6" class="min-h-[44px] ml-auto px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-emerald-600 text-white hover:bg-emerald-500">
+                    <span>🏆</span> Bilan
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- CONTENU PRINCIPAL                                                     -->
+    <!-- ===================================================================== -->
+    <main class="max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1">
+
+        <!-- ================================================================= -->
+        <!-- DÉFI 1 : FLASH-QUIZ (4 points, 6 questions)                       -->
+        <!-- ================================================================= -->
+        <section id="panel-1" class="tab-panel space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="pb-3 border-b border-slate-100">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Défi 1 • 4 points</span>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">⚡ Flash-Quiz des Fondamentaux</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Touche la bonne réponse pour chaque question. La correction s'affiche immédiatement !</p>
+                </div>
+
+                <div id="quiz-container" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Généré par JS -->
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button onclick="switchTab(2)" class="min-h-[48px] w-full sm:w-auto bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm px-6 py-3 rounded-xl shadow transition">
+                        Passer au Défi 2 : Atelier Schéma →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- DÉFI 2 : ATELIER SCHÉMA — GLISSER-DÉPOSER TACTILE (4 points)      -->
+        <!-- ================================================================= -->
+        <section id="panel-2" class="tab-panel hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <!-- En-tête + Sélecteur de mission -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Défi 2 • 4 points (2 pts / mission)</span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">📐 Atelier Schéma Tactile</h2>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="selectSchemaMission('M1')" id="btn-m1" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition">
+                            Mission 1 : Lampe
+                        </button>
+                        <button onclick="selectSchemaMission('M2')" id="btn-m2" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Mission 2 : Moteur
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CONSIGNES ULTRA CLAIRES EN 3 ÉTAPES NUMÉROTÉES -->
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                    <!-- Étape 1 : Objectif -->
+                    <div id="step-card-1" class="rounded-xl p-3 border-2 border-indigo-500 bg-indigo-50 transition-all">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0">1</span>
+                            <span class="text-xs font-extrabold uppercase text-indigo-900">Lis l'objectif</span>
+                        </div>
+                        <p id="mission-objective-text" class="text-xs sm:text-sm font-bold text-slate-900 leading-snug"></p>
+                    </div>
+
+                    <!-- Étape 2 : Appareil -->
+                    <div id="step-card-2" class="rounded-xl p-3 border-2 border-slate-200 bg-slate-50 transition-all">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span id="step-num-2" class="w-6 h-6 rounded-full bg-slate-400 text-white font-extrabold text-xs flex items-center justify-center shrink-0">2</span>
+                            <span class="text-xs font-extrabold uppercase text-slate-700">Place l'appareil</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-snug">
+                            Glisse <b>[V]</b> ou <b>[A]</b> sur la bonne case en pointillés : <b>EN SÉRIE</b> ou <b>EN DÉRIVATION</b>.
+                        </p>
+                    </div>
+
+                    <!-- Étape 3 : Bornes -->
+                    <div id="step-card-3" class="rounded-xl p-3 border-2 border-slate-200 bg-slate-50 transition-all">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span id="step-num-3" class="w-6 h-6 rounded-full bg-slate-400 text-white font-extrabold text-xs flex items-center justify-center shrink-0">3</span>
+                            <span class="text-xs font-extrabold uppercase text-slate-700">Place les bornes</span>
+                        </div>
+                        <p class="text-xs text-slate-600 leading-snug">
+                            Glisse les bonnes bornes de chaque côté de l'appareil (regarde bien le <b>+</b> et le <b>−</b> !).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bandeau explicatif du mode hybride Glisser OU Toucher -->
+                <div class="mt-3 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-amber-950 flex items-center gap-2">
+                    <span class="text-base">👆</span>
+                    <span><b>Astuce tactile :</b> Glisse un jeton avec le doigt vers une case (ou <b>touche le jeton puis touche la case</b>).</span>
+                </div>
+
+                <!-- ZONE PRINCIPALE : SCHÉMA SVG + PLATEAU DE JETONS -->
+                <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                    <!-- Schéma SVG interactif -->
+                    <div class="lg:col-span-8 bg-slate-50 border-2 border-slate-200 rounded-2xl p-2 sm:p-4 flex flex-col items-center">
+                        <svg id="schema-svg" viewBox="0 0 460 320" class="w-full max-w-[460px] h-auto select-none">
+                            <!-- Dessiné dynamiquement par JS -->
+                        </svg>
+                    </div>
+
+                    <!-- Plateau de jetons + Boutons d'action -->
+                    <div class="lg:col-span-4 space-y-3">
+                        <!-- Plateau des jetons -->
+                        <div class="bg-indigo-50/70 border-2 border-indigo-200 rounded-2xl p-4 space-y-3">
+                            <div id="tray-title" class="text-xs font-extrabold uppercase tracking-wider text-indigo-900">
+                                Jetons disponibles — Étape 2 : Appareil
+                            </div>
+                            <div id="token-tray" class="flex flex-wrap items-center justify-center gap-3 min-h-[64px]">
+                                <!-- Jetons générés dynamiquement -->
+                            </div>
+                            <p id="tray-hint" class="text-[11px] text-slate-600 text-center font-medium"></p>
+                        </div>
+
+                        <!-- Boutons Vérifier / Réinitialiser -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+                            <button onclick="verifySchema()" class="min-h-[48px] w-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-sm py-3 px-4 rounded-xl shadow transition">
+                                ✔️ Vérifier mon schéma
+                            </button>
+                            <button onclick="resetSchemaMission()" class="min-h-[44px] w-full bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 font-bold text-xs py-2.5 px-4 rounded-xl transition">
+                                🔄 Réinitialiser le schéma
+                            </button>
+                        </div>
+
+                        <!-- Zone de diagnostic -->
+                        <div id="schema-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium border"></div>
+                    </div>
+                </div>
+
+                <!-- Navigation bas de page -->
+                <div class="mt-6 flex flex-wrap justify-between items-center gap-2">
+                    <button onclick="switchTab(1)" class="min-h-[44px] text-slate-600 hover:text-slate-900 font-bold text-sm px-4 py-2 rounded-xl hover:bg-slate-100 transition">
+                        ← Défi 1
+                    </button>
+                    <button onclick="switchTab(3)" class="min-h-[48px] bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow transition">
+                        Passer au Défi 3 : Inspecteur →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- DÉFI 3 : INSPECTEUR DE CIRCUITS (4 points, 2 manches)             -->
+        <!-- ================================================================= -->
+        <section id="panel-3" class="tab-panel hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Défi 3 • 4 points (2 pts / manche)</span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">🔍 Inspecteur de Circuits</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Un seul schéma parmi les 3 est correct. Touche le bon montage !</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="selectInspectorRound('R1')" id="btn-r1" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition">
+                            Manche 1 : Voltmètre
+                        </button>
+                        <button onclick="selectInspectorRound('R2')" id="btn-r2" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Manche 2 : Ampèremètre
+                        </button>
+                    </div>
+                </div>
+
+                <div id="inspector-prompt" class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs sm:text-sm text-amber-950 font-bold"></div>
+
+                <!-- 1 colonne sur mobile, 3 colonnes sur tablette/PC -->
+                <div id="inspector-grid" class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Généré par JS -->
+                </div>
+
+                <div id="inspector-feedback" class="hidden mt-4 rounded-xl p-4 text-xs sm:text-sm font-medium border"></div>
+
+                <div class="mt-6 flex flex-wrap justify-between items-center gap-2">
+                    <button onclick="switchTab(2)" class="min-h-[44px] text-slate-600 hover:text-slate-900 font-bold text-sm px-4 py-2 rounded-xl hover:bg-slate-100 transition">
+                        ← Défi 2
+                    </button>
+                    <button onclick="switchTab(4)" class="min-h-[48px] bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow transition">
+                        Passer au Défi 4 : Multimètre →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- DÉFI 4 : LABO DU MULTIMÈTRE INTERACTIF (4 points, 2 missions)     -->
+        <!-- ================================================================= -->
+        <section id="panel-4" class="tab-panel hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Défi 4 • 4 points (2 pts / mission)</span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">📟 Labo du Multimètre Interactif</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Teste les calibres en direct sur le multimètre (ou via les gros boutons tactiles) pour trouver le plus précis !</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="selectMultiMission('MA')" id="btn-ma" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition">
+                            Mission A : 0,35 A
+                        </button>
+                        <button onclick="selectMultiMission('MB')" id="btn-mb" class="min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                            Mission B : 7,45 V
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    <!-- Multimètre SVG + Gros boutons tactiles -->
+                    <div class="lg:col-span-6 flex flex-col items-center bg-slate-100 rounded-2xl p-3 sm:p-4 border border-slate-200">
+                        <svg id="multimeter-svg" viewBox="0 0 320 430" class="w-full max-w-[290px] h-auto select-none">
+                            <!-- Coque style Jeulin -->
+                            <rect x="20" y="10" width="280" height="410" rx="28" fill="#e2e8f0" stroke="#94a3b8" stroke-width="4"/>
+                            <rect x="30" y="20" width="260" height="390" rx="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                            <text x="48" y="40" fill="#334155" font-size="11" font-weight="800">JEULIN</text>
+                            <text x="272" y="40" fill="#475569" font-size="11" font-weight="800" text-anchor="end">CL 1</text>
+
+                            <!-- Écran LCD -->
+                            <rect x="44" y="48" width="232" height="72" rx="10" fill="#334155" stroke="#1e293b" stroke-width="3"/>
+                            <rect x="50" y="54" width="220" height="60" rx="6" fill="#b5c4b1"/>
+                            <text id="mm-lcd-unit" x="58" y="70" fill="#1e293b" font-size="10" font-weight="800">A ⎓</text>
+                            <text id="mm-lcd-cal" x="262" y="70" fill="#334155" font-size="9" font-weight="700" text-anchor="end">Cal : 10 A</text>
+                            <text id="mm-lcd-val" x="260" y="104" fill="#0f172a" font-size="34" font-weight="700" text-anchor="end" class="lcd-font">0.35</text>
+
+                            <!-- Zone Bleue V continu -->
+                            <rect x="44" y="132" width="110" height="88" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+                            <text x="54" y="150" fill="#0369a1" font-size="13" font-weight="900">V ⎓</text>
+                            <!-- Zone Rose A continu -->
+                            <rect x="44" y="226" width="110" height="88" rx="8" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5"/>
+                            <text x="54" y="304" fill="#be185d" font-size="13" font-weight="900">A ⎓</text>
+                            <!-- Zones droites décoratives -->
+                            <rect x="166" y="132" width="110" height="88" rx="8" fill="#e2e8f0" opacity="0.6"/>
+                            <text x="248" y="152" fill="#94a3b8" font-size="13" font-weight="800" text-anchor="middle">V ~</text>
+                            <rect x="166" y="226" width="110" height="88" rx="8" fill="#dcfce7" opacity="0.6"/>
+                            <text x="248" y="304" fill="#86efac" font-size="15" font-weight="800" text-anchor="middle">Ω</text>
+
+                            <!-- Graduations cliquables -->
+                            <text onclick="setMultiCalibre('600V')" x="135" y="150" fill="#0f172a" font-size="11" font-weight="700" text-anchor="end" class="cursor-pointer">600</text>
+                            <text onclick="setMultiCalibre('200V')" x="108" y="168" fill="#0f172a" font-size="11" font-weight="700" text-anchor="end" class="cursor-pointer">200</text>
+                            <text onclick="setMultiCalibre('20V')" x="94" y="192" fill="#0f172a" font-size="11" font-weight="700" text-anchor="end" class="cursor-pointer">20</text>
+                            <text onclick="setMultiCalibre('2V')" x="92" y="214" fill="#0f172a" font-size="11" font-weight="700" text-anchor="end" class="cursor-pointer">2</text>
+
+                            <text onclick="setMultiCalibre('20mA')" x="92" y="242" fill="#0f172a" font-size="10" font-weight="700" text-anchor="end" class="cursor-pointer">20m</text>
+                            <text onclick="setMultiCalibre('200mA')" x="96" y="266" fill="#0f172a" font-size="10" font-weight="700" text-anchor="end" class="cursor-pointer">200m</text>
+                            <text onclick="setMultiCalibre('2000mA')" x="116" y="290" fill="#0f172a" font-size="10" font-weight="700" text-anchor="end" class="cursor-pointer">2000m</text>
+                            <text onclick="setMultiCalibre('10A')" x="148" y="308" fill="#be185d" font-size="11" font-weight="900" text-anchor="end" class="cursor-pointer">10A</text>
+
+                            <!-- Molette rotative -->
+                            <g transform="translate(160, 223)">
+                                <circle cx="0" cy="0" r="50" fill="#ffffff" stroke="#94a3b8" stroke-width="3"/>
+                                <g id="mm-dial" transform="rotate(-175)" class="transition-transform duration-300">
+                                    <circle cx="0" cy="0" r="42" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+                                    <rect x="-7" y="-38" width="14" height="76" rx="7" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+                                    <polygon points="0,-36 -5,-22 5,-22" fill="#dc2626"/>
+                                </g>
+                            </g>
+
+                            <!-- 4 Bornes en bas -->
+                            <g transform="translate(74, 362)">
+                                <circle id="port-V" cx="0" cy="0" r="15" fill="#dc2626" stroke="#fecaca" stroke-width="3"/>
+                                <circle cx="0" cy="0" r="6" fill="#450a0a"/>
+                                <text x="0" y="30" fill="#dc2626" font-size="11" font-weight="900" text-anchor="middle">V/Ω</text>
+                            </g>
+                            <g transform="translate(132, 362)">
+                                <circle id="port-COM" cx="0" cy="0" r="15" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+                                <circle cx="0" cy="0" r="6" fill="#020617"/>
+                                <text x="0" y="30" fill="#0f172a" font-size="11" font-weight="900" text-anchor="middle">COM</text>
+                            </g>
+                            <g transform="translate(190, 362)">
+                                <circle id="port-mA" cx="0" cy="0" r="15" fill="#db2777" stroke="#fbcfe8" stroke-width="3"/>
+                                <circle cx="0" cy="0" r="6" fill="#500724"/>
+                                <text x="0" y="30" fill="#be185d" font-size="11" font-weight="900" text-anchor="middle">mA</text>
+                            </g>
+                            <g transform="translate(248, 362)">
+                                <circle id="port-10A" cx="0" cy="0" r="15" fill="#ea580c" stroke="#fed7aa" stroke-width="3"/>
+                                <circle cx="0" cy="0" r="6" fill="#431407"/>
+                                <text x="0" y="30" fill="#c2410c" font-size="11" font-weight="900" text-anchor="middle">10A</text>
+                            </g>
+
+                            <!-- Indicateurs visuels de branchement -->
+                            <circle cx="132" cy="362" r="7" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+                            <circle id="mm-red-plug" cx="248" cy="362" r="7" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+                        </svg>
+
+                        <!-- GROS BOUTONS TACTILES DE CALIBRE JUSTE SOUS L'ÉCRAN -->
+                        <div class="w-full mt-3 bg-white rounded-xl p-3 border border-slate-200 space-y-2">
+                            <div class="text-[11px] font-extrabold text-slate-600 uppercase text-center">Touche un calibre pour tester l'affichage :</div>
+                            <div id="mm-cal-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <!-- Généré selon la mission A ou B -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Consignes & Questions de la mission -->
+                    <div class="lg:col-span-6 space-y-3">
+                        <div id="mm-live-alert" class="hidden rounded-xl p-3 text-xs sm:text-sm font-bold border"></div>
+                        <div id="mm-mission-card" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
+                            <!-- Généré par JS -->
+                        </div>
+                        <div id="mm-mission-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium border"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap justify-between items-center gap-2">
+                    <button onclick="switchTab(3)" class="min-h-[44px] text-slate-600 hover:text-slate-900 font-bold text-sm px-4 py-2 rounded-xl hover:bg-slate-100 transition">
+                        ← Défi 3
+                    </button>
+                    <button onclick="switchTab(5)" class="min-h-[48px] bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow transition">
+                        Passer au Défi 5 : Écrans Mystères →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- DÉFI 5 : SOS ÉCRANS MYSTÈRES (4 points, 4 questions)              -->
+        <!-- ================================================================= -->
+        <section id="panel-5" class="tab-panel hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="pb-3 border-b border-slate-100">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Défi 5 • 4 points</span>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">🖥️ SOS Écrans Mystères</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                        On mesure la tension aux bornes d'une <b>batterie de 8,4 V</b> avec un voltmètre possédant les calibres <b>200 V</b>, <b>20 V</b> et <b>2 V</b>. Voici les 4 écrans obtenus :
+                    </p>
+                </div>
+
+                <!-- 4 Écrans LCD -->
+                <div class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-slate-800 rounded-2xl p-3 shadow border border-slate-700 flex flex-col gap-1.5">
+                        <span class="text-xs font-extrabold text-amber-400">ÉCRAN A</span>
+                        <div class="lcd-screen rounded-xl px-3 py-3.5 text-right">
+                            <span class="lcd-font text-2xl sm:text-3xl font-bold text-slate-900">8.4</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800 rounded-2xl p-3 shadow border border-slate-700 flex flex-col gap-1.5">
+                        <span class="text-xs font-extrabold text-amber-400">ÉCRAN B</span>
+                        <div class="lcd-screen rounded-xl px-3 py-3.5 text-left">
+                            <span class="lcd-font text-2xl sm:text-3xl font-bold text-slate-900">1.</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800 rounded-2xl p-3 shadow border border-slate-700 flex flex-col gap-1.5">
+                        <span class="text-xs font-extrabold text-amber-400">ÉCRAN C</span>
+                        <div class="lcd-screen rounded-xl px-3 py-3.5 text-right">
+                            <span class="lcd-font text-2xl sm:text-3xl font-bold text-slate-900">8.42</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-800 rounded-2xl p-3 shadow border border-slate-700 flex flex-col gap-1.5">
+                        <span class="text-xs font-extrabold text-amber-400">ÉCRAN D</span>
+                        <div class="lcd-screen rounded-xl px-3 py-3.5 text-right">
+                            <span class="lcd-font text-2xl sm:text-3xl font-bold text-slate-900">-8.42</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 Questions avec gros boutons tactiles -->
+                <div id="screens-container" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Généré par JS -->
+                </div>
+
+                <div class="mt-6 flex flex-wrap justify-between items-center gap-2">
+                    <button onclick="switchTab(4)" class="min-h-[44px] text-slate-600 hover:text-slate-900 font-bold text-sm px-4 py-2 rounded-xl hover:bg-slate-100 transition">
+                        ← Défi 4
+                    </button>
+                    <button onclick="switchTab(6)" class="min-h-[48px] bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-sm px-6 py-2.5 rounded-xl shadow transition">
+                        Voir mon Bilan Final 🏆
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- ONGLET 6 : BILAN FINAL & CONSEILS PERSONNALISÉS                   -->
+        <!-- ================================================================= -->
+        <section id="panel-6" class="tab-panel hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div class="flex items-center gap-4">
+                        <div id="bilan-medal" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-indigo-100 text-3xl sm:text-4xl flex items-center justify-center shrink-0">
+                            🔌
+                        </div>
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Bilan de ton entraînement</span>
+                            <h2 id="bilan-level" class="text-xl sm:text-2xl font-extrabold text-slate-900">Apprenti Électricien</h2>
+                            <p id="bilan-msg" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+                        </div>
+                    </div>
+                    <div class="text-center bg-indigo-950 text-white px-6 py-3.5 rounded-2xl shadow w-full md:w-auto">
+                        <div class="text-[11px] uppercase tracking-wider text-blue-200 font-bold">Note estimée</div>
+                        <div class="text-3xl font-extrabold text-amber-400 mt-0.5"><span id="bilan-score">0</span> / 20</div>
+                    </div>
+                </div>
+
+                <!-- Détail par défi -->
+                <div id="bilan-skills" class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+                <!-- Conseils personnalisés -->
+                <div id="bilan-advice" class="mt-5 bg-blue-50 border border-blue-200 rounded-2xl p-4 text-xs sm:text-sm text-blue-950 space-y-1.5"></div>
+
+                <!-- Actions -->
+                <div class="mt-6 flex flex-wrap gap-3 justify-between">
+                    <button onclick="resetAll()" class="min-h-[48px] w-full sm:w-auto bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow transition">
+                        🔄 Recommencer l'entraînement
+                    </button>
+                    <button onclick="openMemoModal()" class="min-h-[48px] w-full sm:w-auto bg-amber-400 hover:bg-amber-300 active:scale-95 text-indigo-950 font-extrabold text-sm px-5 py-2.5 rounded-xl shadow transition">
+                        📖 Ouvrir la Fiche Mémo
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODALE FICHE MÉMO (ACCESSIBLE À TOUT MOMENT)                          -->
+    <!-- ===================================================================== -->
+    <div id="memo-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeMemoModal()">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto border-2 border-amber-400">
+            <div class="sticky top-0 bg-indigo-950 text-white px-4 py-3 flex items-center justify-between">
+                <h3 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
+                    <span>📖</span> Fiche Mémo — Chapitre 2 (4ème)
+                </h3>
+                <button onclick="closeMemoModal()" class="min-w-[40px] min-h-[40px] rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-lg flex items-center justify-center">
+                    ✕
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5 space-y-1">
+                    <h4 class="font-extrabold text-sky-900">🔵 Tension électrique (U)</h4>
+                    <p>• <b>Unité :</b> Volt (<b>V</b>).</p>
+                    <p>• <b>Appareil :</b> <b>Voltmètre</b> (symbole <b>V</b>).</p>
+                    <p>• <b>Branchement :</b> <b>en dérivation</b> aux bornes du dipôle.</p>
+                    <p>• <b>Bornes :</b> <b>V</b> côté <b>+</b>, <b>COM</b> côté <b>−</b>.</p>
+                </div>
+                <div class="bg-pink-50 border border-pink-200 rounded-xl p-3.5 space-y-1">
+                    <h4 class="font-extrabold text-pink-900">🩷 Intensité du courant (I)</h4>
+                    <p>• <b>Unité :</b> Ampère (<b>A</b>) — <i>1 A = 1000 mA</i>.</p>
+                    <p>• <b>Appareil :</b> <b>Ampèremètre</b> (symbole <b>A</b>).</p>
+                    <p>• <b>Branchement :</b> <b>en série</b> dans la boucle.</p>
+                    <p>• <b>Bornes :</b> <b>10A</b> (ou <b>mA</b>) côté <b>+</b>, <b>COM</b> côté <b>−</b>.</p>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 space-y-1">
+                    <h4 class="font-extrabold text-emerald-900">🎯 Calibre &amp; Affichage</h4>
+                    <p>• Toujours choisir le calibre <b>immédiatement supérieur</b> à la valeur mesurée.</p>
+                    <p>• <b>« 1. »</b> = calibre <b>trop petit</b> (risque de détériorer l'appareil).</p>
+                    <p>• Signe <b>« − »</b> = bornes <b>inversées</b> (échanger les 2 fils).</p>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 space-y-1">
+                    <h4 class="font-extrabold text-amber-900">💡 Tension nominale</h4>
+                    <p>• <b>U ≈ U<sub>nominale</sub> :</b> fonctionnement <b>normal</b> (adapté).</p>
+                    <p>• <b>U &lt; U<sub>nominale</sub> :</b> <b>sous-tension</b> (éclat faible).</p>
+                    <p>• <b>U &gt; U<sub>nominale</sub> :</b> <b>surtension</b> (éclat fort, risque de griller).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT : LOGIQUE COMPLÈTE + POINTER EVENTS TACTILES               -->
+    <!-- ===================================================================== -->
+    <script>
+        // =====================================================================
+        // 1. GESTION DES SCORES (4 pts par défi = 20 pts total)
+        // =====================================================================
+        const scores = {
+            d1: [0, 0, 0, 0, 0, 0], // 6 questions -> ramené sur 4 pts
+            d2: { M1: 0, M2: 0 },   // 2 missions x 2 pts = 4 pts
+            d3: { R1: 0, R2: 0 },   // 2 manches x 2 pts = 4 pts
+            d4: { MA_q1: 0, MA_q2: 0, MB: 0 }, // 1 + 1 + 2 = 4 pts
+            d5: [0, 0, 0, 0]        // 4 questions x 1 pt = 4 pts
+        };
+
+        function getD1Score() {
+            const raw = scores.d1.reduce((a, b) => a + b, 0);
+            // Arrondi au demi-point près, 6/6 = 4 pts
+            return Math.round((raw / 6) * 8) / 2;
+        }
+
+        function updateGlobalScore() {
+            const s1 = getD1Score();
+            const s2 = scores.d2.M1 + scores.d2.M2;
+            const s3 = scores.d3.R1 + scores.d3.R2;
+            const s4 = scores.d4.MA_q1 + scores.d4.MA_q2 + scores.d4.MB;
+            const s5 = scores.d5.reduce((a, b) => a + b, 0);
+            const total = s1 + s2 + s3 + s4 + s5;
+
+            document.getElementById('global-score').textContent = total.toString().replace('.', ',');
+            document.getElementById('badge-1').textContent = `${s1.toString().replace('.', ',')}/4`;
+            document.getElementById('badge-2').textContent = `${s2}/4`;
+            document.getElementById('badge-3').textContent = `${s3}/4`;
+            document.getElementById('badge-4').textContent = `${s4}/4`;
+            document.getElementById('badge-5').textContent = `${s5}/4`;
+
+            const pct = Math.round((total / 20) * 100);
+            document.getElementById('global-progress-bar').style.width = `${pct}%`;
+
+            renderBilan(s1, s2, s3, s4, s5, total);
+        }
+
+        // Navigation onglets & Modale Mémo
+        function switchTab(num) {
+            for (let i = 1; i <= 6; i++) {
+                const panel = document.getElementById('panel-' + i);
+                const btn = document.getElementById('nav-tab-' + i);
+                if (i === num) {
+                    panel.classList.remove('hidden');
+                    btn.className = (i === 6 ? 'ml-auto ' : '') + 'min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-amber-400 text-indigo-950 shadow';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = i === 6
+                        ? 'min-h-[44px] ml-auto px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-emerald-600 text-white hover:bg-emerald-500'
+                        : 'min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 bg-blue-950/70 text-blue-100 hover:bg-blue-800';
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openMemoModal() { document.getElementById('memo-modal').classList.remove('hidden'); }
+        function closeMemoModal() { document.getElementById('memo-modal').classList.add('hidden'); }
+
+        // =====================================================================
+        // 2. DÉFI 1 : FLASH-QUIZ (6 questions)
+        // =====================================================================
+        const quizData = [
+            {
+                q: "1. Quelle lettre représente la tension électrique et quelle est son unité ?",
+                opts: [
+                    { t: "Lettre U — Unité : le Volt (V)", ok: true },
+                    { t: "Lettre I — Unité : l'Ampère (A)", ok: false },
+                    { t: "Lettre U — Unité : l'Ampère (A)", ok: false }
+                ],
+                exp: "La tension électrique se note U et s'exprime en Volt (V)."
+            },
+            {
+                q: "2. Quelle lettre représente l'intensité du courant et quelle est son unité ?",
+                opts: [
+                    { t: "Lettre U — Unité : le Volt (V)", ok: false },
+                    { t: "Lettre I — Unité : l'Ampère (A)", ok: true },
+                    { t: "Lettre I — Unité : le Watt (W)", ok: false }
+                ],
+                exp: "L'intensité du courant se note I et s'exprime en Ampère (A)."
+            },
+            {
+                q: "3. Avec quel appareil mesure-t-on une tension électrique et comment se branche-t-il ?",
+                opts: [
+                    { t: "Un voltmètre (V) branché en dérivation", ok: true },
+                    { t: "Un voltmètre (V) branché en série", ok: false },
+                    { t: "Un ampèremètre (A) branché en dérivation", ok: false }
+                ],
+                exp: "Le voltmètre (symbole V) se branche toujours en dérivation aux bornes du dipôle."
+            },
+            {
+                q: "4. Comment branche-t-on un ampèremètre (symbole A) dans un circuit ?",
+                opts: [
+                    { t: "En dérivation aux bornes de la pile", ok: false },
+                    { t: "En série dans la boucle du circuit", ok: true },
+                    { t: "Aux bornes d'une lampe en dérivation", ok: false }
+                ],
+                exp: "Pour compter le courant qui passe, l'ampèremètre doit être branché en série."
+            },
+            {
+                q: "5. Une lampe de tension nominale 4,5 V est branchée sur un générateur de 6 V. Dans quel état est-elle ?",
+                opts: [
+                    { t: "En sous-tension (éclat faible)", ok: false },
+                    { t: "Adaptée (éclat normal)", ok: false },
+                    { t: "En surtension (éclat fort, risque de griller)", ok: true }
+                ],
+                exp: "6 V est supérieur à sa tension nominale de 4,5 V : la lampe est en surtension."
+            },
+            {
+                q: "6. Un moteur de tension nominale 12 V est alimenté par une pile de 4,5 V. Comment fonctionne-t-il ?",
+                opts: [
+                    { t: "En sous-tension (il tourne faiblement)", ok: true },
+                    { t: "En surtension (il risque de griller)", ok: false },
+                    { t: "De façon normale (adaptée)", ok: false }
+                ],
+                exp: "4,5 V < 12 V : le moteur reçoit une tension inférieure à sa tension nominale (sous-tension)."
+            }
+        ];
+
+        function renderQuiz() {
+            const box = document.getElementById('quiz-container');
+            box.innerHTML = quizData.map((item, qi) => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-3">
+                    <div class="space-y-2.5">
+                        <p class="text-sm font-bold text-slate-900">${item.q}</p>
+                        <div class="space-y-2">
+                            ${item.opts.map((o, oi) => `
+                                <button onclick="answerQuiz(${qi}, ${oi})" id="q-${qi}-o-${oi}" class="min-h-[44px] w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border-2 border-slate-200 bg-white hover:border-indigo-400 active:scale-[0.99] transition">
+                                    ${o.t}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div id="q-fb-${qi}" class="hidden text-xs font-semibold p-2.5 rounded-lg"></div>
+                </div>
+            `).join('');
+        }
+
+        function answerQuiz(qi, oi) {
+            const item = quizData[qi];
+            const chosen = item.opts[oi];
+            item.opts.forEach((_, idx) => {
+                const b = document.getElementById(`q-${qi}-o-${idx}`);
+                b.className = 'min-h-[44px] w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border-2 border-slate-200 bg-white hover:border-indigo-400 transition';
+            });
+            const active = document.getElementById(`q-${qi}-o-${oi}`);
+            const fb = document.getElementById(`q-fb-${qi}`);
+            fb.classList.remove('hidden');
+
+            if (chosen.ok) {
+                active.className = 'min-h-[44px] w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-emerald-500 bg-emerald-50 text-emerald-950 transition';
+                fb.className = 'text-xs font-semibold p-2.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300';
+                fb.innerHTML = `✅ <b>Bravo !</b> ${item.exp}`;
+                scores.d1[qi] = 1;
+            } else {
+                active.className = 'min-h-[44px] w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-rose-500 bg-rose-50 text-rose-950 transition';
+                fb.className = 'text-xs font-semibold p-2.5 rounded-lg bg-rose-100 text-rose-900 border border-rose-300';
+                fb.innerHTML = `❌ <b>Pas tout à fait !</b> <i>Indice : ${item.exp}</i>`;
+                scores.d1[qi] = 0;
+            }
+            updateGlobalScore();
+        }
+
+        // =====================================================================
+        // 3. DÉFI 2 : ATELIER SCHÉMA — GLISSER-DÉPOSER TACTILE (POINTER EVENTS)
+        // =====================================================================
+        const schemaState = {
+            mission: 'M1',
+            placedSlot: null,   // 'serie' ou 'derivation'
+            placedDevice: null, // 'V' ou 'A'
+            termPos1: null,     // Borne côté + ('V', '10A', 'COM')
+            termPos2: null,     // Borne côté − ('V', '10A', 'COM')
+            validated: { M1: false, M2: false },
+            selectedToken: null // Pour le mode hybride "Toucher le jeton puis la case"
+        };
+
+        const schemaMissions = {
+            M1: {
+                objective: "Mesurer la TENSION aux bornes de la LAMPE (pile + lampe).",
+                expectedSlot: 'derivation',
+                expectedDevice: 'V',
+                expectedT1: 'V',   // côté + (gauche)
+                expectedT2: 'COM'  // côté − (droite)
+            },
+            M2: {
+                objective: "Mesurer l'INTENSITÉ du courant qui traverse le MOTEUR (générateur G + moteur M).",
+                expectedSlot: 'serie',
+                expectedDevice: 'A',
+                expectedT1: '10A', // côté + (haut)
+                expectedT2: 'COM'  // côté − (bas)
+            }
+        };
+
+        function selectSchemaMission(m) {
+            schemaState.mission = m;
+            schemaState.placedSlot = null;
+            schemaState.placedDevice = null;
+            schemaState.termPos1 = null;
+            schemaState.termPos2 = null;
+            schemaState.selectedToken = null;
+
+            document.getElementById('btn-m1').className = m === 'M1'
+                ? 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition'
+                : 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            document.getElementById('btn-m2').className = m === 'M2'
+                ? 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition'
+                : 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+
+            document.getElementById('mission-objective-text').textContent = schemaMissions[m].objective;
+            document.getElementById('schema-feedback').classList.add('hidden');
+            renderSchemaWorkspace();
+        }
+
+        function resetSchemaMission() {
+            schemaState.placedSlot = null;
+            schemaState.placedDevice = null;
+            schemaState.termPos1 = null;
+            schemaState.termPos2 = null;
+            schemaState.selectedToken = null;
+            schemaState.validated[schemaState.mission] = false;
+            document.getElementById('schema-feedback').classList.add('hidden');
+            renderSchemaWorkspace();
+        }
+
+        function renderSchemaWorkspace() {
+            // Mise en surbrillance de l'étape active (2 ou 3)
+            const step2 = document.getElementById('step-card-2');
+            const num2 = document.getElementById('step-num-2');
+            const step3 = document.getElementById('step-card-3');
+            const num3 = document.getElementById('step-num-3');
+
+            if (!schemaState.placedDevice) {
+                step2.className = 'rounded-xl p-3 border-2 border-amber-400 bg-amber-50 transition-all';
+                num2.className = 'w-6 h-6 rounded-full bg-amber-500 text-white font-extrabold text-xs flex items-center justify-center shrink-0';
+                step3.className = 'rounded-xl p-3 border-2 border-slate-200 bg-slate-50 opacity-70 transition-all';
+                num3.className = 'w-6 h-6 rounded-full bg-slate-400 text-white font-extrabold text-xs flex items-center justify-center shrink-0';
+            } else {
+                step2.className = 'rounded-xl p-3 border-2 border-emerald-400 bg-emerald-50 transition-all';
+                num2.className = 'w-6 h-6 rounded-full bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center shrink-0';
+                step3.className = 'rounded-xl p-3 border-2 border-amber-400 bg-amber-50 transition-all';
+                num3.className = 'w-6 h-6 rounded-full bg-amber-500 text-white font-extrabold text-xs flex items-center justify-center shrink-0';
+            }
+
+            renderTokenTray();
+            renderSchemaSvg();
+        }
+
+        function renderTokenTray() {
+            const tray = document.getElementById('token-tray');
+            const title = document.getElementById('tray-title');
+            const hint = document.getElementById('tray-hint');
+
+            if (!schemaState.placedDevice) {
+                title.textContent = "Étape 2 : Glisse (ou touche) l'appareil";
+                hint.textContent = "Dépose-le sur « EN SÉRIE » ou « EN DÉRIVATION ».";
+                tray.innerHTML = [
+                    { id: 'V', label: 'V', sub: 'Voltmètre', bg: 'bg-sky-100 border-sky-500 text-sky-950' },
+                    { id: 'A', label: 'A', sub: 'Ampèremètre', bg: 'bg-pink-100 border-pink-500 text-pink-950' }
+                ].map(t => `
+                    <div class="drag-token ${schemaState.selectedToken === t.id ? 'token-selected' : ''} min-w-[100px] min-h-[54px] px-4 py-2 rounded-2xl border-2 ${t.bg} flex flex-col items-center justify-center shadow-sm"
+                         data-token="${t.id}" data-type="device" data-style="${t.bg}">
+                        <span class="text-lg font-extrabold leading-none">${t.label}</span>
+                        <span class="text-[10px] font-bold opacity-80">${t.sub}</span>
+                    </div>
+                `).join('');
+            } else {
+                title.textContent = "Étape 3 : Glisse (ou touche) les bornes";
+                hint.textContent = "Pose une borne sur chaque case pointillée autour de l'appareil.";
+                tray.innerHTML = [
+                    { id: 'V', label: 'V', bg: 'bg-red-100 border-red-500 text-red-900' },
+                    { id: '10A', label: '10A', bg: 'bg-orange-100 border-orange-500 text-orange-900' },
+                    { id: 'COM', label: 'COM', bg: 'bg-slate-800 border-slate-950 text-white' }
+                ].map(t => `
+                    <div class="drag-token ${schemaState.selectedToken === t.id ? 'token-selected' : ''} min-w-[74px] min-h-[48px] px-4 py-2 rounded-2xl border-2 ${t.bg} flex items-center justify-center font-extrabold text-base shadow-sm"
+                         data-token="${t.id}" data-type="terminal" data-style="${t.bg}">
+                        ${t.label}
+                    </div>
+                `).join('');
+            }
+
+            // Attacher les Pointer Events à chaque jeton
+            tray.querySelectorAll('.drag-token').forEach(el => {
+                el.addEventListener('pointerdown', onTokenPointerDown);
+            });
+        }
+
+        function renderSchemaSvg() {
+            const svg = document.getElementById('schema-svg');
+            const m = schemaState.mission;
+            const isOk = schemaState.validated[m];
+            const dev = schemaState.placedDevice;
+            const slot = schemaState.placedSlot;
+            const devFill = dev === 'V' ? '#bae6fd' : '#fbcfe8';
+
+            // Composant générateur (haut) et récepteur (bas) selon la mission
+            const topComp = m === 'M1'
+                ? `<!-- Pile (+ à gauche, − à droite) -->
+                   <rect x="200" y="34" width="60" height="44" fill="#f8fafc"/>
+                   <line x1="218" y1="36" x2="218" y2="76" stroke="#0f172a" stroke-width="3.5"/>
+                   <line x1="238" y1="44" x2="238" y2="68" stroke="#0f172a" stroke-width="6.5"/>
+                   <text x="196" y="45" fill="#dc2626" font-size="20" font-weight="900">+</text>
+                   <text x="252" y="45" fill="#2563eb" font-size="22" font-weight="900">−</text>
+                   <text x="230" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">PILE</text>`
+                : `<!-- Générateur G (+ à gauche, − à droite) -->
+                   <circle cx="230" cy="56" r="22" fill="#fed7aa" stroke="#0f172a" stroke-width="3"/>
+                   <text x="230" y="63" text-anchor="middle" font-size="19" font-weight="900" fill="#0f172a">G</text>
+                   <text x="192" y="46" fill="#dc2626" font-size="20" font-weight="900">+</text>
+                   <text x="260" y="46" fill="#2563eb" font-size="22" font-weight="900">−</text>`;
+
+            const botComp = m === 'M1'
+                ? `<!-- Lampe -->
+                   <circle cx="230" cy="196" r="22" fill="${isOk ? '#fef08a' : '#ffffff'}" stroke="#0f172a" stroke-width="3"/>
+                   <line x1="215" y1="181" x2="245" y2="211" stroke="#0f172a" stroke-width="3"/>
+                   <line x1="245" y1="181" x2="215" y2="211" stroke="#0f172a" stroke-width="3"/>
+                   <text x="230" y="166" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">LAMPE</text>`
+                : `<!-- Moteur M -->
+                   <circle cx="230" cy="196" r="22" fill="${isOk ? '#bbf7d0' : '#ffffff'}" stroke="#0f172a" stroke-width="3"/>
+                   <text x="230" y="203" text-anchor="middle" font-size="19" font-weight="900" fill="#0f172a">M</text>
+                   <text x="230" y="166" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">MOTEUR</text>`;
+
+            // Flèche indicative du côté + et du côté −
+            const flowHints = `
+                <text x="28" y="128" fill="#dc2626" font-size="11" font-weight="800" text-anchor="middle">Côté +</text>
+                <text x="428" y="128" fill="#2563eb" font-size="11" font-weight="800" text-anchor="middle">Côté −</text>
+            `;
+
+            // Animation du courant si validé
+            const animPath = isOk
+                ? `<path d="M 205 56 L 75 56 L 75 196 L 385 196 L 385 56 L 255 56" fill="none" stroke="#f59e0b" stroke-width="4.5" class="current-flow-anim"/>`
+                : '';
+
+            // Zone de dépôt EN SÉRIE (sur la branche gauche x=75, y=126)
+            let serieSlotHtml = '';
+            if (!dev) {
+                serieSlotHtml = `
+                    <g class="drop-zone-svg" data-drop="serie" onclick="onDropZoneTap('serie')">
+                        <rect x="33" y="96" width="84" height="60" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,4"/>
+                        <text x="75" y="122" text-anchor="middle" font-size="10" font-weight="900" fill="#1d4ed8">EN SÉRIE</text>
+                        <text x="75" y="138" text-anchor="middle" font-size="9" font-weight="700" fill="#3b82f6">Déposer ici</text>
+                    </g>`;
+            } else if (slot === 'serie') {
+                serieSlotHtml = `
+                    <circle cx="75" cy="126" r="24" fill="${devFill}" stroke="#0f172a" stroke-width="3"/>
+                    <text x="75" y="134" text-anchor="middle" font-size="20" font-weight="900" fill="#0f172a">${dev}</text>
+                    <!-- Borne 1 (haut, côté +) -->
+                    <g class="drop-zone-svg" data-drop="term1" onclick="onDropZoneTap('term1')">
+                        <rect x="106" y="76" width="54" height="30" rx="8" fill="${schemaState.termPos1 ? '#dcfce7' : '#fffbeb'}" stroke="${schemaState.termPos1 ? '#16a34a' : '#f59e0b'}" stroke-width="2" stroke-dasharray="${schemaState.termPos1 ? 'none' : '4,3'}"/>
+                        <text x="133" y="95" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">${schemaState.termPos1 || 'Borne ?'}</text>
+                    </g>
+                    <!-- Borne 2 (bas, côté −) -->
+                    <g class="drop-zone-svg" data-drop="term2" onclick="onDropZoneTap('term2')">
+                        <rect x="106" y="148" width="54" height="30" rx="8" fill="${schemaState.termPos2 ? '#dcfce7' : '#fffbeb'}" stroke="${schemaState.termPos2 ? '#16a34a' : '#f59e0b'}" stroke-width="2" stroke-dasharray="${schemaState.termPos2 ? 'none' : '4,3'}"/>
+                        <text x="133" y="167" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">${schemaState.termPos2 || 'Borne ?'}</text>
+                    </g>`;
+            }
+
+            // Zone de dépôt EN DÉRIVATION (boucle parallèle sous le récepteur y=274)
+            let derivSlotHtml = '';
+            if (!dev) {
+                derivSlotHtml = `
+                    <polyline points="140,196 140,274 320,274 320,196" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6,4"/>
+                    <g class="drop-zone-svg" data-drop="derivation" onclick="onDropZoneTap('derivation')">
+                        <rect x="172" y="244" width="116" height="60" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="6,4"/>
+                        <text x="230" y="270" text-anchor="middle" font-size="10" font-weight="900" fill="#1d4ed8">EN DÉRIVATION</text>
+                        <text x="230" y="286" text-anchor="middle" font-size="9" font-weight="700" fill="#3b82f6">Déposer ici</text>
+                    </g>`;
+            } else if (slot === 'derivation') {
+                derivSlotHtml = `
+                    <polyline points="140,196 140,274 320,274 320,196" fill="none" stroke="#0f172a" stroke-width="3"/>
+                    <circle cx="140" cy="196" r="4.5" fill="#0f172a"/>
+                    <circle cx="320" cy="196" r="4.5" fill="#0f172a"/>
+                    <circle cx="230" cy="274" r="24" fill="${devFill}" stroke="#0f172a" stroke-width="3"/>
+                    <text x="230" y="282" text-anchor="middle" font-size="20" font-weight="900" fill="#0f172a">${dev}</text>
+                    <!-- Borne 1 (gauche, côté +) -->
+                    <g class="drop-zone-svg" data-drop="term1" onclick="onDropZoneTap('term1')">
+                        <rect x="145" y="232" width="54" height="30" rx="8" fill="${schemaState.termPos1 ? '#dcfce7' : '#fffbeb'}" stroke="${schemaState.termPos1 ? '#16a34a' : '#f59e0b'}" stroke-width="2" stroke-dasharray="${schemaState.termPos1 ? 'none' : '4,3'}"/>
+                        <text x="172" y="251" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">${schemaState.termPos1 || 'Borne ?'}</text>
+                    </g>
+                    <!-- Borne 2 (droite, côté −) -->
+                    <g class="drop-zone-svg" data-drop="term2" onclick="onDropZoneTap('term2')">
+                        <rect x="261" y="232" width="54" height="30" rx="8" fill="${schemaState.termPos2 ? '#dcfce7' : '#fffbeb'}" stroke="${schemaState.termPos2 ? '#16a34a' : '#f59e0b'}" stroke-width="2" stroke-dasharray="${schemaState.termPos2 ? 'none' : '4,3'}"/>
+                        <text x="288" y="251" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">${schemaState.termPos2 || 'Borne ?'}</text>
+                    </g>`;
+            }
+
+            svg.innerHTML = `
+                <rect x="75" y="56" width="310" height="140" fill="none" stroke="#0f172a" stroke-width="3"/>
+                ${animPath}
+                ${topComp}
+                ${botComp}
+                ${flowHints}
+                ${serieSlotHtml}
+                ${derivSlotHtml}
+            `;
+        }
+
+        // --- MOTEUR POINTER EVENTS (GLISSER + MODE HYBRIDE TOUCHER) ---
+        let dragCtx = null;
+
+        function onTokenPointerDown(e) {
+            e.preventDefault();
+            const el = e.currentTarget;
+            const token = el.dataset.token;
+            const type = el.dataset.type;
+            const style = el.dataset.style;
+
+            dragCtx = {
+                token, type, style,
+                startX: e.clientX,
+                startY: e.clientY,
+                moved: false,
+                hoveredDrop: null
+            };
+
+            const floater = document.getElementById('floating-token');
+            floater.className = `min-w-[68px] min-h-[48px] px-4 py-2 rounded-2xl font-extrabold text-lg flex items-center justify-center border-2 ${style}`;
+            floater.textContent = token;
+            floater.style.left = e.clientX + 'px';
+            floater.style.top = e.clientY + 'px';
+
+            window.addEventListener('pointermove', onTokenPointerMove);
+            window.addEventListener('pointerup', onTokenPointerUp);
+            window.addEventListener('pointercancel', onTokenPointerCancel);
+        }
+
+        function onTokenPointerMove(e) {
+            if (!dragCtx) return;
+            const dist = Math.hypot(e.clientX - dragCtx.startX, e.clientY - dragCtx.startY);
+            if (dist > 8) {
+                dragCtx.moved = true;
+                document.getElementById('floating-token').classList.remove('hidden');
+            }
+            if (!dragCtx.moved) return;
+
+            const floater = document.getElementById('floating-token');
+            floater.style.left = e.clientX + 'px';
+            floater.style.top = e.clientY + 'px';
+
+            // Détection de la zone de dépôt survolée via getBoundingClientRect()
+            let found = null;
+            document.querySelectorAll('#schema-svg .drop-zone-svg').forEach(zone => {
+                zone.classList.remove('drop-zone-hover');
+                const r = zone.getBoundingClientRect();
+                // Zone de tolérance généreuse (+12px) pour le doigt
+                if (e.clientX >= r.left - 12 && e.clientX <= r.right + 12 && e.clientY >= r.top - 12 && e.clientY <= r.bottom + 12) {
+                    found = zone.dataset.drop;
+                    zone.classList.add('drop-zone-hover');
+                }
+            });
+            dragCtx.hoveredDrop = found;
+        }
+
+        function onTokenPointerUp(e) {
+            if (!dragCtx) return;
+            const ctx = dragCtx;
+            cleanupDrag();
+
+            if (ctx.moved) {
+                if (ctx.hoveredDrop) {
+                    applyDrop(ctx.token, ctx.type, ctx.hoveredDrop);
+                }
+            } else {
+                // Mode hybride : simple tap -> sélectionne le jeton
+                schemaState.selectedToken = (schemaState.selectedToken === ctx.token) ? null : ctx.token;
+                renderTokenTray();
+            }
+        }
+
+        function onTokenPointerCancel() { cleanupDrag(); }
+
+        function cleanupDrag() {
+            dragCtx = null;
+            document.getElementById('floating-token').classList.add('hidden');
+            document.querySelectorAll('#schema-svg .drop-zone-svg').forEach(z => z.classList.remove('drop-zone-hover'));
+            window.removeEventListener('pointermove', onTokenPointerMove);
+            window.removeEventListener('pointerup', onTokenPointerUp);
+            window.removeEventListener('pointercancel', onTokenPointerCancel);
+        }
+
+        function onDropZoneTap(dropTarget) {
+            if (!schemaState.selectedToken) return;
+            const type = !schemaState.placedDevice ? 'device' : 'terminal';
+            applyDrop(schemaState.selectedToken, type, dropTarget);
+        }
+
+        function applyDrop(token, type, dropTarget) {
+            if (type === 'device' && (dropTarget === 'serie' || dropTarget === 'derivation')) {
+                schemaState.placedDevice = token;
+                schemaState.placedSlot = dropTarget;
+                schemaState.selectedToken = null;
+                document.getElementById('schema-feedback').classList.add('hidden');
+                renderSchemaWorkspace();
+            } else if (type === 'terminal' && (dropTarget === 'term1' || dropTarget === 'term2')) {
+                if (dropTarget === 'term1') schemaState.termPos1 = token;
+                if (dropTarget === 'term2') schemaState.termPos2 = token;
+                schemaState.selectedToken = null;
+                document.getElementById('schema-feedback').classList.add('hidden');
+                renderSchemaWorkspace();
+            }
+        }
+
+        function verifySchema() {
+            const m = schemaState.mission;
+            const exp = schemaMissions[m];
+            const fb = document.getElementById('schema-feedback');
+            fb.classList.remove('hidden');
+
+            if (!schemaState.placedDevice) {
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-semibold border bg-amber-100 text-amber-900 border-amber-300';
+                fb.innerHTML = '👆 Commence par glisser un appareil (<b>V</b> ou <b>A</b>) sur le schéma !';
+                return;
+            }
+            if (!schemaState.termPos1 || !schemaState.termPos2) {
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-semibold border bg-amber-100 text-amber-900 border-amber-300';
+                fb.innerHTML = '👆 N\'oublie pas l\'<b>Étape 3</b> : glisse une borne sur chacune des deux cases autour de l\'appareil.';
+                return;
+            }
+
+            const errs = [];
+            if (schemaState.placedDevice !== exp.expectedDevice) {
+                errs.push(exp.expectedDevice === 'V'
+                    ? "Pour mesurer une <b>tension</b>, il faut un <b>voltmètre (V)</b>."
+                    : "Pour mesurer une <b>intensité</b>, il faut un <b>ampèremètre (A)</b>.");
+            }
+            if (schemaState.placedSlot !== exp.expectedSlot) {
+                errs.push(exp.expectedSlot === 'derivation'
+                    ? "Attention, le voltmètre se branche <b>en dérivation</b>, pas en série !"
+                    : "Attention, l'ampèremètre se branche <b>en série</b>, pas en dérivation !");
+            }
+            if (schemaState.termPos1 !== exp.expectedT1 || schemaState.termPos2 !== exp.expectedT2) {
+                if (schemaState.termPos1 === exp.expectedT2 && schemaState.termPos2 === exp.expectedT1) {
+                    errs.push(`Les bornes sont <b>inversées</b> : place <b>${exp.expectedT1}</b> du côté + et <b>COM</b> du côté −.`);
+                } else {
+                    errs.push(`Vérifie les bornes choisies : il faut <b>${exp.expectedT1}</b> côté + et <b>COM</b> côté −.`);
+                }
+            }
+
+            if (errs.length === 0) {
+                schemaState.validated[m] = true;
+                scores.d2[m] = 2;
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-semibold border bg-emerald-100 text-emerald-900 border-emerald-300';
+                fb.innerHTML = `🎉 <b>Bravo ! Schéma 100 % réussi !</b> Le courant circule du + vers le − et la mesure est positive. (+2 pts)`;
+                renderSchemaSvg();
+                updateGlobalScore();
+            } else {
+                schemaState.validated[m] = false;
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-medium border bg-rose-100 text-rose-900 border-rose-300';
+                fb.innerHTML = `❌ <b>À corriger :</b><ul class="list-disc list-inside mt-1 space-y-1"><li>${errs.join('</li><li>')}</li></ul>`;
+                renderSchemaSvg();
+            }
+        }
+
+        // =====================================================================
+        // 4. DÉFI 3 : INSPECTEUR DE CIRCUITS (2 manches x 2 pts = 4 pts)
+        // =====================================================================
+        const inspectorData = {
+            R1: {
+                prompt: "Manche 1 : Trouve le SEUL schéma où le VOLTMÈTRE mesure correctement la tension positive aux bornes du moteur (M) :",
+                cards: [
+                    {
+                        id: 'A', ok: false,
+                        reason: "Faux ! Le voltmètre est branché <b>en série</b> avec le moteur : il bloque le courant.",
+                        svg: `<svg viewBox="0 0 220 145" class="w-full h-36"><rect x="30" y="25" width="160" height="80" fill="none" stroke="#0f172a" stroke-width="2.5"/><circle cx="30" cy="65" r="14" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/><text x="30" y="70" text-anchor="middle" font-size="13" font-weight="800">G</text><text x="10" y="50" fill="#dc2626" font-size="13" font-weight="900">+</text><text x="10" y="88" fill="#2563eb" font-size="14" font-weight="900">−</text><circle cx="110" cy="25" r="14" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/><text x="110" y="30" text-anchor="middle" font-size="13" font-weight="800">V</text><text x="86" y="18" font-size="10" font-weight="800" fill="#dc2626">V</text><text x="130" y="18" font-size="10" font-weight="800">COM</text><circle cx="110" cy="105" r="14" fill="#fff" stroke="#0f172a" stroke-width="2"/><text x="110" y="110" text-anchor="middle" font-size="13" font-weight="800">M</text></svg>`
+                    },
+                    {
+                        id: 'B', ok: true,
+                        reason: "Bravo ! Le voltmètre est bien <b>en dérivation</b> aux bornes du moteur, avec la borne <b>V côté +</b> et <b>COM côté −</b> ! (+2 pts)",
+                        svg: `<svg viewBox="0 0 220 145" class="w-full h-36"><rect x="30" y="20" width="160" height="70" fill="none" stroke="#0f172a" stroke-width="2.5"/><polyline points="65,90 65,128 155,128 155,90" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="30" cy="55" r="14" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/><text x="30" y="60" text-anchor="middle" font-size="13" font-weight="800">G</text><text x="10" y="42" fill="#dc2626" font-size="13" font-weight="900">+</text><text x="10" y="76" fill="#2563eb" font-size="14" font-weight="900">−</text><circle cx="110" cy="90" r="14" fill="#fff" stroke="#0f172a" stroke-width="2"/><text x="110" y="95" text-anchor="middle" font-size="13" font-weight="800">M</text><circle cx="110" cy="128" r="13" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/><text x="110" y="133" text-anchor="middle" font-size="12" font-weight="800">V</text><text x="135" y="122" font-size="10" font-weight="800" fill="#dc2626">V</text><text x="72" y="122" font-size="9" font-weight="800">COM</text></svg>`
+                    },
+                    {
+                        id: 'C', ok: false,
+                        reason: "Faux ! Les bornes <b>V et COM sont inversées</b> (COM est relié au côté +, ce qui afficherait un signe « − »).",
+                        svg: `<svg viewBox="0 0 220 145" class="w-full h-36"><rect x="30" y="20" width="160" height="70" fill="none" stroke="#0f172a" stroke-width="2.5"/><polyline points="65,90 65,128 155,128 155,90" fill="none" stroke="#0f172a" stroke-width="2"/><circle cx="30" cy="55" r="14" fill="#fed7aa" stroke="#0f172a" stroke-width="2"/><text x="30" y="60" text-anchor="middle" font-size="13" font-weight="800">G</text><text x="10" y="42" fill="#dc2626" font-size="13" font-weight="900">+</text><text x="10" y="76" fill="#2563eb" font-size="14" font-weight="900">−</text><circle cx="110" cy="90" r="14" fill="#fff" stroke="#0f172a" stroke-width="2"/><text x="110" y="95" text-anchor="middle" font-size="13" font-weight="800">M</text><circle cx="110" cy="128" r="13" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/><text x="110" y="133" text-anchor="middle" font-size="12" font-weight="800">V</text><text x="132" y="122" font-size="9" font-weight="800">COM</text><text x="82" y="122" font-size="10" font-weight="800" fill="#dc2626">V</text></svg>`
+                    }
+                ]
+            },
+            R2: {
+                prompt: "Manche 2 : Trouve le SEUL schéma où l'AMPÈREMÈTRE mesure correctement l'intensité positive du courant :",
+                cards: [
+                    {
+                        id: 'A', ok: false,
+                        reason: "Faux ! L'ampèremètre est branché <b>en dérivation</b> sur la lampe : cela provoque un court-circuit !",
+                        svg: `<svg viewBox="0 0 220 145" class="w-full h-36"><rect x="30" y="20" width="160" height="75" fill="none" stroke="#0f172a" stroke-width="2.5"/><polyline points="75,95 75,130 145,130 145,95" fill="none" stroke="#0f172a" stroke-width="2"/><rect x="20" y="45" width="20" height="25" fill="#fff"/><line x1="20" y1="52" x2="40" y2="52" stroke="#0f172a" stroke-width="2.5"/><line x1="24" y1="62" x2="36" y2="62" stroke="#0f172a" stroke-width="4.5"/><text x="10" y="48" fill="#dc2626" font-size="12" font-weight="900">+</text><text x="10" y="72" fill="#2563eb" font-size="13" font-weight="900">−</text><rect x="92" y="12" width="36" height="16" fill="#fff" stroke="#0f172a" stroke-width="2"/><circle cx="110" cy="95" r="13" fill="#fef9c3" stroke="#0f172a" stroke-width="2"/><line x1="101" y1="86" x2="119" y2="104" stroke="#0f172a" stroke-width="2"/><line x1="119" y1="86" x2="101" y2="104" stroke="#0f172a" stroke-width="2"/><circle cx="110" cy="130" r="12" fill="#fbcfe8" stroke="#0f172a" stroke-width="2"/><text x="110" y="134" text-anchor="middle" font-size="11" font-weight="800">A</text></svg>`
+                    },
+                    {
+                        id: 'B', ok: false,
+                        reason: "Faux ! Les bornes <b>COM et mA sont inversées</b> : le courant entre par COM (valeur négative).",
+                        svg: `<svg viewBox="0 0 220 145" class="w-full h-36"><rect x="30" y="25" width="160" height="85" fill="none" stroke="#0f172a" stroke-width="2.5"/><rect x="20" y="55" width="20" height="25" fill="#fff"/><line x1="20" y1="62" x2="40" y2="62" stroke="#0f172a" stroke-width="2.5"/><line x1="24" y1="72" x2="36" y2="72" stroke="#0f172a" stroke-width="4.5"/><text x="10" y="58" fill="#dc2626" font-size="12" font-weight="900">+</text><text x="10" y="82" fill="#2563eb" font-size="13" font-weight="900">−</text><rect x="92" y="17" width="36" height="16" fill="#fff" stroke="#0f172a" stroke-width="2"/><circle cx="110" cy="110" r="13" fill="#fef9c3" stroke="#0f172a" stroke-width="2"/><line x1="101" y1="101" x2="119" y2="119" stroke="#0f172a" stroke-width="2"/><line x1="119" y1="101" x2="101" y2="119" stroke="#0f172a" stroke-width="2"/><circle cx="190" cy="68" r="13" fill="#fbcfe8" stroke="#0f172a" stroke-width="2"/><text x="190" y="72" text-anchor="middle" font-size="12" font-weight="800">A</text><text x="160" y="48" font-size="9" font-weight="800">COM</text><text x="166" y="94" font-size="10" font-weight="800" fill="#dc2626">mA</text></svg>`
+                    },
+                    {
+                        id: 'C', ok: true,
+                        reason: "Bravo ! L'ampèremètre est bien <b>en série</b>, le courant sort du + et entre par <b>mA</b> pour sortir par <b>COM</b> ! (+2 pts)",
+                        svg: `<svg viewBox="0 0 220 145" class="w-full h-36"><rect x="30" y="25" width="160" height="85" fill="none" stroke="#0f172a" stroke-width="2.5"/><rect x="20" y="55" width="20" height="25" fill="#fff"/><line x1="20" y1="62" x2="40" y2="62" stroke="#0f172a" stroke-width="2.5"/><line x1="24" y1="72" x2="36" y2="72" stroke="#0f172a" stroke-width="4.5"/><text x="10" y="58" fill="#dc2626" font-size="12" font-weight="900">+</text><text x="10" y="82" fill="#2563eb" font-size="13" font-weight="900">−</text><rect x="92" y="17" width="36" height="16" fill="#fff" stroke="#0f172a" stroke-width="2"/><circle cx="110" cy="110" r="13" fill="#fef9c3" stroke="#0f172a" stroke-width="2"/><line x1="101" y1="101" x2="119" y2="119" stroke="#0f172a" stroke-width="2"/><line x1="119" y1="101" x2="101" y2="119" stroke="#0f172a" stroke-width="2"/><circle cx="190" cy="68" r="13" fill="#fbcfe8" stroke="#0f172a" stroke-width="2"/><text x="190" y="72" text-anchor="middle" font-size="12" font-weight="800">A</text><text x="166" y="48" font-size="10" font-weight="800" fill="#dc2626">mA</text><text x="160" y="94" font-size="9" font-weight="800">COM</text></svg>`
+                    }
+                ]
+            }
+        };
+
+        function selectInspectorRound(r) {
+            document.getElementById('btn-r1').className = r === 'R1'
+                ? 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition'
+                : 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            document.getElementById('btn-r2').className = r === 'R2'
+                ? 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition'
+                : 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+
+            const data = inspectorData[r];
+            document.getElementById('inspector-prompt').textContent = data.prompt;
+            document.getElementById('inspector-feedback').classList.add('hidden');
+
+            document.getElementById('inspector-grid').innerHTML = data.cards.map((c, idx) => `
+                <button onclick="checkInspector('${r}', ${idx})" id="insp-${idx}" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 text-left hover:border-indigo-400 active:scale-[0.99] transition">
+                    <span class="inline-block bg-slate-800 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-lg mb-2">Schéma ${c.id}</span>
+                    <div class="bg-white rounded-xl border border-slate-200 p-1 flex items-center justify-center">${c.svg}</div>
+                </button>
+            `).join('');
+        }
+
+        function checkInspector(r, idx) {
+            const data = inspectorData[r];
+            const card = data.cards[idx];
+            const fb = document.getElementById('inspector-feedback');
+            fb.classList.remove('hidden');
+
+            data.cards.forEach((_, i) => {
+                document.getElementById(`insp-${i}`).className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 text-left transition';
+            });
+
+            const el = document.getElementById(`insp-${idx}`);
+            if (card.ok) {
+                el.className = 'bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-3 text-left shadow transition';
+                fb.className = 'mt-4 rounded-xl p-4 text-xs sm:text-sm font-semibold border bg-emerald-100 text-emerald-900 border-emerald-300';
+                fb.innerHTML = `✅ <b>Schéma ${card.id} :</b> ${card.reason}`;
+                scores.d3[r] = 2;
+                updateGlobalScore();
+            } else {
+                el.className = 'bg-rose-50 border-2 border-rose-500 rounded-2xl p-3 text-left transition';
+                fb.className = 'mt-4 rounded-xl p-4 text-xs sm:text-sm font-medium border bg-rose-100 text-rose-900 border-rose-300';
+                fb.innerHTML = `❌ <b>Schéma ${card.id} :</b> ${card.reason}`;
+            }
+        }
+
+        // =====================================================================
+        // 5. DÉFI 4 : LABO DU MULTIMÈTRE INTERACTIF (2 missions = 4 pts)
+        // =====================================================================
+        const mmState = { mission: 'MA', calibre: '10A' };
+        const dialAngles = {
+            '600V': -25, '200V': -50, '20V': -75, '2V': -98,
+            '20mA': -118, '200mA': -138, '2000mA': -158, '10A': -175
+        };
+
+        function selectMultiMission(m) {
+            mmState.mission = m;
+            mmState.calibre = m === 'MA' ? '10A' : '600V';
+
+            document.getElementById('btn-ma').className = m === 'MA'
+                ? 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition'
+                : 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            document.getElementById('btn-mb').className = m === 'MB'
+                ? 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition'
+                : 'min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+
+            document.getElementById('mm-mission-feedback').classList.add('hidden');
+            renderMultiMissionUI();
+            updateMultimeterDisplay();
+        }
+
+        function renderMultiMissionUI() {
+            const m = mmState.mission;
+            const calBox = document.getElementById('mm-cal-buttons');
+            const card = document.getElementById('mm-mission-card');
+
+            if (m === 'MA') {
+                calBox.innerHTML = ['10A', '2000mA', '200mA', '20mA'].map(c => `
+                    <button onclick="setMultiCalibre('${c}')" id="mcbtn-${c}" class="min-h-[44px] rounded-xl text-xs font-extrabold border-2 transition">${c}</button>
+                `).join('');
+                card.innerHTML = `
+                    <h3 class="text-sm sm:text-base font-extrabold text-indigo-950">Mission A : Courant de 0,35 A (350 mA)</h3>
+                    <p class="text-xs sm:text-sm text-slate-600">Le sélecteur démarre sur <b>10 A</b> et affiche <b class="lcd-font">0.35</b>. Teste les calibres à gauche puis réponds :</p>
+                    <div class="space-y-3">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800 mb-1.5">1. Quelle grandeur électrique mesure-t-il ? (1 pt)</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="answerMA1('U')" id="ma1-U" class="min-h-[44px] rounded-xl text-xs font-bold border-2 border-slate-200 bg-white">La tension (U)</button>
+                                <button onclick="answerMA1('I')" id="ma1-I" class="min-h-[44px] rounded-xl text-xs font-bold border-2 border-slate-200 bg-white">L'intensité (I)</button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-800 mb-1.5">2. Quel est le calibre le plus précis sans afficher « 1. » ? (1 pt)</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="answerMA2('10A')" id="ma2-10A" class="min-h-[44px] rounded-xl text-xs font-bold border-2 border-slate-200 bg-white">10 A</button>
+                                <button onclick="answerMA2('2000mA')" id="ma2-2000mA" class="min-h-[44px] rounded-xl text-xs font-bold border-2 border-slate-200 bg-white">2000 mA</button>
+                                <button onclick="answerMA2('200mA')" id="ma2-200mA" class="min-h-[44px] rounded-xl text-xs font-bold border-2 border-slate-200 bg-white">200 mA</button>
+                                <button onclick="answerMA2('20mA')" id="ma2-20mA" class="min-h-[44px] rounded-xl text-xs font-bold border-2 border-slate-200 bg-white">20 mA</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                calBox.innerHTML = ['600V', '200V', '20V', '2V'].map(c => `
+                    <button onclick="setMultiCalibre('${c}')" id="mcbtn-${c}" class="min-h-[44px] rounded-xl text-xs font-extrabold border-2 transition">${c}</button>
+                `).join('');
+                card.innerHTML = `
+                    <h3 class="text-sm sm:text-base font-extrabold text-indigo-950">Mission B : Mesurer une pile de 7,45 V</h3>
+                    <p class="text-xs sm:text-sm text-slate-600">Le sélecteur démarre sur <b>600 V</b> et affiche <b class="lcd-font">007</b>. Teste les calibres 200 V, 20 V et 2 V sur le multimètre, puis valide le calibre le plus précis :</p>
+                    <button onclick="validateMB()" class="min-h-[48px] w-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-extrabold text-sm py-3 rounded-xl shadow transition">
+                        ✔️ Valider le calibre affiché sur le multimètre (2 pts)
+                    </button>
+                `;
+            }
+        }
+
+        function setMultiCalibre(cal) {
+            mmState.calibre = cal;
+            updateMultimeterDisplay();
+        }
+
+        function updateMultimeterDisplay() {
+            const cal = mmState.calibre;
+            document.getElementById('mm-dial').setAttribute('transform', `rotate(${dialAngles[cal]})`);
+
+            // Mise à jour visuelle de la borne rouge (V/Ω, mA ou 10A)
+            const plugX = cal.endsWith('V') ? 74 : (cal === '10A' ? 248 : 190);
+            document.getElementById('mm-red-plug').setAttribute('cx', plugX);
+
+            // Mise en surbrillance du bouton actif
+            const list = mmState.mission === 'MA' ? ['10A', '2000mA', '200mA', '20mA'] : ['600V', '200V', '20V', '2V'];
+            list.forEach(c => {
+                const b = document.getElementById('mcbtn-' + c);
+                if (!b) return;
+                b.className = c === cal
+                    ? 'min-h-[44px] rounded-xl text-xs font-extrabold border-2 border-amber-500 bg-amber-400 text-indigo-950 shadow'
+                    : 'min-h-[44px] rounded-xl text-xs font-bold border-2 border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100';
+            });
+
+            const lcdVal = document.getElementById('mm-lcd-val');
+            const lcdUnit = document.getElementById('mm-lcd-unit');
+            const lcdCal = document.getElementById('mm-lcd-cal');
+            const alertBox = document.getElementById('mm-live-alert');
+
+            lcdCal.textContent = `Cal : ${cal}`;
+            alertBox.classList.add('hidden');
+
+            if (mmState.mission === 'MA') {
+                lcdUnit.textContent = cal === '10A' ? 'A ⎓' : 'mA ⎓';
+                if (cal === '10A') lcdVal.textContent = '0.35';
+                else if (cal === '2000mA') lcdVal.textContent = '350';
+                else {
+                    lcdVal.textContent = '1.   ';
+                    alertBox.className = 'rounded-xl p-3 text-xs sm:text-sm font-bold border bg-rose-100 text-rose-900 border-rose-300';
+                    alertBox.innerHTML = `🚨 <b>Calibre trop petit (${cal}) !</b> 350 mA dépasse ${cal}, l'appareil affiche « 1. ».`;
+                    alertBox.classList.remove('hidden');
+                }
+            } else {
+                lcdUnit.textContent = 'V ⎓';
+                if (cal === '600V') lcdVal.textContent = '007';
+                else if (cal === '200V') lcdVal.textContent = '07.5';
+                else if (cal === '20V') lcdVal.textContent = '7.45';
+                else {
+                    lcdVal.textContent = '1.   ';
+                    alertBox.className = 'rounded-xl p-3 text-xs sm:text-sm font-bold border bg-rose-100 text-rose-900 border-rose-300';
+                    alertBox.innerHTML = `🚨 <b>Calibre trop petit (2 V) !</b> 7,45 V dépasse 2 V, l'appareil affiche « 1. ».`;
+                    alertBox.classList.remove('hidden');
+                }
+            }
+        }
+
+        function answerMA1(val) {
+            ['U', 'I'].forEach(k => document.getElementById('ma1-' + k).className = 'min-h-[44px] rounded-xl text-xs font-bold border-2 border-slate-200 bg-white');
+            const fb = document.getElementById('mm-mission-feedback');
+            fb.classList.remove('hidden');
+            if (val === 'I') {
+                document.getElementById('ma1-I').className = 'min-h-[44px] rounded-xl text-xs font-extrabold border-2 border-emerald-500 bg-emerald-50 text-emerald-950';
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-semibold border bg-emerald-100 text-emerald-900 border-emerald-300';
+                fb.innerHTML = '✅ <b>Exact !</b> Zone rose A ⎓ et borne 10 A : il mesure l\'<b>intensité du courant</b>. (+1 pt)';
+                scores.d4.MA_q1 = 1;
+                updateGlobalScore();
+            } else {
+                document.getElementById('ma1-U').className = 'min-h-[44px] rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-950';
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-medium border bg-rose-100 text-rose-900 border-rose-300';
+                fb.innerHTML = '❌ Non, regarde l\'unité (A) et la zone rose A ⎓ : c\'est l\'<b>intensité</b>.';
+            }
+        }
+
+        function answerMA2(val) {
+            ['10A', '2000mA', '200mA', '20mA'].forEach(k => document.getElementById('ma2-' + k).className = 'min-h-[44px] rounded-xl text-xs font-bold border-2 border-slate-200 bg-white');
+            const fb = document.getElementById('mm-mission-feedback');
+            fb.classList.remove('hidden');
+            if (val === '2000mA') {
+                document.getElementById('ma2-2000mA').className = 'min-h-[44px] rounded-xl text-xs font-extrabold border-2 border-emerald-500 bg-emerald-50 text-emerald-950';
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-semibold border bg-emerald-100 text-emerald-900 border-emerald-300';
+                fb.innerHTML = '✅ <b>Parfait !</b> 0,35 A = 350 mA. Le calibre 200 mA est trop petit (« 1. »), donc <b>2000 mA</b> est le plus adapté ! (+1 pt)';
+                scores.d4.MA_q2 = 1;
+                updateGlobalScore();
+            } else {
+                document.getElementById('ma2-' + val).className = 'min-h-[44px] rounded-xl text-xs font-extrabold border-2 border-rose-500 bg-rose-50 text-rose-950';
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-medium border bg-rose-100 text-rose-900 border-rose-300';
+                fb.innerHTML = '❌ Teste les calibres sur le multimètre à gauche : 350 mA dépasse 200 mA, quel est le calibre juste au-dessus ?';
+            }
+        }
+
+        function validateMB() {
+            const fb = document.getElementById('mm-mission-feedback');
+            fb.classList.remove('hidden');
+            if (mmState.calibre === '20V') {
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-semibold border bg-emerald-100 text-emerald-900 border-emerald-300';
+                fb.innerHTML = '🎉 <b>Mission B réussie !</b> Le calibre <b>20 V</b> donne 2 chiffres après la virgule (7.45 V) sans dépasser la limite. (+2 pts)';
+                scores.d4.MB = 2;
+                updateGlobalScore();
+            } else {
+                fb.className = 'rounded-xl p-3.5 text-xs sm:text-sm font-medium border bg-amber-100 text-amber-900 border-amber-300';
+                fb.innerHTML = `🔍 Tu es sur <b>${mmState.calibre}</b>. Choisis le calibre juste au-dessus de 7,45 V pour avoir le plus de chiffres après la virgule !`;
+            }
+        }
+
+        // =====================================================================
+        // 6. DÉFI 5 : SOS ÉCRANS MYSTÈRES (4 questions x 1 pt = 4 pts)
+        // =====================================================================
+        const screensData = [
+            {
+                q: "1. Pourquoi l'écran B affiche-t-il « 1. » ?",
+                opts: [
+                    { t: "Le calibre choisi (2 V) est trop petit (< 8,4 V)", ok: true },
+                    { t: "La batterie est complètement déchargée", ok: false },
+                    { t: "Les bornes V et COM sont inversées", ok: false }
+                ],
+                exp: "« 1. » signifie que la tension (8,4 V) dépasse le calibre 2 V."
+            },
+            {
+                q: "2. Pourquoi l'écran D affiche-t-il « -8.42 » ?",
+                opts: [
+                    { t: "Le calibre est trop grand", ok: false },
+                    { t: "Les bornes V et COM sont inversées", ok: true },
+                    { t: "Le circuit est ouvert", ok: false }
+                ],
+                exp: "Un signe « − » indique toujours que les bornes V et COM ont été inversées."
+            },
+            {
+                q: "3. Quel calibre a été utilisé pour l'écran A (« 8.4 ») ?",
+                opts: [
+                    { t: "Calibre 200 V (1 chiffre après la virgule)", ok: true },
+                    { t: "Calibre 20 V", ok: false },
+                    { t: "Calibre 2 V", ok: false }
+                ],
+                exp: "Sur 200 V, le voltmètre affiche 1 chiffre après la virgule (8.4)."
+            },
+            {
+                q: "4. Quel écran correspond au calibre le plus précis (20 V) bien branché ?",
+                opts: [
+                    { t: "Écran A (8.4)", ok: false },
+                    { t: "Écran C (8.42)", ok: true },
+                    { t: "Écran D (-8.42)", ok: false }
+                ],
+                exp: "L'écran C (8.42) a 2 chiffres après la virgule et aucun signe « − »."
+            }
+        ];
+
+        function renderScreens() {
+            const box = document.getElementById('screens-container');
+            box.innerHTML = screensData.map((item, qi) => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between gap-3">
+                    <div class="space-y-2">
+                        <p class="text-sm font-bold text-slate-900">${item.q}</p>
+                        <div class="space-y-2">
+                            ${item.opts.map((o, oi) => `
+                                <button onclick="answerScreen(${qi}, ${oi})" id="sc-${qi}-o-${oi}" class="min-h-[44px] w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border-2 border-slate-200 bg-white hover:border-indigo-400 transition">
+                                    ${o.t}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div id="sc-fb-${qi}" class="hidden text-xs font-semibold p-2.5 rounded-lg"></div>
+                </div>
+            `).join('');
+        }
+
+        function answerScreen(qi, oi) {
+            const item = screensData[qi];
+            const chosen = item.opts[oi];
+            item.opts.forEach((_, idx) => {
+                document.getElementById(`sc-${qi}-o-${idx}`).className = 'min-h-[44px] w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border-2 border-slate-200 bg-white transition';
+            });
+            const el = document.getElementById(`sc-${qi}-o-${oi}`);
+            const fb = document.getElementById(`sc-fb-${qi}`);
+            fb.classList.remove('hidden');
+
+            if (chosen.ok) {
+                el.className = 'min-h-[44px] w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-emerald-500 bg-emerald-50 text-emerald-950 transition';
+                fb.className = 'text-xs font-semibold p-2.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300';
+                fb.innerHTML = `✅ <b>Exact !</b> ${item.exp} (+1 pt)`;
+                scores.d5[qi] = 1;
+            } else {
+                el.className = 'min-h-[44px] w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border-2 border-rose-500 bg-rose-50 text-rose-950 transition';
+                fb.className = 'text-xs font-semibold p-2.5 rounded-lg bg-rose-100 text-rose-900 border border-rose-300';
+                fb.innerHTML = `❌ <b>Pas tout à fait !</b> Regarde bien les 4 écrans ci-dessus.`;
+                scores.d5[qi] = 0;
+            }
+            updateGlobalScore();
+        }
+
+        // =====================================================================
+        // 7. BILAN FINAL & RÉINITIALISATION
+        // =====================================================================
+        function renderBilan(s1, s2, s3, s4, s5, total) {
+            document.getElementById('bilan-score').textContent = total.toString().replace('.', ',');
+            const medal = document.getElementById('bilan-medal');
+            const level = document.getElementById('bilan-level');
+            const msg = document.getElementById('bilan-msg');
+
+            if (total >= 17) {
+                medal.textContent = '🏆'; level.textContent = 'Expert du Multimètre';
+                msg.textContent = 'Bravo ! Tu maîtrises parfaitement le chapitre 2, tu es prêt(e) pour le contrôle !';
+            } else if (total >= 11) {
+                medal.textContent = '⚡'; level.textContent = 'Technicien Confirmé';
+                msg.textContent = 'Très bon score ! Relis la Fiche Mémo sur les défis incomplets pour viser 20/20.';
+            } else {
+                medal.textContent = '🔌'; level.textContent = 'Apprenti Électricien';
+                msg.textContent = 'Continue de t\'entraîner sur chaque défi, tu vas vite progresser !';
+            }
+
+            const skills = [
+                { name: '1. Quiz', s: s1, m: 4, tip: 'Revois les unités (V et A) et la tension nominale.' },
+                { name: '2. Schéma', s: s2, m: 4, tip: 'Rappelle-toi : Voltmètre en dérivation, Ampèremètre en série.' },
+                { name: '3. Inspecteur', s: s3, m: 4, tip: 'Vérifie toujours le côté + (V ou 10A/mA) et le côté − (COM).' },
+                { name: '4. Multimètre', s: s4, m: 4, tip: 'Choisis toujours le calibre juste au-dessus de la valeur mesurée.' },
+                { name: '5. Écrans', s: s5, m: 4, tip: '« 1. » = calibre trop petit ; « − » = bornes inversées.' }
+            ];
+
+            document.getElementById('bilan-skills').innerHTML = skills.map(sk => {
+                const pct = Math.round((sk.s / sk.m) * 100);
+                const col = pct === 100 ? 'bg-emerald-500' : (pct >= 50 ? 'bg-amber-400' : 'bg-rose-400');
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col gap-1.5">
+                        <div class="flex justify-between text-xs font-extrabold text-slate-700">
+                            <span>${sk.name}</span>
+                            <span class="text-indigo-700">${sk.s.toString().replace('.', ',')}/${sk.m}</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full ${col} transition-all duration-500" style="width:${pct}%"></div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            const tips = skills.filter(sk => sk.s < sk.m).map(sk => `<li><b>${sk.name} :</b> ${sk.tip}</li>`);
+            document.getElementById('bilan-advice').innerHTML = tips.length === 0
+                ? '<b>🌟 Aucun point faible détecté !</b> Tu as validé les 5 défis à 100 %.'
+                : `<b>💡 Conseils personnalisés pour progresser :</b><ul class="list-disc list-inside mt-1 space-y-1">${tips.join('')}</ul>`;
+        }
+
+        function resetAll() {
+            scores.d1 = [0, 0, 0, 0, 0, 0];
+            scores.d2 = { M1: 0, M2: 0 };
+            scores.d3 = { R1: 0, R2: 0 };
+            scores.d4 = { MA_q1: 0, MA_q2: 0, MB: 0 };
+            scores.d5 = [0, 0, 0, 0];
+            schemaState.validated = { M1: false, M2: false };
+
+            renderQuiz();
+            selectSchemaMission('M1');
+            selectInspectorRound('R1');
+            selectMultiMission('MA');
+            renderScreens();
+            updateGlobalScore();
+            switchTab(1);
+        }
+
+        // Initialisation au chargement
+        window.onload = function () {
+            renderQuiz();
+            selectSchemaMission('M1');
+            selectInspectorRound('R1');
+            selectMultiMission('MA');
+            renderScreens();
+            updateGlobalScore();
+        };
+    </script>
+</body>
+</html>
