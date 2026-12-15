@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Révision 6ème – Le circuit électrique à une boucle</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES & DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-soft: #f8fafc;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #dbeafe;
+      --accent: #f59e0b;
+      --accent-light: #fef3c7;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --warning: #ea580c;
+      --warning-light: #ffedd5;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       EN-TÊTE & NAVIGATION STICKY
+       ========================================================================== */
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb 60%, #3b82f6);
+      color: #ffffff;
+      padding: 16px 14px 14px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.92;
+    }
+
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 6px;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 6px 2px;
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn .nav-icon {
+      font-size: 1.25rem;
+      margin-bottom: 2px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border-color: var(--primary);
+    }
+
+    @media (min-width: 640px) {
+      .nav-btn {
+        flex-direction: row;
+        gap: 6px;
+        font-size: 0.9rem;
+        padding: 10px 8px;
+      }
+      .nav-btn .nav-icon {
+        margin-bottom: 0;
+      }
+      header h1 {
+        font-size: 1.7rem;
+      }
+    }
+
+    /* ==========================================================================
+       CONTENEUR & CARTES
+       ========================================================================== */
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 14px 12px 48px;
+    }
+
+    .module-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .module-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 22px;
+      }
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtitle {
+      margin: 0 0 14px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       BOUTONS TACTILES (>= 46px)
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.2s ease, border-color 0.2s ease;
+      text-align: center;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-outline { background: #ffffff; color: var(--text-main); border-color: var(--border); }
+    .btn-outline.selected { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-accent { background: var(--accent); color: #ffffff; }
+    .btn-block { width: 100%; }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .btn-group .btn {
+      flex: 1 1 150px;
+    }
+
+    /* ==========================================================================
+       FEEDBACK & BADGES
+       ========================================================================== */
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+    .feedback-box.success { background: var(--success-light); color: #14532d; border: 1px solid #86efac; }
+    .feedback-box.error { background: var(--danger-light); color: #7f1d1d; border: 1px solid #fca5a5; }
+    .feedback-box.info { background: var(--primary-light); color: #1e3a8a; border: 1px solid #93c5fd; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .badge-green { background: var(--success-light); color: #15803d; border: 1px solid #86efac; }
+    .badge-orange { background: var(--warning-light); color: #c2410c; border: 1px solid #fdba74; }
+    .badge-blue { background: var(--primary-light); color: var(--primary-dark); }
+    .badge-red { background: var(--danger-light); color: #b91c1c; border: 1px solid #fca5a5; }
+
+    /* ==========================================================================
+       ONGLET 1 : SYMBOLES & MINI-JEUX
+       ========================================================================== */
+    .symbols-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .symbols-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .symbol-card {
+      background: var(--bg-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .symbol-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .symbol-card svg {
+      width: 92px;
+      height: 58px;
+      display: block;
+      margin: 0 auto 6px;
+    }
+
+    .symbol-name { font-weight: 800; font-size: 0.84rem; color: var(--text-main); }
+    .symbol-role { font-size: 0.74rem; color: var(--text-muted); margin-top: 2px; }
+
+    .game-stage {
+      background: var(--bg-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .game-item-title { font-size: 1.2rem; font-weight: 800; margin: 8px 0; color: var(--text-main); }
+
+    /* ==========================================================================
+       SVG SIMULATEURS & ANIMATIONS
+       ========================================================================== */
+    .svg-box {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin: 10px 0;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Circulation du courant animée */
+    .current-flow {
+      fill: none;
+      stroke: #f59e0b;
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 2 18;
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+    }
+
+    .current-flow.running {
+      opacity: 1;
+      animation: flowAnim 0.85s linear infinite;
+    }
+
+    @keyframes flowAnim {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Animations d'éclat des lampes (L1 FORT vs L2 FAIBLE) */
+    .lamp-rays-strong {
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .lamp-rays-strong.lit {
+      opacity: 1;
+      animation: pulseStrong 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes pulseStrong {
+      from { opacity: 0.82; }
+      to { opacity: 1; }
+    }
+
+    .lamp-glow-weak {
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .lamp-glow-weak.lit {
+      opacity: 0.65;
+    }
+
+    .lamp-glow {
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .lamp-glow.lit {
+      opacity: 1;
+      animation: pulseStrong 1.2s ease-in-out infinite alternate;
+    }
+
+    /* Flux d'air du mini-ventilateur */
+    .wind-stream {
+      stroke-dasharray: 18 14;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .wind-stream.blowing {
+      opacity: 0.92;
+      animation: windMove 0.55s linear infinite;
+    }
+    @keyframes windMove {
+      from { stroke-dashoffset: 32; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Double vue synchronisée */
+    .dual-view {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: stretch;
+      margin: 12px 0;
+    }
+
+    @media (min-width: 760px) {
+      .dual-view {
+        grid-template-columns: 1.08fr 0.92fr;
+      }
+    }
+
+    .fan-preview-card {
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       ONGLET 3 : MATÉRIAUX
+       ========================================================================== */
+    .objects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .objects-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .obj-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 50px;
+      padding: 8px 10px;
+      background: var(--bg-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .obj-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .obj-emoji { font-size: 1.35rem; flex-shrink: 0; }
+
+    .results-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 440px;
+    }
+
+    .results-table th, .results-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-table th {
+      background: var(--bg-soft);
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    /* ==========================================================================
+       ONGLET 4 : CAPTEURS (COFFRE SECRET + CHAÎNE SUR UNE LIGNE)
+       ========================================================================== */
+    .slider-container {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin: 12px 0;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 12px;
+      border-radius: 6px;
+      background: #cbd5e1;
+      outline: none;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Vibration du buzzer réaliste */
+    @keyframes buzzShake {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-2px, 1px); }
+      50% { transform: translate(2px, -1px); }
+      75% { transform: translate(-1px, -2px); }
+    }
+    .buzzer-vibrating {
+      animation: buzzShake 0.08s linear infinite;
+    }
+
+    .sound-waves { opacity: 0; transition: opacity 0.2s; }
+    .sound-waves.ringing {
+      opacity: 1;
+      animation: wavePulse 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes wavePulse {
+      from { opacity: 0.45; }
+      to { opacity: 1; }
+    }
+
+    /* Tableau d'état en direct */
+    .live-state-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .live-state-cell {
+      background: var(--bg-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .live-state-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .live-state-val {
+      font-size: 0.92rem;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    /* CHAÎNE D'ÉNERGIE STRICTEMENT SUR UNE SEULE LIGNE */
+    .chain-scroll-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-bottom: 4px;
+    }
+
+    .chain-single-line-wrap {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: flex-start;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 6px;
+      padding: 18px 12px 14px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin: 8px 0 12px;
+    }
+
+    .chain-node-col {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .chain-reservoir {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2.5px solid #1e293b;
+      background: #ffffff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      text-align: center;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      margin-top: 12px;
+    }
+
+    .chain-converter {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 2.5px solid #d97706;
+      background: #fef3c7;
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: #92400e;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+      margin-top: 12px;
+    }
+
+    .chain-arrow-block {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 152px;
+    }
+
+    .chain-select {
+      min-height: 38px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      width: 152px;
+    }
+
+    .chain-arrow-svg {
+      width: 142px;
+      height: 18px;
+      margin-top: 2px;
+    }
+
+    .chain-thermal-branch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #c2410c;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       ONGLET 5 : QUIZ
+       ========================================================================== */
+    .progress-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #3b82f6);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .quiz-option {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quiz-option.correct { background: var(--success-light); border-color: var(--success); color: #14532d; }
+    .quiz-option.wrong { background: var(--danger-light); border-color: var(--danger); color: #7f1d1d; }
+
+    .quiz-score-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      border: 6px solid var(--primary);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 16px auto;
+      font-size: 1.8rem;
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE -->
+  <header>
+    <h1>⚡ Chapitre 2 : Le circuit électrique à une boucle</h1>
+    <p>Révision interactive 6ème – Tablette, Smartphone & PC</p>
+  </header>
+
+  <!-- BARRE DE NAVIGATION TACTILE (5 ONGLETS) -->
+  <nav class="nav-bar" aria-label="Onglets de révision">
+    <div class="nav-grid">
+      <button class="nav-btn active" onclick="switchModule('mod1', this)">
+        <span class="nav-icon">🔣</span>
+        <span>Symboles</span>
+      </button>
+      <button class="nav-btn" onclick="switchModule('mod2', this)">
+        <span class="nav-icon">🔄</span>
+        <span>Circuits</span>
+      </button>
+      <button class="nav-btn" onclick="switchModule('mod3', this)">
+        <span class="nav-icon">🧪</span>
+        <span>Matériaux</span>
+      </button>
+      <button class="nav-btn" onclick="switchModule('mod4', this)">
+        <span class="nav-icon">☀️</span>
+        <span>Capteurs</span>
+      </button>
+      <button class="nav-btn" onclick="switchModule('mod5', this)">
+        <span class="nav-icon">🏆</span>
+        <span>Quiz</span>
+      </button>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- ======================================================================
+         ONGLET 1 : SYMBOLES
+         ====================================================================== -->
+    <section id="mod1" class="module-section active">
+
+      <div class="card">
+        <h2 class="card-title">🔣 Les 7 symboles normalisés à connaître</h2>
+        <p class="subtitle">Touche un symbole pour réviser son rôle, sa famille et son tracé normalisé (remarque que les fils touchent exactement les deux traits de la pile).</p>
+        <div class="symbols-grid" id="symbolsGrid"></div>
+        <div id="symbolDetailBox" class="feedback-box info show" style="margin-top: 14px;">
+          💡 Touche l'une des fiches ci-dessus pour afficher les détails du dipôle.
+        </div>
+      </div>
+
+      <!-- Mini-jeu 1 : Générateur ou Récepteur ? -->
+      <div class="card">
+        <h2 class="card-title">⚡ Mini-jeu : Générateur ou Récepteur ?</h2>
+        <p class="subtitle">Un <strong>générateur</strong> produit de l'énergie électrique. Un <strong>récepteur</strong> la reçoit et la convertit.</p>
+        <div class="game-stage">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span class="badge badge-blue" id="famCounter">Objet 1 / 8</span>
+            <span class="badge badge-green" id="famScoreBadge">Score : 0 / 8</span>
+          </div>
+          <div style="font-size: 2.6rem; margin-top: 10px;" id="famEmoji">🚲</div>
+          <div class="game-item-title" id="famName">Dynamo de vélo</div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="answerFamily('generateur')">🔋 Générateur</button>
+            <button class="btn btn-accent" onclick="answerFamily('recepteur')">💡 Récepteur</button>
+          </div>
+          <div id="famFeedback" class="feedback-box"></div>
+          <button id="famNextBtn" class="btn btn-outline btn-block" style="display:none; margin-top:10px;" onclick="nextFamilyItem()">Objet suivant ➡️</button>
+        </div>
+      </div>
+
+      <!-- Mini-jeu 2 : Reconnais le symbole -->
+      <div class="card">
+        <h2 class="card-title">🎯 Mini-défi : Reconnais le symbole</h2>
+        <p class="subtitle">Touche le bon nom correspondant au symbole normalisé affiché.</p>
+        <div class="game-stage">
+          <div class="badge badge-green" id="symGameScore">Score : 0</div>
+          <div id="symGameSvg" style="width:128px; height:82px; margin:10px auto;"></div>
+          <div class="btn-group" id="symGameChoices"></div>
+          <div id="symGameFeedback" class="feedback-box"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ======================================================================
+         ONGLET 2 : CIRCUITS (VÉLO L1 FORT / L2 FAIBLE + MINI-VENTILATEUR)
+         ====================================================================== -->
+    <section id="mod2" class="module-section">
+
+      <!-- 1) Simulateur Éclairage d'un vélo -->
+      <div class="card">
+        <h2 class="card-title">🚲 Simulateur : L'éclairage d'un vélo (L1 fort / L2 faible)</h2>
+        <p class="subtitle">Observe la différence d'éclat entre le <strong>Phare avant (L1)</strong> et le <strong>Feu arrière (L2)</strong>, puis inverse leur position !</p>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 480 285" aria-label="Circuit éclairage de vélo">
+            <defs>
+              <radialGradient id="strongGlowGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+                <stop offset="35%" stop-color="#fef08a" stop-opacity="0.95"/>
+                <stop offset="70%" stop-color="#f59e0b" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="weakGlowGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fed7aa" stop-opacity="0.85"/>
+                <stop offset="65%" stop-color="#ea580c" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- FILS DU RECTANGLE : contact EXACT avec la pile en haut (x=232 et x=248), aucun fil entre les deux barres ! -->
+            <line x1="80" y1="50" x2="232" y2="50" stroke="#1e293b" stroke-width="4"/>
+            <line x1="248" y1="50" x2="400" y2="50" stroke="#1e293b" stroke-width="4"/>
+            <!-- Côté gauche -->
+            <line x1="80" y1="50" x2="80" y2="235" stroke="#1e293b" stroke-width="4"/>
+            <!-- Côté bas (avec espace vide si l'interrupteur est déplacé en bas) -->
+            <line x1="80" y1="235" x2="217" y2="235" stroke="#1e293b" stroke-width="4"/>
+            <line x1="263" y1="235" x2="400" y2="235" stroke="#1e293b" stroke-width="4"/>
+            <line id="bikeBottomBridge" x1="217" y1="235" x2="263" y2="235" stroke="#1e293b" stroke-width="4"/>
+            <!-- Côté droit (espace vide entre y=119 et y=165 pour l'interrupteur VERTICAL) -->
+            <line x1="400" y1="50" x2="400" y2="119" stroke="#1e293b" stroke-width="4"/>
+            <line x1="400" y1="165" x2="400" y2="235" stroke="#1e293b" stroke-width="4"/>
+            <line id="bikeRightBridge" x1="400" y1="119" x2="400" y2="165" stroke="#1e293b" stroke-width="4" style="display:none;"/>
+
+            <!-- Courant animé (contourne l'intérieur de la pile) -->
+            <path id="bikeCurrentFlow" class="current-flow" d="M 232 50 L 80 50 L 80 235 L 400 235 L 400 50 L 248 50"/>
+
+            <!-- Coupure de fil débranché -->
+            <g id="bikeWireBreak" style="display:none;">
+              <rect x="122" y="38" width="46" height="24" fill="#ffffff"/>
+              <line x1="122" y1="50" x2="136" y2="36" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+              <line x1="168" y1="50" x2="154" y2="64" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+              <text x="145" y="28" text-anchor="middle" font-size="11" font-weight="bold" fill="#dc2626">Fil débranché !</text>
+            </g>
+
+            <!-- PILE EN HAUT : grand trait (+) en x=232, petit trait (-) en x=248 -->
+            <g>
+              <line x1="232" y1="28" x2="232" y2="72" stroke="#dc2626" stroke-width="3"/>
+              <line x1="248" y1="39" x2="248" y2="61" stroke="#1e293b" stroke-width="6"/>
+              <text x="218" y="36" font-size="15" font-weight="bold" fill="#dc2626">+</text>
+              <text x="255" y="36" font-size="17" font-weight="bold" fill="#1e293b">-</text>
+              <text x="240" y="20" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569">Pile</text>
+            </g>
+
+            <!-- Emplacement GAUCHE (x=80, y=142) -->
+            <g id="bikeSlotLeft" transform="translate(80, 142)"></g>
+            <!-- Emplacement BAS (x=240, y=235) -->
+            <g id="bikeSlotBottom" transform="translate(240, 235)"></g>
+            <!-- Emplacement DROIT (x=400, y=142) -->
+            <g id="bikeSlotRight" transform="translate(400, 142)"></g>
+          </svg>
+        </div>
+
+        <div class="btn-group">
+          <button id="btnBikeSwitch" class="btn btn-primary" onclick="toggleBikeSwitch()">🔌 Fermer l'interrupteur (I)</button>
+          <button id="btnBikeSwapLamps" class="btn btn-outline" onclick="swapBikeLamps()">🔀 Inverser L1 ↔ L2</button>
+          <button id="btnBikeSwapSw" class="btn btn-outline" onclick="swapBikeSwitch()">🔄 Inverser L2 ↔ Inter.</button>
+          <button id="btnBikeWire" class="btn btn-outline" onclick="toggleBikeWire()">✂️ Débrancher un fil</button>
+        </div>
+
+        <div id="bikeFeedback" class="feedback-box info show">
+          🔴 L'interrupteur vertical est <strong>ouvert (O)</strong> : la boucle est ouverte, les deux lampes sont éteintes. Ferme l'interrupteur pour observer la différence d'éclat !
+        </div>
+      </div>
+
+      <!-- 2) Atelier haute qualité : Mini-ventilateur de poche -->
+      <div class="card">
+        <h2 class="card-title">💨 Atelier : Le mini-ventilateur de poche</h2>
+        <p class="subtitle">Place d'abord les 3 symboles sur les côtés du rectangle, valide ton schéma, puis démarre le ventilateur !</p>
+
+        <!-- Sélection des 3 emplacements -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:8px; margin-bottom:10px;">
+          <div>
+            <label for="slotTopSel" style="font-size:0.8rem; font-weight:800; color:var(--primary-dark);">1. Côté HAUT :</label>
+            <select id="slotTopSel" class="chain-select" style="width:100%;" onchange="updateFanBuilder()">
+              <option value="">-- Choisir --</option>
+              <option value="pile">Pile (Générateur)</option>
+              <option value="moteur">Moteur (M)</option>
+              <option value="inter">Interrupteur vertical</option>
+            </select>
+          </div>
+          <div>
+            <label for="slotRightSel" style="font-size:0.8rem; font-weight:800; color:var(--primary-dark);">2. Côté DROIT :</label>
+            <select id="slotRightSel" class="chain-select" style="width:100%;" onchange="updateFanBuilder()">
+              <option value="">-- Choisir --</option>
+              <option value="pile">Pile (Générateur)</option>
+              <option value="moteur">Moteur (M)</option>
+              <option value="inter">Interrupteur vertical</option>
+            </select>
+          </div>
+          <div>
+            <label for="slotBottomSel" style="font-size:0.8rem; font-weight:800; color:var(--primary-dark);">3. Côté BAS :</label>
+            <select id="slotBottomSel" class="chain-select" style="width:100%;" onchange="updateFanBuilder()">
+              <option value="">-- Choisir --</option>
+              <option value="pile">Pile (Générateur)</option>
+              <option value="moteur">Moteur (M)</option>
+              <option value="inter">Interrupteur vertical</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-group" style="margin-top:4px;">
+          <button class="btn btn-success" onclick="validateFanSchema()">✅ Valider mon schéma</button>
+          <button class="btn btn-outline" onclick="autoFillFanSchema()">💡 Placer tous les dipôles</button>
+          <button class="btn btn-outline" onclick="resetFanSchema()">🔄 Réinitialiser</button>
+        </div>
+        <div id="fanBuilderFeedback" class="feedback-box"></div>
+
+        <div class="dual-view">
+          <!-- Vue GAUCHE : Schéma normalisé interactif -->
+          <div class="svg-box" style="margin:0; display:flex; flex-direction:column; justify-content:center;">
+            <svg viewBox="0 0 380 255" aria-label="Schéma normalisé du mini-ventilateur">
+              <!-- Fils du rectangle (avec espaces propres pour la pile en haut et l'interrupteur vertical à droite) -->
+              <line x1="65" y1="45" x2="182" y2="45" stroke="#1e293b" stroke-width="4"/>
+              <line x1="198" y1="45" x2="315" y2="45" stroke="#1e293b" stroke-width="4"/>
+              <line id="fanTopBridge" x1="182" y1="45" x2="198" y2="45" stroke="#1e293b" stroke-width="4"/>
+
+              <line x1="65" y1="45" x2="65" y2="210" stroke="#1e293b" stroke-width="4"/>
+              <line x1="65" y1="210" x2="315" y2="210" stroke="#1e293b" stroke-width="4"/>
+
+              <!-- Côté droit : espace vide strict entre y=104 et y=150 pour l'interrupteur vertical -->
+              <line x1="315" y1="45" x2="315" y2="104" stroke="#1e293b" stroke-width="4"/>
+              <line x1="315" y1="150" x2="315" y2="210" stroke="#1e293b" stroke-width="4"/>
+              <line id="fanRightBridge" x1="315" y1="104" x2="315" y2="150" stroke="#1e293b" stroke-width="4"/>
+
+              <!-- Flux de courant animé -->
+              <path id="fanSchemaCurrent" class="current-flow" d="M 182 45 L 65 45 L 65 210 L 315 210 L 315 45 L 198 45"/>
+
+              <!-- Emplacements dynamiques -->
+              <g id="fanSlotTop" transform="translate(190, 45)"></g>
+              <g id="fanSlotRight" transform="translate(315, 127)"></g>
+              <g id="fanSlotBottom" transform="translate(190, 210)"></g>
+            </svg>
+          </div>
+
+          <!-- Vue DROITE : Illustration SVG haute qualité du mini-ventilateur -->
+          <div class="fan-preview-card">
+            <svg viewBox="0 0 260 265" style="max-width:240px; margin:0 auto; display:block;" aria-label="Mini-ventilateur de poche animé">
+              <defs>
+                <linearGradient id="fanHandleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#1e40af"/>
+                  <stop offset="45%" stop-color="#3b82f6"/>
+                  <stop offset="100%" stop-color="#1d4ed8"/>
+                </linearGradient>
+                <linearGradient id="fanRimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f8fafc"/>
+                  <stop offset="50%" stop-color="#cbd5e1"/>
+                  <stop offset="100%" stop-color="#64748b"/>
+                </linearGradient>
+                <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#93c5fd"/>
+                  <stop offset="50%" stop-color="#2563eb"/>
+                  <stop offset="100%" stop-color="#1e3a8a"/>
+                </linearGradient>
+                <radialGradient id="hubGrad" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="50%" stop-color="#cbd5e1"/>
+                  <stop offset="100%" stop-color="#334155"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Flux d'air animés -->
+              <g id="fanWindGroup">
+                <path class="wind-stream" d="M 192 62 Q 220 52 248 64" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                <path class="wind-stream" d="M 198 95 Q 226 86 254 96" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+                <path class="wind-stream" d="M 192 128 Q 220 138 248 126" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- Manche ergonomique -->
+              <path d="M 94 156 L 136 156 L 131 242 Q 115 252 99 242 Z" fill="url(#fanHandleGrad)" stroke="#1e3a8a" stroke-width="2.5"/>
+              <path d="M 103 166 L 106 234" stroke="rgba(255,255,255,0.35)" stroke-width="4" stroke-linecap="round"/>
+
+              <!-- Bouton poussoir interactif -->
+              <g style="cursor:pointer;" onclick="togglePocketFan()">
+                <rect x="105" y="182" width="20" height="32" rx="10" fill="#0f172a"/>
+                <circle id="fanPowerBtn" cx="115" cy="198" r="7" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
+              </g>
+
+              <!-- Coque circulaire métallisée -->
+              <circle cx="115" cy="95" r="72" fill="url(#fanRimGrad)" stroke="#1e3a8a" stroke-width="3"/>
+              <circle cx="115" cy="95" r="64" fill="#f8fafc"/>
+
+              <!-- Halo cinétique de vitesse -->
+              <circle id="fanSpeedHalo" cx="115" cy="95" r="55" fill="none" stroke="#60a5fa" stroke-width="9" stroke-dasharray="28 18" opacity="0"/>
+
+              <!-- 4 pales profilées réalistes -->
+              <g id="pocketFanBlades" transform="rotate(0 115 95)">
+                <path d="M 115 95 C 102 72, 98 44, 115 39 C 132 39, 134 68, 115 95 Z" fill="url(#bladeGrad)" stroke="#1e3a8a" stroke-width="1.2"/>
+                <path d="M 115 95 C 138 82, 166 78, 171 95 C 171 112, 142 114, 115 95 Z" fill="url(#bladeGrad)" stroke="#1e3a8a" stroke-width="1.2"/>
+                <path d="M 115 95 C 128 118, 132 146, 115 151 C 98 151, 96 122, 115 95 Z" fill="url(#bladeGrad)" stroke="#1e3a8a" stroke-width="1.2"/>
+                <path d="M 115 95 C 92 108, 64 112, 59 95 C 59 78, 88 76, 115 95 Z" fill="url(#bladeGrad)" stroke="#1e3a8a" stroke-width="1.2"/>
+              </g>
+
+              <!-- Grille de protection fine -->
+              <g stroke="rgba(30, 58, 138, 0.25)" stroke-width="1.4" fill="none">
+                <circle cx="115" cy="95" r="50"/>
+                <circle cx="115" cy="95" r="32"/>
+                <line x1="115" y1="28" x2="115" y2="162"/>
+                <line x1="48" y1="95" x2="182" y2="95"/>
+              </g>
+
+              <!-- Moyeu central -->
+              <circle cx="115" cy="95" r="13" fill="url(#hubGrad)" stroke="#1e3a8a" stroke-width="2"/>
+            </svg>
+            <div id="fanStatusLabel" style="font-size:0.86rem; font-weight:800; color:var(--text-muted); margin-top:4px;">
+              ⏸️ Complète le schéma puis ferme l'interrupteur
+            </div>
+          </div>
+        </div>
+
+        <button id="btnPocketFan" class="btn btn-primary btn-block" onclick="togglePocketFan()">🔌 Interrupteur : OUVERT (O) → Fermer (I)</button>
+      </div>
+
+    </section>
+
+    <!-- ======================================================================
+         ONGLET 3 : MATÉRIAUX (9 OBJETS + TOURNEVIS D'ÉLECTRICIEN)
+         ====================================================================== -->
+    <section id="mod3" class="module-section">
+
+      <div class="card">
+        <h2 class="card-title">🧪 Banc d'essai : Conducteurs & Isolants</h2>
+        <p class="subtitle">Touche un des 9 objets pour le placer entre les pinces crocodiles et remplir automatiquement le tableau des résultats.</p>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 440 235" aria-label="Banc de test de conductivité">
+            <!-- Fils en contact EXACT avec la pile (x=212 et x=228), aucun fil entre les deux traits -->
+            <line x1="70" y1="48" x2="212" y2="48" stroke="#1e293b" stroke-width="4"/>
+            <line x1="228" y1="48" x2="370" y2="48" stroke="#1e293b" stroke-width="4"/>
+            <line x1="370" y1="48" x2="370" y2="185" stroke="#1e293b" stroke-width="4"/>
+            <line x1="370" y1="185" x2="285" y2="185" stroke="#1e293b" stroke-width="4"/>
+            <line x1="155" y1="185" x2="70" y2="185" stroke="#1e293b" stroke-width="4"/>
+            <line x1="70" y1="185" x2="70" y2="48" stroke="#1e293b" stroke-width="4"/>
+
+            <path id="condCurrentFlow" class="current-flow" d="M 212 48 L 70 48 L 70 185 L 370 185 L 370 48 L 228 48"/>
+
+            <!-- Pile en contact exact -->
+            <g>
+              <line x1="212" y1="26" x2="212" y2="70" stroke="#dc2626" stroke-width="3"/>
+              <line x1="228" y1="37" x2="228" y2="59" stroke="#1e293b" stroke-width="6"/>
+              <text x="198" y="34" font-size="14" font-weight="bold" fill="#dc2626">+</text>
+              <text x="235" y="34" font-size="16" font-weight="bold" fill="#1e293b">-</text>
+              <text x="220" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569">Pile</text>
+            </g>
+
+            <!-- Lampe détectrice -->
+            <g transform="translate(370, 116)">
+              <circle id="condLampGlow" class="lamp-glow" cx="0" cy="0" r="35" fill="#fde047"/>
+              <circle cx="0" cy="0" r="20" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+              <line x1="-13" y1="-13" x2="13" y2="13" stroke="#1e293b" stroke-width="3"/>
+              <line x1="-13" y1="13" x2="13" y2="-13" stroke="#1e293b" stroke-width="3"/>
+              <text x="-28" y="4" text-anchor="end" font-size="12" font-weight="bold" fill="#475569">Lampe</text>
+            </g>
+
+            <!-- Pinces crocodiles -->
+            <polygon points="145,175 168,185 145,195" fill="#334155"/>
+            <polygon points="295,175 272,185 295,195" fill="#334155"/>
+
+            <!-- Objet testé -->
+            <g transform="translate(220, 185)">
+              <rect id="condObjBox" x="-60" y="-22" width="120" height="44" rx="8" fill="#f8fafc" stroke="#2563eb" stroke-width="2.5"/>
+              <text id="condObjText" x="0" y="5" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0f172a">Objet à tester</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="condResultArea" style="text-align:center; min-height:40px; margin:6px 0;">
+          <span class="badge badge-blue">👆 Touche un objet ci-dessous</span>
+        </div>
+
+        <div class="objects-grid" id="objectsGrid"></div>
+
+        <div class="results-table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Objet</th>
+                <th>Matériau</th>
+                <th>Lampe allumée ?</th>
+                <th>Conducteur / Isolant</th>
+              </tr>
+            </thead>
+            <tbody id="condTableBody">
+              <tr>
+                <td colspan="4" style="text-align:center; color:var(--text-muted);">Teste des objets ci-dessus pour remplir le tableau.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Zoom sécurité : Tournevis d'électricien -->
+      <div class="card">
+        <h2 class="card-title">⚠️ Sécurité : Le tournevis d'électricien</h2>
+        <p class="subtitle">Touche le manche ou la tige du tournevis pour comprendre leur rôle.</p>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 420 115" aria-label="Tournevis d'électricien">
+            <g style="cursor:pointer;" onclick="showScrewdriverInfo('manche')">
+              <rect x="25" y="30" width="145" height="50" rx="18" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+              <rect x="45" y="40" width="105" height="9" rx="4" fill="#f87171"/>
+              <rect x="45" y="61" width="105" height="9" rx="4" fill="#f87171"/>
+              <text x="97" y="102" text-anchor="middle" font-size="13" font-weight="bold" fill="#991b1b">👆 Manche (Plastique)</text>
+            </g>
+            <g style="cursor:pointer;" onclick="showScrewdriverInfo('lame')">
+              <rect x="170" y="47" width="195" height="16" fill="#94a3b8" stroke="#334155" stroke-width="2.5"/>
+              <polygon points="365,47 395,50 395,60 365,63" fill="#cbd5e1" stroke="#334155" stroke-width="2.5"/>
+              <text x="280" y="102" text-anchor="middle" font-size="13" font-weight="bold" fill="#334155">👆 Tige (Acier / Métal)</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="screwdriverFeedback" class="feedback-box info show">
+          💡 Le corps humain est <strong>conducteur</strong> : touche une partie du tournevis pour voir comment il protège de l'électrocution.
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ======================================================================
+         ONGLET 4 : CAPTEURS (COFFRE SECRET HAUTE QUALITÉ + VENTILATEUR SOLAIRE)
+         ====================================================================== -->
+    <section id="mod4" class="module-section">
+
+      <!-- 1) Animation haute qualité : Coffre secret à photorésistance -->
+      <div class="card">
+        <h2 class="card-title">🔐 Animation : Le coffre secret à photorésistance</h2>
+        <p class="subtitle">Allume la lampe torche ou fais glisser le curseur de luminosité pour éclairer la <strong>photorésistance (LDR)</strong> et déclencher l'alarme.</p>
+
+        <div class="dual-view">
+          <!-- SCÈNE VISUELLE RICHE DU COFFRE -->
+          <div class="svg-box" style="margin:0; background:#0f172a; border-color:#1e293b;">
+            <svg viewBox="0 0 380 245" aria-label="Intérieur du coffre secret à photorésistance">
+              <defs>
+                <linearGradient id="beamGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.92"/>
+                  <stop offset="55%" stop-color="#facc15" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.05"/>
+                </linearGradient>
+                <radialGradient id="ldrGlowGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="torchBody" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#64748b"/>
+                  <stop offset="50%" stop-color="#334155"/>
+                  <stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Parois intérieures du coffre -->
+              <rect x="6" y="6" width="368" height="233" rx="12" fill="#1e293b" stroke="#334155" stroke-width="3"/>
+              <rect x="18" y="18" width="344" height="209" rx="6" fill="#0f172a"/>
+
+              <!-- Faisceau lumineux conique réaliste -->
+              <polygon id="torchBeam" points="104,108 258,42 258,202 104,138" fill="url(#beamGrad)" opacity="0"/>
+
+              <!-- Photons animés (gérés par JS / requestAnimationFrame) -->
+              <g id="photonsGroup" opacity="0">
+                <circle class="photon-dot" cx="130" cy="116" r="3" fill="#fef9c3"/>
+                <circle class="photon-dot" cx="165" cy="128" r="2.5" fill="#fde047"/>
+                <circle class="photon-dot" cx="195" cy="108" r="3.2" fill="#fef08a"/>
+                <circle class="photon-dot" cx="150" cy="136" r="2.2" fill="#ffffff"/>
+                <circle class="photon-dot" cx="215" cy="124" r="2.8" fill="#fde047"/>
+              </g>
+
+              <!-- Lampe torche interactive à gauche -->
+              <g style="cursor:pointer;" onclick="toggleTorchQuick()">
+                <rect x="26" y="109" width="64" height="28" rx="6" fill="url(#torchBody)" stroke="#94a3b8" stroke-width="1.5"/>
+                <polygon points="90,109 106,102 106,144 90,137" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect id="torchLens" x="103" y="105" width="5" height="36" rx="2" fill="#64748b"/>
+                <rect x="46" y="105" width="16" height="6" rx="3" fill="#ef4444"/>
+                <text x="64" y="156" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#cbd5e1">Lampe torche</text>
+              </g>
+
+              <!-- PHOTORÉSISTANCE (LDR) DÉTAILLÉE EN SVG -->
+              <g transform="translate(228, 123)">
+                <!-- Halo quand éclairée -->
+                <circle id="ldrHalo" cx="0" cy="0" r="34" fill="url(#ldrGlowGrad)" opacity="0"/>
+                <!-- Socle -->
+                <rect x="-26" y="34" width="52" height="12" rx="3" fill="#334155"/>
+                <!-- Pattes métalliques -->
+                <line x1="-10" y1="20" x2="-10" y2="36" stroke="#cbd5e1" stroke-width="3.5"/>
+                <line x1="10" y1="20" x2="10" y2="36" stroke="#cbd5e1" stroke-width="3.5"/>
+                <!-- Disque céramique réaliste -->
+                <circle cx="0" cy="0" r="22" fill="#fed7aa" stroke="#9a3412" stroke-width="3"/>
+                <!-- Piste sinusoïdale rouge-brun caractéristique -->
+                <path d="M -14 -8 L 14 -8 L 14 -2 L -14 -2 L -14 4 L 14 4 L 14 10 L -14 10" fill="none" stroke="#b91c1c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+                <text x="0" y="62" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#fde68a">Photorésistance (LDR)</text>
+              </g>
+
+              <!-- BUZZER RÉALISTE À DROITE -->
+              <g transform="translate(322, 123)">
+                <g id="realisticBuzzerBody">
+                  <circle cx="0" cy="0" r="23" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+                  <circle cx="0" cy="0" r="14" fill="#334155"/>
+                  <circle cx="0" cy="0" r="5" fill="#0f172a"/>
+                </g>
+                <!-- Ondes sonores concentriques -->
+                <g id="sceneBuzzerWaves" class="sound-waves">
+                  <path d="M -20 -26 Q 0 -42 20 -26" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M -28 -35 Q 0 -55 28 -35" fill="none" stroke="#f87171" stroke-width="2.8" stroke-linecap="round"/>
+                </g>
+                <text x="0" y="42" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#cbd5e1">Buzzer</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- SCHÉMA NORMALISÉ SYNCHRONISÉ -->
+          <div class="svg-box" style="margin:0; display:flex; flex-direction:column; justify-content:center;">
+            <svg viewBox="0 0 380 245" aria-label="Schéma normalisé du coffre secret">
+              <!-- Fils en contact EXACT avec la pile en haut (x=182 et x=198) -->
+              <line x1="65" y1="45" x2="182" y2="45" stroke="#1e293b" stroke-width="4"/>
+              <line x1="198" y1="45" x2="315" y2="45" stroke="#1e293b" stroke-width="4"/>
+              <line x1="65" y1="45" x2="65" y2="205" stroke="#1e293b" stroke-width="4"/>
+              <line x1="65" y1="205" x2="315" y2="205" stroke="#1e293b" stroke-width="4"/>
+              <!-- Côté droit : espace vide strict pour interrupteur vertical -->
+              <line x1="315" y1="45" x2="315" y2="102" stroke="#1e293b" stroke-width="4"/>
+              <line x1="315" y1="148" x2="315" y2="205" stroke="#1e293b" stroke-width="4"/>
+
+              <path id="coffreCurrent" class="current-flow" d="M 182 45 L 65 45 L 65 205 L 315 205 L 315 45 L 198 45"/>
+
+              <!-- Pile en haut -->
+              <g>
+                <line x1="182" y1="25" x2="182" y2="65" stroke="#dc2626" stroke-width="3"/>
+                <line x1="198" y1="35" x2="198" y2="55" stroke="#1e293b" stroke-width="6"/>
+                <text x="168" y="34" font-size="14" font-weight="bold" fill="#dc2626">+</text>
+                <text x="204" y="34" font-size="16" font-weight="bold" fill="#1e293b">-</text>
+                <text x="190" y="18" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#475569">Pile</text>
+              </g>
+
+              <!-- Photorésistance à gauche (les 2 flèches s'illuminent quand éclairée) -->
+              <g transform="translate(65, 125)">
+                <rect x="-13" y="-25" width="26" height="50" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+                <g id="schemaLdrArrows" stroke="#94a3b8" fill="#94a3b8">
+                  <line x1="-40" y1="-22" x2="-22" y2="-6" stroke-width="2.8"/>
+                  <polygon points="-20,-4 -28,-6 -22,-12"/>
+                  <line x1="-40" y1="-4" x2="-22" y2="12" stroke-width="2.8"/>
+                  <polygon points="-20,14 -28,12 -22,6"/>
+                </g>
+                <text x="20" y="4" font-size="11" font-weight="bold" fill="#475569">Photorésistance</text>
+              </g>
+
+              <!-- Interrupteur général VERTICAL interactif à droite -->
+              <g style="cursor:pointer;" onclick="toggleCoffreMasterSwitch()">
+                <rect x="285" y="92" width="68" height="66" fill="transparent"/>
+                <circle cx="315" cy="102" r="4.5" fill="#1e293b"/>
+                <circle cx="315" cy="148" r="4.5" fill="#1e293b"/>
+                <line id="coffreMasterLever" x1="315" y1="148" x2="315" y2="102" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round"/>
+                <text id="coffreMasterText" x="298" y="129" text-anchor="end" font-size="10.5" font-weight="bold" fill="#16a34a">Fermé (I)</text>
+              </g>
+
+              <!-- Buzzer normalisé en bas -->
+              <g transform="translate(190, 205)">
+                <rect x="-24" y="-18" width="48" height="22" fill="#ffffff"/>
+                <line x1="-11" y1="0" x2="-11" y2="-9" stroke="#1e293b" stroke-width="3"/>
+                <line x1="11" y1="0" x2="11" y2="-9" stroke="#1e293b" stroke-width="3"/>
+                <path d="M -20 -9 A 20 20 0 0 1 20 -9 Z" fill="#fef3c7" stroke="#1e293b" stroke-width="3"/>
+                <g id="schemaBuzzerWaves" class="sound-waves">
+                  <path d="M -13 -34 Q 0 -44 13 -34" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-linecap="round"/>
+                </g>
+                <text x="0" y="23" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#475569">Buzzer</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Contrôles de la lampe torche et du son -->
+        <div class="slider-container">
+          <div class="slider-labels">
+            <span>🌑 Obscurité (0%)</span>
+            <span id="luxValLabel" style="color:var(--primary-dark);">Intensité : 0%</span>
+            <span>🔦 Éclairage direct (100%)</span>
+          </div>
+          <input type="range" id="coffreSlider" min="0" max="100" value="0" oninput="updateCoffreSim()">
+          <div class="btn-group" style="margin-bottom:0;">
+            <button id="btnTorchToggle" class="btn btn-accent" onclick="toggleTorchQuick()">🔦 Allumer la lampe torche</button>
+            <button id="btnCoffreMaster" class="btn btn-outline" onclick="toggleCoffreMasterSwitch()">🔌 Inter. général : Fermé (I)</button>
+            <button id="btnSoundToggle" class="btn btn-outline" onclick="toggleBuzzerSound()">🔊 Son du buzzer : ACTIVÉ</button>
+            <button class="btn btn-outline" onclick="testBuzzerBeep()">🔔 Tester le bip</button>
+          </div>
+        </div>
+
+        <!-- Tableau d'état en direct -->
+        <div class="live-state-grid">
+          <div class="live-state-cell">
+            <div class="live-state-label">Photorésistance</div>
+            <div class="live-state-val" id="stateLdr" style="color:#c2410c;">Non éclairée</div>
+          </div>
+          <div class="live-state-cell">
+            <div class="live-state-label">Circuit</div>
+            <div class="live-state-val" id="stateCircuit" style="color:#c2410c;">Ouvert</div>
+          </div>
+          <div class="live-state-cell">
+            <div class="live-state-label">Buzzer</div>
+            <div class="live-state-val" id="stateBuzzer" style="color:#c2410c;">Muet</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2) Mini-ventilateur solaire + Chaîne d'énergie SUR UNE SEULE LIGNE -->
+      <div class="card">
+        <h2 class="card-title">☀️ Mini-ventilateur solaire & Chaîne d'énergie</h2>
+        <p class="subtitle">Fais briller le soleil : la <strong>cellule photovoltaïque</strong> alimente directement le moteur <strong>sans pile</strong> !</p>
+
+        <div class="svg-box">
+          <svg viewBox="0 0 440 215" aria-label="Mini-ventilateur solaire sans pile">
+            <text id="sunEmoji" x="42" y="52" font-size="36">☁️</text>
+            <g id="solarRays" style="opacity:0; transition:opacity 0.2s;">
+              <line x1="78" y1="54" x2="112" y2="78" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="116,81 102,78 110,68" fill="#f59e0b"/>
+              <line x1="64" y1="74" x2="98" y2="98" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="102,101 88,98 96,88" fill="#f59e0b"/>
+            </g>
+
+            <rect x="115" y="65" width="245" height="110" fill="none" stroke="#1e293b" stroke-width="4"/>
+            <rect id="solarCurrent" class="current-flow" x="115" y="65" width="245" height="110"/>
+
+            <!-- Cellule photovoltaïque -->
+            <g transform="translate(115, 120)">
+              <rect x="-20" y="-30" width="40" height="60" rx="4" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
+              <line x1="-20" y1="-10" x2="20" y2="-10" stroke="#93c5fd" stroke-width="1.5"/>
+              <line x1="-20" y1="10" x2="20" y2="10" stroke="#93c5fd" stroke-width="1.5"/>
+              <line x1="0" y1="-30" x2="0" y2="30" stroke="#93c5fd" stroke-width="1.5"/>
+              <text x="0" y="48" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a8a">Cellule photovoltaïque</text>
+              <text x="0" y="62" text-anchor="middle" font-size="10" font-weight="bold" fill="#16a34a">(Sans pile !)</text>
+            </g>
+
+            <!-- Moteur + pales -->
+            <g transform="translate(360, 120)">
+              <circle cx="0" cy="0" r="21" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/>
+              <text x="0" y="7" text-anchor="middle" font-size="19" font-weight="bold" fill="#1e293b">M</text>
+              <g id="solarBlades" transform="rotate(0 0 -42)">
+                <g transform="translate(0, -42)">
+                  <circle cx="0" cy="0" r="4" fill="#2563eb"/>
+                  <ellipse cx="0" cy="-11" rx="4" ry="9" fill="#3b82f6"/>
+                  <ellipse cx="0" cy="11" rx="4" ry="9" fill="#3b82f6"/>
+                  <ellipse cx="-11" cy="0" rx="9" ry="4" fill="#3b82f6"/>
+                  <ellipse cx="11" cy="0" rx="9" ry="4" fill="#3b82f6"/>
+                </g>
+              </g>
+              <text x="0" y="40" text-anchor="middle" font-size="12" font-weight="bold" fill="#475569">Moteur</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="slider-container">
+          <div class="slider-labels">
+            <span>☁️ Temps couvert (0%)</span>
+            <span>☀️ Grand soleil (100%)</span>
+          </div>
+          <input type="range" id="solarSlider" min="0" max="100" value="0" oninput="updateSolarSim()">
+        </div>
+
+        <!-- CHAÎNE D'ÉNERGIE STRICTEMENT SUR UNE SEULE LIGNE -->
+        <h3 style="margin:16px 0 4px; font-size:1rem; color:var(--primary-dark);">🔗 Complète la chaîne d'énergie du ventilateur solaire :</h3>
+        <div class="chain-scroll-hint">↔️ Glisse horizontalement sur smartphone</div>
+
+        <div class="chain-single-line-wrap">
+          <div class="chain-reservoir">☀️ Soleil</div>
+
+          <div class="chain-arrow-block">
+            <select id="chainSel0" class="chain-select" aria-label="Énergie 1">
+              <option value="">Énergie ?</option>
+              <option value="Énergie lumineuse">Énergie lumineuse</option>
+              <option value="Énergie électrique">Énergie électrique</option>
+              <option value="Énergie mécanique">Énergie mécanique</option>
+              <option value="Énergie sonore">Énergie sonore</option>
+            </select>
+            <svg class="chain-arrow-svg" viewBox="0 0 142 18">
+              <line x1="2" y1="9" x2="126" y2="9" stroke="#1e293b" stroke-width="3"/>
+              <polygon points="140,9 124,2 124,16" fill="#1e293b"/>
+            </svg>
+          </div>
+
+          <div class="chain-converter">Cellule photovoltaïque</div>
+
+          <div class="chain-arrow-block">
+            <select id="chainSel1" class="chain-select" aria-label="Énergie 2">
+              <option value="">Énergie ?</option>
+              <option value="Énergie lumineuse">Énergie lumineuse</option>
+              <option value="Énergie électrique">Énergie électrique</option>
+              <option value="Énergie mécanique">Énergie mécanique</option>
+              <option value="Énergie thermique">Énergie thermique</option>
+            </select>
+            <svg class="chain-arrow-svg" viewBox="0 0 142 18">
+              <line x1="2" y1="9" x2="126" y2="9" stroke="#1e293b" stroke-width="3"/>
+              <polygon points="140,9 124,2 124,16" fill="#1e293b"/>
+            </svg>
+          </div>
+
+          <!-- Moteur + petite branche secondaire Énergie thermique en dessous sans casser la ligne -->
+          <div class="chain-node-col">
+            <div class="chain-converter">Moteur</div>
+            <div class="chain-thermal-branch">
+              <span>↓</span>
+              <span>🔥 Énergie thermique (dissipée)</span>
+            </div>
+          </div>
+
+          <div class="chain-arrow-block">
+            <select id="chainSel2" class="chain-select" aria-label="Énergie 3">
+              <option value="">Énergie ?</option>
+              <option value="Énergie lumineuse">Énergie lumineuse</option>
+              <option value="Énergie électrique">Énergie électrique</option>
+              <option value="Énergie mécanique">Énergie mécanique</option>
+              <option value="Énergie sonore">Énergie sonore</option>
+            </select>
+            <svg class="chain-arrow-svg" viewBox="0 0 142 18">
+              <line x1="2" y1="9" x2="126" y2="9" stroke="#1e293b" stroke-width="3"/>
+              <polygon points="140,9 124,2 124,16" fill="#1e293b"/>
+            </svg>
+          </div>
+
+          <div class="chain-reservoir">🌍 Milieu extérieur</div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-success" onclick="checkChain()">✅ Vérifier ma chaîne d'énergie</button>
+          <button class="btn btn-outline" onclick="resetChain()">🔄 Recommencer</button>
+        </div>
+
+        <div id="chainFeedback" class="feedback-box"></div>
+      </div>
+
+    </section>
+
+    <!-- ======================================================================
+         ONGLET 5 : QUIZ BILAN (8 QUESTIONS)
+         ====================================================================== -->
+    <section id="mod5" class="module-section">
+      <div class="card">
+        <h2 class="card-title">🏆 Quiz Bilan : Prêt pour le contrôle !</h2>
+        <p class="subtitle">8 questions inédites sur tout le chapitre 2.</p>
+
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="quizProgress"></div>
+        </div>
+
+        <div id="quizContainer"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ==========================================================================
+       NAVIGATION ENTRE ONGLETS
+       ========================================================================== */
+    function switchModule(moduleId, btnElement) {
+      document.querySelectorAll('.module-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(moduleId).classList.add('active');
+      btnElement.classList.add('active');
+      if (moduleId !== 'mod4') {
+        stopBuzzerLoop();
+      } else {
+        updateCoffreSim();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ==========================================================================
+       SYMBOLES SVG NORMALISÉS (Contact exact des fils sur la pile)
+       ========================================================================== */
+    function getSymbolSVG(type) {
+      switch (type) {
+        case 'pile':
+          return `<svg viewBox="0 0 100 60">
+            <line x1="8" y1="30" x2="42" y2="30" stroke="#1e293b" stroke-width="3"/>
+            <line x1="58" y1="30" x2="92" y2="30" stroke="#1e293b" stroke-width="3"/>
+            <line x1="42" y1="10" x2="42" y2="50" stroke="#dc2626" stroke-width="3"/>
+            <line x1="58" y1="19" x2="58" y2="41" stroke="#1e293b" stroke-width="6"/>
+            <text x="27" y="18" font-size="14" font-weight="bold" fill="#dc2626">+</text>
+            <text x="64" y="18" font-size="16" font-weight="bold" fill="#1e293b">-</text>
+          </svg>`;
+        case 'generateur':
+          return `<svg viewBox="0 0 100 60">
+            <line x1="8" y1="30" x2="32" y2="30" stroke="#1e293b" stroke-width="3"/>
+            <line x1="68" y1="30" x2="92" y2="30" stroke="#1e293b" stroke-width="3"/>
+            <circle cx="50" cy="30" r="18" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+            <text x="50" y="36" text-anchor="middle" font-size="18" font-weight="bold" fill="#1e293b">G</text>
+          </svg>`;
+        case 'lampe':
+          return `<svg viewBox="0 0 100 60">
+            <line x1="8" y1="30" x2="32" y2="30" stroke="#1e293b" stroke-width="3"/>
+            <line x1="68" y1="30" x2="92" y2="30" stroke="#1e293b" stroke-width="3"/>
+            <circle cx="50" cy="30" r="18" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+            <line x1="38" y1="18" x2="62" y2="42" stroke="#1e293b" stroke-width="3"/>
+            <line x1="38" y1="42" x2="62" y2="18" stroke="#1e293b" stroke-width="3"/>
+          </svg>`;
+        case 'moteur':
+          return `<svg viewBox="0 0 100 60">
+            <line x1="8" y1="30" x2="32" y2="30" stroke="#1e293b" stroke-width="3"/>
+            <line x1="68" y1="30" x2="92" y2="30" stroke="#1e293b" stroke-width="3"/>
+            <circle cx="50" cy="30" r="18" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+            <text x="50" y="36" text-anchor="middle" font-size="18" font-weight="bold" fill="#1e293b">M</text>
+          </svg>`;
+        case 'inter_ouvert':
+          return `<svg viewBox="0 0 100 60">
+            <line x1="8" y1="36" x2="34" y2="36" stroke="#1e293b" stroke-width="3"/>
+            <line x1="66" y1="36" x2="92" y2="36" stroke="#1e293b" stroke-width="3"/>
+            <circle cx="34" cy="36" r="4" fill="#1e293b"/>
+            <circle cx="66" cy="36" r="4" fill="#1e293b"/>
+            <line x1="34" y1="36" x2="62" y2="16" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`;
+        case 'inter_ferme':
+          return `<svg viewBox="0 0 100 60">
+            <line x1="8" y1="30" x2="34" y2="30" stroke="#1e293b" stroke-width="3"/>
+            <line x1="66" y1="30" x2="92" y2="30" stroke="#1e293b" stroke-width="3"/>
+            <circle cx="34" cy="30" r="4" fill="#1e293b"/>
+            <circle cx="66" cy="30" r="4" fill="#1e293b"/>
+            <line x1="34" y1="30" x2="66" y2="30" stroke="#16a34a" stroke-width="4"/>
+          </svg>`;
+        case 'photoresistance':
+          return `<svg viewBox="0 0 100 60">
+            <line x1="8" y1="36" x2="28" y2="36" stroke="#1e293b" stroke-width="3"/>
+            <line x1="72" y1="36" x2="92" y2="36" stroke="#1e293b" stroke-width="3"/>
+            <rect x="28" y="24" width="44" height="24" fill="#ffffff" stroke="#1e293b" stroke-width="3"/>
+            <line x1="34" y1="6" x2="46" y2="18" stroke="#f59e0b" stroke-width="2.5"/>
+            <polygon points="48,20 40,18 46,12" fill="#f59e0b"/>
+            <line x1="50" y1="6" x2="62" y2="18" stroke="#f59e0b" stroke-width="2.5"/>
+            <polygon points="64,20 56,18 62,12" fill="#f59e0b"/>
+          </svg>`;
+        case 'buzzer':
+          return `<svg viewBox="0 0 100 60">
+            <line x1="40" y1="38" x2="40" y2="54" stroke="#1e293b" stroke-width="3"/>
+            <line x1="60" y1="38" x2="60" y2="54" stroke="#1e293b" stroke-width="3"/>
+            <path d="M 28 38 A 22 22 0 0 1 72 38 Z" fill="#fef3c7" stroke="#1e293b" stroke-width="3"/>
+          </svg>`;
+        default:
+          return '';
+      }
+    }
+
+    /* ==========================================================================
+       ONGLET 1 : SYMBOLES & MINI-JEUX
+       ========================================================================== */
+    const symbolsData = [
+      { id: 'pile', name: 'Pile', family: 'Générateur', desc: 'Fournit l\'énergie électrique. Le grand trait fin est la borne (+), le petit trait épais est la borne (-). Les fils touchent directement ces deux traits.' },
+      { id: 'generateur', name: 'Générateur', family: 'Générateur', desc: 'Produit l\'énergie électrique nécessaire pour faire fonctionner le circuit.' },
+      { id: 'lampe', name: 'Lampe', family: 'Récepteur', desc: 'Convertit l\'énergie électrique en énergie lumineuse (et un peu d\'énergie thermique).' },
+      { id: 'moteur', name: 'Moteur', family: 'Récepteur', desc: 'Convertit l\'énergie électrique en énergie mécanique (rotation).' },
+      { id: 'inter_ouvert', name: 'Interrupteur ouvert (O)', family: 'Commande', desc: 'Ouvre la boucle du circuit : aucun courant ne circule.' },
+      { id: 'inter_ferme', name: 'Interrupteur fermé (I)', family: 'Commande', desc: 'Ferme la boucle du circuit : le courant électrique circule.' },
+      { id: 'photoresistance', name: 'Photorésistance', family: 'Capteur', desc: 'Capteur de lumière : laisse passer le courant uniquement lorsqu\'elle est éclairée.' },
+      { id: 'buzzer', name: 'Buzzer', family: 'Récepteur', desc: 'Convertit l\'énergie électrique en énergie sonore (alarme, bip).' }
+    ];
+
+    function initSymbolsGrid() {
+      const grid = document.getElementById('symbolsGrid');
+      grid.innerHTML = '';
+      symbolsData.forEach(sym => {
+        const card = document.createElement('div');
+        card.className = 'symbol-card';
+        card.innerHTML = `${getSymbolSVG(sym.id)}<div class="symbol-name">${sym.name}</div><div class="symbol-role">${sym.family}</div>`;
+        card.onclick = () => {
+          document.querySelectorAll('.symbol-card').forEach(c => c.classList.remove('active'));
+          card.classList.add('active');
+          document.getElementById('symbolDetailBox').innerHTML = `<strong>${sym.name}</strong> (${sym.family}) : ${sym.desc}`;
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    // Mini-jeu 1 : Générateur ou Récepteur ? (8 exemples inédits)
+    const familyItems = [
+      { name: 'Dynamo de vélo', emoji: '🚲', type: 'generateur', exp: 'La dynamo produit de l\'électricité grâce à la roue : c\'est un générateur.' },
+      { name: 'Batterie de trottinette', emoji: '🛴', type: 'generateur', exp: 'La batterie fournit l\'énergie électrique au moteur : c\'est un générateur.' },
+      { name: 'Panneau solaire de calculatrice', emoji: '🧮', type: 'generateur', exp: 'Il produit de l\'énergie électrique à partir de la lumière : c\'est un générateur.' },
+      { name: 'Pile bouton de montre', emoji: '⌚', type: 'generateur', exp: 'La pile bouton fournit l\'énergie électrique à la montre : c\'est un générateur.' },
+      { name: 'Moteur de drone', emoji: '🚁', type: 'recepteur', exp: 'Le moteur reçoit l\'électricité pour faire tourner les hélices : c\'est un récepteur.' },
+      { name: 'Phare LED de vélo', emoji: '💡', type: 'recepteur', exp: 'Le phare reçoit l\'électricité et la convertit en lumière : c\'est un récepteur.' },
+      { name: 'Haut-parleur Bluetooth', emoji: '🔊', type: 'recepteur', exp: 'Il convertit l\'énergie électrique en son : c\'est un récepteur.' },
+      { name: 'Résistance de grille-pain', emoji: '🍞', type: 'recepteur', exp: 'Elle convertit l\'énergie électrique en chaleur (énergie thermique) : c\'est un récepteur.' }
+    ];
+    let famIndex = 0, famScore = 0, famLocked = false;
+
+    function loadFamilyItem() {
+      famLocked = false;
+      const item = familyItems[famIndex];
+      document.getElementById('famCounter').textContent = `Objet ${famIndex + 1} / ${familyItems.length}`;
+      document.getElementById('famScoreBadge').textContent = `Score : ${famScore} / ${familyItems.length}`;
+      document.getElementById('famEmoji').textContent = item.emoji;
+      document.getElementById('famName').textContent = item.name;
+      document.getElementById('famFeedback').className = 'feedback-box';
+      document.getElementById('famNextBtn').style.display = 'none';
+    }
+
+    function answerFamily(choice) {
+      if (famLocked) return;
+      famLocked = true;
+      const item = familyItems[famIndex];
+      const fb = document.getElementById('famFeedback');
+      if (choice === item.type) {
+        famScore++;
+        fb.className = 'feedback-box success show';
+        fb.innerHTML = `✅ Bravo ! ${item.exp}`;
+      } else {
+        fb.className = 'feedback-box error show';
+        fb.innerHTML = `❌ Oups ! ${item.exp}`;
+      }
+      document.getElementById('famScoreBadge').textContent = `Score : ${famScore} / ${familyItems.length}`;
+      const nextBtn = document.getElementById('famNextBtn');
+      nextBtn.textContent = (famIndex === familyItems.length - 1) ? '🔄 Recommencer la série' : 'Objet suivant ➡️';
+      nextBtn.style.display = 'block';
+    }
+
+    function nextFamilyItem() {
+      if (famIndex === familyItems.length - 1) { famIndex = 0; famScore = 0; }
+      else { famIndex++; }
+      loadFamilyItem();
+    }
+
+    // Mini-jeu 2 : Reconnais le symbole
+    let symScore = 0, currentSymTarget = null, symLocked = false;
+
+    function nextSymQuestion() {
+      symLocked = false;
+      const shuffled = [...symbolsData].sort(() => Math.random() - 0.5);
+      currentSymTarget = shuffled[0];
+      const choices = shuffled.slice(0, 4).sort(() => Math.random() - 0.5);
+      document.getElementById('symGameSvg').innerHTML = getSymbolSVG(currentSymTarget.id);
+      const choicesDiv = document.getElementById('symGameChoices');
+      choicesDiv.innerHTML = '';
+      choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'btn btn-outline';
+        btn.textContent = c.name;
+        btn.onclick = () => {
+          if (symLocked) return;
+          symLocked = true;
+          const fb = document.getElementById('symGameFeedback');
+          if (c.id === currentSymTarget.id) {
+            symScore++;
+            btn.className = 'btn btn-success';
+            fb.className = 'feedback-box success show';
+            fb.textContent = '✅ Exact ! Nouveau symbole...';
+          } else {
+            btn.className = 'btn btn-danger';
+            fb.className = 'feedback-box error show';
+            fb.innerHTML = `❌ Non, c'était : <strong>${currentSymTarget.name}</strong>.`;
+          }
+          document.getElementById('symGameScore').textContent = `Score : ${symScore}`;
+          setTimeout(nextSymQuestion, 1100);
+        };
+        choicesDiv.appendChild(btn);
+      });
+      document.getElementById('symGameFeedback').className = 'feedback-box';
+    }
+
+    /* ==========================================================================
+       ONGLET 2 : PARTIE 1 (ÉCLAIRAGE DE VÉLO : L1 FORT vs L2 FAIBLE)
+       ========================================================================== */
+    let bikeSwitchClosed = false;
+    let bikeWireBroken = false;
+    // Positions des 3 dipôles sur [left, bottom, right]
+    let bikeSlots = { left: 'L1', bottom: 'L2', right: 'SW' };
+
+    function renderLampStrong(isLit, pos) {
+      const labelY = pos === 'bottom' ? 35 : 38;
+      const fillCore = isLit ? '#fef9c3' : '#ffffff';
+      return `
+        <g class="lamp-rays-strong ${isLit ? 'lit' : ''}">
+          <circle cx="0" cy="0" r="52" fill="url(#strongGlowGrad)"/>
+          <g stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round">
+            <line x1="0" y1="-26" x2="0" y2="-46"/>
+            <line x1="0" y1="26" x2="0" y2="46"/>
+            <line x1="-26" y1="0" x2="-46" y2="0"/>
+            <line x1="26" y1="0" x2="46" y2="0"/>
+            <line x1="-18" y1="-18" x2="-33" y2="-33"/>
+            <line x1="18" y1="-18" x2="33" y2="-33"/>
+            <line x1="-18" y1="18" x2="-33" y2="33"/>
+            <line x1="18" y1="18" x2="33" y2="33"/>
+          </g>
+        </g>
+        <circle cx="0" cy="0" r="19" fill="${fillCore}" stroke="#1e293b" stroke-width="3.5"/>
+        <line x1="-13" y1="-13" x2="13" y2="13" stroke="#1e293b" stroke-width="3"/>
+        <line x1="-13" y1="13" x2="13" y2="-13" stroke="#1e293b" stroke-width="3"/>
+        <rect x="-56" y="${labelY - 12}" width="112" height="18" rx="5" fill="${isLit ? '#fef3c7' : '#f1f5f9'}" stroke="${isLit ? '#d97706' : '#cbd5e1'}" stroke-width="1.2"/>
+        <text x="0" y="${labelY + 1}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="${isLit ? '#b45309' : '#475569'}">${isLit ? 'L1 : Éclat FORT' : 'Phare L1'}</text>
+      `;
+    }
+
+    function renderLampWeak(isLit, pos) {
+      const labelY = pos === 'bottom' ? 35 : 38;
+      const fillCore = isLit ? '#fed7aa' : '#ffffff';
+      return `
+        <g class="lamp-glow-weak ${isLit ? 'lit' : ''}">
+          <circle cx="0" cy="0" r="27" fill="url(#weakGlowGrad)"/>
+          <g stroke="#ea580c" stroke-width="2" stroke-linecap="round" opacity="0.55">
+            <line x1="0" y1="-22" x2="0" y2="-28"/>
+            <line x1="0" y1="22" x2="0" y2="28"/>
+            <line x1="-22" y1="0" x2="-28" y2="0"/>
+            <line x1="22" y1="0" x2="28" y2="0"/>
+          </g>
+        </g>
+        <circle cx="0" cy="0" r="19" fill="${fillCore}" stroke="#1e293b" stroke-width="3.5"/>
+        <line x1="-13" y1="-13" x2="13" y2="13" stroke="#1e293b" stroke-width="3"/>
+        <line x1="-13" y1="13" x2="13" y2="-13" stroke="#1e293b" stroke-width="3"/>
+        <rect x="-58" y="${labelY - 12}" width="116" height="18" rx="5" fill="${isLit ? '#ffedd5' : '#f1f5f9'}" stroke="${isLit ? '#ea580c' : '#cbd5e1'}" stroke-width="1.2"/>
+        <text x="0" y="${labelY + 1}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="${isLit ? '#c2410c' : '#475569'}">${isLit ? 'L2 : Éclat FAIBLE' : 'Feu L2'}</text>
+      `;
+    }
+
+    function renderBikeSwitch(isClosed, isVertical) {
+      if (isVertical) {
+        if (isClosed) {
+          return `<g style="cursor:pointer;" onclick="toggleBikeSwitch()">
+            <rect x="-32" y="-30" width="70" height="60" fill="transparent"/>
+            <circle cx="0" cy="-23" r="4.5" fill="#1e293b"/>
+            <circle cx="0" cy="23" r="4.5" fill="#1e293b"/>
+            <line x1="0" y1="-23" x2="0" y2="23" stroke="#16a34a" stroke-width="4.5"/>
+            <text x="-14" y="4" text-anchor="end" font-size="11" font-weight="bold" fill="#16a34a">Fermé (I)</text>
+          </g>`;
+        } else {
+          return `<g style="cursor:pointer;" onclick="toggleBikeSwitch()">
+            <rect x="-32" y="-30" width="76" height="60" fill="transparent"/>
+            <circle cx="0" cy="-23" r="4.5" fill="#1e293b"/>
+            <circle cx="0" cy="23" r="4.5" fill="#1e293b"/>
+            <line x1="0" y1="23" x2="28" y2="-12" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+            <text x="-14" y="4" text-anchor="end" font-size="11" font-weight="bold" fill="#dc2626">Ouvert (O)</text>
+          </g>`;
+        }
+      } else {
+        if (isClosed) {
+          return `<g style="cursor:pointer;" onclick="toggleBikeSwitch()">
+            <rect x="-30" y="-14" width="60" height="28" fill="transparent"/>
+            <circle cx="-23" cy="0" r="4.5" fill="#1e293b"/>
+            <circle cx="23" cy="0" r="4.5" fill="#1e293b"/>
+            <line x1="-23" y1="0" x2="23" y2="0" stroke="#16a34a" stroke-width="4.5"/>
+            <text x="0" y="24" text-anchor="middle" font-size="11" font-weight="bold" fill="#16a34a">Fermé (I)</text>
+          </g>`;
+        } else {
+          return `<g style="cursor:pointer;" onclick="toggleBikeSwitch()">
+            <rect x="-30" y="-26" width="60" height="40" fill="transparent"/>
+            <circle cx="-23" cy="0" r="4.5" fill="#1e293b"/>
+            <circle cx="23" cy="0" r="4.5" fill="#1e293b"/>
+            <line x1="-23" y1="0" x2="14" y2="-22" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+            <text x="0" y="24" text-anchor="middle" font-size="11" font-weight="bold" fill="#dc2626">Ouvert (O)</text>
+          </g>`;
+        }
+      }
+    }
+
+    function renderBikeCircuit(customMsg) {
+      const isPowered = bikeSwitchClosed && !bikeWireBroken;
+      document.getElementById('bikeCurrentFlow').classList.toggle('running', isPowered);
+      document.getElementById('bikeWireBreak').style.display = bikeWireBroken ? 'block' : 'none';
+
+      // Gestion des ponts de fil pour laisser un espace totalement vide sous l'interrupteur
+      document.getElementById('bikeRightBridge').style.display = (bikeSlots.right === 'SW') ? 'none' : 'block';
+      document.getElementById('bikeBottomBridge').style.display = (bikeSlots.bottom === 'SW') ? 'none' : 'block';
+
+      ['left', 'bottom', 'right'].forEach(pos => {
+        const comp = bikeSlots[pos];
+        const el = document.getElementById('bikeSlot' + pos.charAt(0).toUpperCase() + pos.slice(1));
+        if (comp === 'L1') el.innerHTML = renderLampStrong(isPowered, pos);
+        else if (comp === 'L2') el.innerHTML = renderLampWeak(isPowered, pos);
+        else el.innerHTML = renderBikeSwitch(bikeSwitchClosed, pos === 'right');
+      });
+
+      document.getElementById('btnBikeSwitch').textContent = bikeSwitchClosed ? '🔌 Ouvrir l\'interrupteur (O)' : '🔌 Fermer l\'interrupteur (I)';
+      document.getElementById('btnBikeWire').textContent = bikeWireBroken ? '🔗 Rebrancher le fil' : '✂️ Débrancher un fil';
+
+      const fb = document.getElementById('bikeFeedback');
+      if (bikeWireBroken) {
+        fb.className = 'feedback-box error show';
+        fb.innerHTML = '✂️ <strong>Fil débranché :</strong> la boucle est ouverte ! Les deux lampes s\'éteignent immédiatement.';
+      } else if (customMsg) {
+        fb.className = 'feedback-box success show';
+        fb.innerHTML = customMsg;
+      } else if (isPowered) {
+        fb.className = 'feedback-box success show';
+        fb.innerHTML = '🟢 <strong>Circuit fermé :</strong> L1 brille <strong>très fort</strong> et L2 brille <strong>faiblement</strong>. Essaie d\'inverser L1 ↔ L2 pour voir si leur éclat change !';
+      } else {
+        fb.className = 'feedback-box info show';
+        fb.innerHTML = '🔴 L\'interrupteur est <strong>ouvert (O)</strong> : aucun courant ne circule, les deux lampes sont éteintes.';
+      }
+    }
+
+    function toggleBikeSwitch() { bikeSwitchClosed = !bikeSwitchClosed; renderBikeCircuit(); }
+    function toggleBikeWire() { bikeWireBroken = !bikeWireBroken; renderBikeCircuit(); }
+
+    function swapBikeLamps() {
+      const keys = Object.keys(bikeSlots);
+      const k1 = keys.find(k => bikeSlots[k] === 'L1');
+      const k2 = keys.find(k => bikeSlots[k] === 'L2');
+      bikeSlots[k1] = 'L2';
+      bikeSlots[k2] = 'L1';
+      renderBikeCircuit('💡 <strong>Même en changeant l\'ordre des dipôles, L1 brille toujours plus fort que L2 :</strong> la position dans la boucle n\'a aucune influence sur le fonctionnement !');
+    }
+
+    function swapBikeSwitch() {
+      const keys = Object.keys(bikeSlots);
+      const kSw = keys.find(k => bikeSlots[k] === 'SW');
+      const kL2 = keys.find(k => bikeSlots[k] === 'L2');
+      if (kSw === 'left' || kL2 === 'left') {
+        // Pour garder l'interrupteur sur droite ou bas proprement
+        const other = (kSw === 'right') ? 'bottom' : 'right';
+        const tmp = bikeSlots[other];
+        bikeSlots[other] = 'SW';
+        bikeSlots[kSw] = tmp;
+      } else {
+        bikeSlots[kSw] = 'L2';
+        bikeSlots[kL2] = 'SW';
+      }
+      renderBikeCircuit('🔄 <strong>Interrupteur déplacé :</strong> où qu\'il soit placé dans la boucle, l\'interrupteur commande toujours les deux lampes en même temps !');
+    }
+
+    /* ==========================================================================
+       ONGLET 2 : PARTIE 2 (MINI-VENTILATEUR DE POCHE : SCHÉMA + ANIMATION)
+       ========================================================================== */
+    let fanSchemaValid = false;
+    let fanOn = false;
+    let fanAngle = 0;
+    let fanSpeed = 0;
+
+    function updateFanBuilder() {
+      const top = document.getElementById('slotTopSel').value;
+      const right = document.getElementById('slotRightSel').value;
+      const bottom = document.getElementById('slotBottomSel').value;
+
+      document.getElementById('fanTopBridge').style.display = (top === 'pile') ? 'none' : 'block';
+      document.getElementById('fanRightBridge').style.display = (right === 'inter') ? 'none' : 'block';
+
+      // Rendu du côté HAUT
+      const elTop = document.getElementById('fanSlotTop');
+      if (top === 'pile') {
+        elTop.innerHTML = `<line x1="-8" y1="-20" x2="-8" y2="20" stroke="#dc2626" stroke-width="3"/><line x1="8" y1="-11" x2="8" y2="11" stroke="#1e293b" stroke-width="6"/><text x="-22" y="-12" font-size="14" font-weight="bold" fill="#dc2626">+</text><text x="14" y="-12" font-size="16" font-weight="bold" fill="#1e293b">-</text><text x="0" y="-25" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#475569">Pile</text>`;
+      } else if (top === 'moteur') {
+        elTop.innerHTML = `<circle cx="0" cy="0" r="19" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/><text x="0" y="7" text-anchor="middle" font-size="18" font-weight="bold" fill="#1e293b">M</text>`;
+      } else if (top === 'inter') {
+        elTop.innerHTML = `<g style="cursor:pointer;" onclick="togglePocketFan()">
+          <rect x="-28" y="-22" width="56" height="44" fill="#ffffff" fill-opacity="0.01"/>
+          <rect x="-22" y="-6" width="44" height="12" fill="#ffffff"/>
+          <circle cx="-18" cy="0" r="4.5" fill="#1e293b"/>
+          <circle cx="18" cy="0" r="4.5" fill="#1e293b"/>
+          <line x1="-18" y1="0" x2="${fanOn ? 18 : 12}" y2="${fanOn ? 0 : -18}" stroke="${fanOn ? '#16a34a' : '#dc2626'}" stroke-width="4.5" stroke-linecap="round"/>
+          <text x="0" y="-24" text-anchor="middle" font-size="10.5" font-weight="bold" fill="${fanOn ? '#16a34a' : '#dc2626'}">${fanOn ? 'Fermé (I)' : 'Ouvert (O)'}</text>
+        </g>`;
+      } else {
+        elTop.innerHTML = `<rect x="-26" y="-12" width="52" height="24" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-dasharray="4 3" stroke-width="2"/><text x="0" y="4" text-anchor="middle" font-size="11" font-weight="bold" fill="#2563eb">1 ?</text>`;
+      }
+
+      // Rendu du côté DROIT (Interrupteur VERTICAL)
+      const elRight = document.getElementById('fanSlotRight');
+      if (right === 'inter') {
+        elRight.innerHTML = `<g style="cursor:pointer;" onclick="togglePocketFan()">
+          <rect x="-34" y="-34" width="76" height="68" fill="transparent"/>
+          <circle cx="0" cy="-23" r="4.5" fill="#1e293b"/>
+          <circle cx="0" cy="23" r="4.5" fill="#1e293b"/>
+          <line x1="0" y1="23" x2="${fanOn ? 0 : 28}" y2="${fanOn ? -23 : -12}" stroke="${fanOn ? '#16a34a' : '#dc2626'}" stroke-width="4.5" stroke-linecap="round"/>
+          <text x="-14" y="4" text-anchor="end" font-size="10.5" font-weight="bold" fill="${fanOn ? '#16a34a' : '#dc2626'}">${fanOn ? 'Fermé (I)' : 'Ouvert (O)'}</text>
+        </g>`;
+      } else if (right === 'moteur') {
+        elRight.innerHTML = `<circle cx="0" cy="0" r="19" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/><text x="0" y="7" text-anchor="middle" font-size="18" font-weight="bold" fill="#1e293b">M</text>`;
+      } else if (right === 'pile') {
+        elRight.innerHTML = `<rect x="-20" y="-10" width="40" height="20" fill="#ffffff"/><line x1="-18" y1="-8" x2="18" y2="-8" stroke="#dc2626" stroke-width="3"/><line x1="-10" y1="8" x2="10" y2="8" stroke="#1e293b" stroke-width="6"/>`;
+      } else {
+        elRight.innerHTML = `<rect x="-22" y="-14" width="44" height="28" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-dasharray="4 3" stroke-width="2"/><text x="0" y="4" text-anchor="middle" font-size="11" font-weight="bold" fill="#2563eb">2 ?</text>`;
+      }
+
+      // Rendu du côté BAS
+      const elBottom = document.getElementById('fanSlotBottom');
+      if (bottom === 'moteur') {
+        elBottom.innerHTML = `<circle cx="0" cy="0" r="19" fill="#ffffff" stroke="#1e293b" stroke-width="3.5"/><text x="0" y="7" text-anchor="middle" font-size="18" font-weight="bold" fill="#1e293b">M</text><text x="0" y="33" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#475569">Moteur</text>`;
+      } else if (bottom === 'pile') {
+        elBottom.innerHTML = `<rect x="-10" y="-20" width="20" height="40" fill="#ffffff"/><line x1="-8" y1="-18" x2="-8" y2="18" stroke="#dc2626" stroke-width="3"/><line x1="8" y1="-10" x2="8" y2="10" stroke="#1e293b" stroke-width="6"/>`;
+      } else if (bottom === 'inter') {
+        elBottom.innerHTML = `<g style="cursor:pointer;" onclick="togglePocketFan()">
+          <rect x="-28" y="-22" width="56" height="44" fill="#ffffff" fill-opacity="0.01"/>
+          <rect x="-22" y="-6" width="44" height="12" fill="#ffffff"/>
+          <circle cx="-18" cy="0" r="4.5" fill="#1e293b"/>
+          <circle cx="18" cy="0" r="4.5" fill="#1e293b"/>
+          <line x1="-18" y1="0" x2="${fanOn ? 18 : 12}" y2="${fanOn ? 0 : -18}" stroke="${fanOn ? '#16a34a' : '#dc2626'}" stroke-width="4.5" stroke-linecap="round"/>
+          <text x="0" y="25" text-anchor="middle" font-size="10.5" font-weight="bold" fill="${fanOn ? '#16a34a' : '#dc2626'}">${fanOn ? 'Fermé (I)' : 'Ouvert (O)'}</text>
+        </g>`;
+      } else {
+        elBottom.innerHTML = `<rect x="-26" y="-12" width="52" height="24" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-dasharray="4 3" stroke-width="2"/><text x="0" y="4" text-anchor="middle" font-size="11" font-weight="bold" fill="#2563eb">3 ?</text>`;
+      }
+
+      const vals = [top, right, bottom];
+      fanSchemaValid = vals.includes('pile') && vals.includes('moteur') && vals.includes('inter');
+      syncFanVisuals();
+    }
+
+    function validateFanSchema() {
+      const fb = document.getElementById('fanBuilderFeedback');
+      if (fanSchemaValid) {
+        fb.className = 'feedback-box success show';
+        fb.innerHTML = '🎉 <strong>Schéma réussi !</strong> Tu as bien placé les 3 dipôles sur les côtés du rectangle. Tu peux maintenant fermer l\'interrupteur !';
+      } else {
+        fb.className = 'feedback-box error show';
+        fb.innerHTML = '❌ Il faut exactement <strong>1 Pile, 1 Moteur et 1 Interrupteur</strong> (un seul par côté).';
+      }
+    }
+
+    function autoFillFanSchema() {
+      document.getElementById('slotTopSel').value = 'pile';
+      document.getElementById('slotRightSel').value = 'inter';
+      document.getElementById('slotBottomSel').value = 'moteur';
+      updateFanBuilder();
+      validateFanSchema();
+    }
+
+    function resetFanSchema() {
+      fanOn = false;
+      document.getElementById('slotTopSel').value = '';
+      document.getElementById('slotRightSel').value = '';
+      document.getElementById('slotBottomSel').value = '';
+      document.getElementById('fanBuilderFeedback').className = 'feedback-box';
+      updateFanBuilder();
+    }
+
+    function togglePocketFan() {
+      fanOn = !fanOn;
+      updateFanBuilder();
+      if (fanOn && !fanSchemaValid) {
+        const fb = document.getElementById('fanBuilderFeedback');
+        fb.className = 'feedback-box info show';
+        fb.innerHTML = 'ℹ️ L\'interrupteur est <strong>fermé (I)</strong>, mais il manque encore un dipôle (Pile, Moteur ou Interrupteur) pour fermer la boucle !';
+      }
+    }
+
+    function syncFanVisuals() {
+      const isRunning = fanOn && fanSchemaValid;
+      document.getElementById('fanSchemaCurrent').classList.toggle('running', isRunning);
+      document.querySelectorAll('#fanWindGroup .wind-stream').forEach(p => p.classList.toggle('blowing', isRunning));
+      document.getElementById('fanPowerBtn').setAttribute('fill', fanOn ? '#22c55e' : '#ef4444');
+
+      const lbl = document.getElementById('fanStatusLabel');
+      const btn = document.getElementById('btnPocketFan');
+      if (isRunning) {
+        lbl.textContent = '💨 Ventilateur en marche (circuit fermé)';
+        lbl.style.color = '#15803d';
+        btn.textContent = '🔌 Interrupteur : FERMÉ (I) → Ouvrir (O)';
+        btn.className = 'btn btn-danger btn-block';
+      } else if (fanOn && !fanSchemaValid) {
+        lbl.textContent = '⚠️ Interrupteur fermé, mais schéma incomplet !';
+        lbl.style.color = '#c2410c';
+        btn.textContent = '🔌 Interrupteur : FERMÉ (I) → Ouvrir (O)';
+        btn.className = 'btn btn-danger btn-block';
+      } else {
+        lbl.textContent = fanSchemaValid ? '⏸️ Ventilateur à l\'arrêt (interrupteur ouvert)' : '⏸️ Complète le schéma puis ferme l\'interrupteur';
+        lbl.style.color = '#475569';
+        btn.textContent = '🔌 Interrupteur : OUVERT (O) → Fermer (I)';
+        btn.className = 'btn btn-primary btn-block';
+      }
+    }
+
+    /* ==========================================================================
+       ONGLET 3 : MATÉRIAUX (9 OBJETS INÉDITS)
+       ========================================================================== */
+    const testObjects = [
+      { name: 'Cuillère en inox', emoji: '🥄', conductive: true, mat: 'Inox (métal)' },
+      { name: 'Trombone en acier', emoji: '📎', conductive: true, mat: 'Acier (métal)' },
+      { name: 'Pièce en laiton', emoji: '🪙', conductive: true, mat: 'Laiton (métal)' },
+      { name: 'Mine de critérium', emoji: '✏️', conductive: true, mat: 'Graphite (exception !)' },
+      { name: 'Bague en argent', emoji: '💍', conductive: true, mat: 'Argent (métal)' },
+      { name: 'Gomme', emoji: '🧽', conductive: false, mat: 'Caoutchouc' },
+      { name: 'Bouchon en liège', emoji: '🍾', conductive: false, mat: 'Liège (bois)' },
+      { name: 'Paille en plastique', emoji: '🥤', conductive: false, mat: 'Plastique' },
+      { name: 'Assiette en céramique', emoji: '🍽️', conductive: false, mat: 'Céramique' }
+    ];
+    const testedMap = new Map();
+
+    function initObjectsGrid() {
+      const grid = document.getElementById('objectsGrid');
+      grid.innerHTML = '';
+      testObjects.forEach(obj => {
+        const btn = document.createElement('button');
+        btn.className = 'obj-btn';
+        btn.innerHTML = `<span class="obj-emoji">${obj.emoji}</span><span>${obj.name}</span>`;
+        btn.onclick = () => {
+          document.querySelectorAll('.obj-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('condObjText').textContent = obj.name;
+          const box = document.getElementById('condObjBox');
+          box.setAttribute('fill', obj.conductive ? '#dcfce7' : '#ffedd5');
+          box.setAttribute('stroke', obj.conductive ? '#16a34a' : '#ea580c');
+          document.getElementById('condCurrentFlow').classList.toggle('running', obj.conductive);
+          document.getElementById('condLampGlow').classList.toggle('lit', obj.conductive);
+          document.getElementById('condResultArea').innerHTML = obj.conductive
+            ? `<span class="badge badge-green">✅ CONDUCTEUR (${obj.mat}) — La lampe brille !</span>`
+            : `<span class="badge badge-orange">🚫 ISOLANT (${obj.mat}) — La lampe reste éteinte.</span>`;
+
+          testedMap.set(obj.name, obj);
+          const tbody = document.getElementById('condTableBody');
+          tbody.innerHTML = '';
+          testedMap.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td><strong>${item.emoji} ${item.name}</strong></td><td>${item.mat}</td><td>${item.conductive ? '💡 Oui' : '⚫ Non'}</td><td><strong style="color:${item.conductive ? '#15803d' : '#c2410c'};">${item.conductive ? 'Conducteur' : 'Isolant'}</strong></td>`;
+            tbody.appendChild(tr);
+          });
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function showScrewdriverInfo(part) {
+      const fb = document.getElementById('screwdriverFeedback');
+      if (part === 'manche') {
+        fb.className = 'feedback-box success show';
+        fb.innerHTML = '🛡️ <strong>Manche en plastique (ISOLANT) :</strong> Il empêche le courant de passer dans la main et protège le corps humain (conducteur) de l\'électrocution.';
+      } else {
+        fb.className = 'feedback-box error show';
+        fb.innerHTML = '⚡ <strong>Tige en acier (CONDUCTEUR) :</strong> Le métal laisse passer le courant électrique. Il ne faut jamais la toucher sur un appareil sous tension !';
+      }
+    }
+
+    /* ==========================================================================
+       ONGLET 4 : CAPTEURS (COFFRE SECRET + VENTILATEUR SOLAIRE)
+       ========================================================================== */
+    let coffreMasterClosed = true;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let buzzerInterval = null;
+    let luxPercent = 0;
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('pointerdown', unlockAudio, { passive: true });
+    document.addEventListener('touchstart', unlockAudio, { passive: true });
+    document.addEventListener('click', unlockAudio, { passive: true });
+
+    function playBuzzerPulse() {
+      if (!soundEnabled) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(880, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2200, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+        gain.gain.setValueAtTime(0.22, now + 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } catch (e) {}
+    }
+
+    function startBuzzerLoop() {
+      if (buzzerInterval) return;
+      playBuzzerPulse();
+      buzzerInterval = setInterval(playBuzzerPulse, 500);
+    }
+
+    function stopBuzzerLoop() {
+      if (buzzerInterval) {
+        clearInterval(buzzerInterval);
+        buzzerInterval = null;
+      }
+    }
+
+    function testBuzzerBeep() {
+      unlockAudio();
+      const prev = soundEnabled;
+      soundEnabled = true;
+      playBuzzerPulse();
+      soundEnabled = prev;
+    }
+
+    function toggleTorchQuick() {
+      unlockAudio();
+      const slider = document.getElementById('coffreSlider');
+      slider.value = (parseInt(slider.value, 10) >= 50) ? 0 : 100;
+      updateCoffreSim();
+    }
+
+    function toggleCoffreMasterSwitch() {
+      unlockAudio();
+      coffreMasterClosed = !coffreMasterClosed;
+      const lever = document.getElementById('coffreMasterLever');
+      const txt = document.getElementById('coffreMasterText');
+      lever.setAttribute('x2', coffreMasterClosed ? '315' : '342');
+      lever.setAttribute('y2', coffreMasterClosed ? '102' : '114');
+      lever.setAttribute('stroke', coffreMasterClosed ? '#16a34a' : '#dc2626');
+      txt.textContent = coffreMasterClosed ? 'Fermé (I)' : 'Ouvert (O)';
+      txt.setAttribute('fill', coffreMasterClosed ? '#16a34a' : '#dc2626');
+      document.getElementById('btnCoffreMaster').textContent = coffreMasterClosed ? '🔌 Inter. général : Fermé (I)' : '🔌 Inter. général : Ouvert (O)';
+      updateCoffreSim();
+    }
+
+    function toggleBuzzerSound() {
+      unlockAudio();
+      soundEnabled = !soundEnabled;
+      document.getElementById('btnSoundToggle').textContent = soundEnabled ? '🔊 Son du buzzer : ACTIVÉ' : '🔇 Son du buzzer : COUPÉ';
+      updateCoffreSim();
+    }
+
+    function updateCoffreSim() {
+      unlockAudio();
+      luxPercent = parseInt(document.getElementById('coffreSlider').value, 10);
+      const isLit = luxPercent >= 50;
+      const isAlarm = isLit && coffreMasterClosed;
+
+      document.getElementById('luxValLabel').textContent = `Intensité : ${luxPercent}%`;
+      document.getElementById('btnTorchToggle').textContent = isLit ? '🌑 Éteindre la lampe torche' : '🔦 Allumer la lampe torche';
+      document.getElementById('torchBeam').setAttribute('opacity', (luxPercent / 100).toFixed(2));
+      document.getElementById('photonsGroup').setAttribute('opacity', (luxPercent / 100).toFixed(2));
+      document.getElementById('ldrHalo').setAttribute('opacity', (luxPercent / 100).toFixed(2));
+      document.getElementById('torchLens').setAttribute('fill', luxPercent > 10 ? '#fef08a' : '#64748b');
+
+      // Flèches de la photorésistance sur le schéma
+      const ldrArrows = document.getElementById('schemaLdrArrows');
+      ldrArrows.setAttribute('stroke', isLit ? '#f59e0b' : '#94a3b8');
+      ldrArrows.setAttribute('fill', isLit ? '#f59e0b' : '#94a3b8');
+
+      // Courant et buzzer
+      document.getElementById('coffreCurrent').classList.toggle('running', isAlarm);
+      document.getElementById('sceneBuzzerWaves').classList.toggle('ringing', isAlarm);
+      document.getElementById('schemaBuzzerWaves').classList.toggle('ringing', isAlarm);
+      document.getElementById('realisticBuzzerBody').classList.toggle('buzzer-vibrating', isAlarm);
+
+      // Tableau d'état en direct
+      const sLdr = document.getElementById('stateLdr');
+      const sCir = document.getElementById('stateCircuit');
+      const sBuz = document.getElementById('stateBuzzer');
+
+      sLdr.textContent = isLit ? 'Éclairée' : 'Non éclairée';
+      sLdr.style.color = isLit ? '#15803d' : '#c2410c';
+
+      sCir.textContent = isAlarm ? 'Fermé' : 'Ouvert';
+      sCir.style.color = isAlarm ? '#15803d' : '#c2410c';
+
+      sBuz.textContent = isAlarm ? 'Sonne 🚨' : 'Muet';
+      sBuz.style.color = isAlarm ? '#dc2626' : '#c2410c';
+
+      const mod4Active = document.getElementById('mod4').classList.contains('active');
+      if (isAlarm && soundEnabled && mod4Active) {
+        startBuzzerLoop();
+      } else {
+        stopBuzzerLoop();
+      }
+    }
+
+    function resetChain() {
+      for (let i = 0; i < 3; i++) {
+        const sel = document.getElementById('chainSel' + i);
+        sel.value = '';
+        sel.style.borderColor = '';
+        sel.style.background = '';
+      }
+      document.getElementById('chainFeedback').className = 'feedback-box';
+    }
+
+    /* ==========================================================================
+       BOUCLE D'ANIMATION GLOBALE (requestAnimationFrame)
+       ========================================================================== */
+    const photonOffsets = [0, 28, 56, 84, 112];
+
+    function globalAnimationLoop() {
+      // 1. Mini-ventilateur de poche (inertie fluide)
+      const isFanPowered = fanOn && fanSchemaValid;
+      const target = isFanPowered ? 18 : 0;
+      fanSpeed += (target - fanSpeed) * 0.05;
+      if (fanSpeed < 0.06 && !isFanPowered) fanSpeed = 0;
+      if (fanSpeed > 0) {
+        fanAngle = (fanAngle + fanSpeed) % 360;
+        const blades = document.getElementById('pocketFanBlades');
+        if (blades) blades.setAttribute('transform', `rotate(${fanAngle.toFixed(1)} 115 95)`);
+      }
+      const halo = document.getElementById('fanSpeedHalo');
+      if (halo) {
+        const op = Math.max(0, (fanSpeed - 6) / 12) * 0.45;
+        halo.setAttribute('opacity', op.toFixed(2));
+        halo.setAttribute('transform', `rotate(${(-fanAngle * 1.4).toFixed(1)} 115 95)`);
+      }
+
+      // 2. Photons animés du coffre secret
+      if (luxPercent > 5) {
+        const dots = document.querySelectorAll('.photon-dot');
+        dots.forEach((dot, idx) => {
+          photonOffsets[idx] = (photonOffsets[idx] + 1.6) % 120;
+          const x = 108 + photonOffsets[idx];
+          const y = 123 + Math.sin((photonOffsets[idx] / 25) + idx) * (10 + idx * 3);
+          dot.setAttribute('cx', x.toFixed(1));
+          dot.setAttribute('cy', y.toFixed(1));
+        });
+      }
+
+      // 3. Mini-ventilateur solaire
+      solarCurrentSpeed += (solarTargetSpeed - solarCurrentSpeed) * 0.08;
+      if (solarCurrentSpeed < 0.05 && solarTargetSpeed === 0) solarCurrentSpeed = 0;
+      if (solarCurrentSpeed > 0) {
+        solarAngle = (solarAngle + solarCurrentSpeed) % 360;
+        const sBlades = document.getElementById('solarBlades');
+        if (sBlades) sBlades.setAttribute('transform', `rotate(${solarAngle.toFixed(1)} 0 -42)`);
+      }
+
+      requestAnimationFrame(globalAnimationLoop);
+    }
+
+    /* ==========================================================================
+       ONGLET 5 : QUIZ BILAN (8 QUESTIONS INÉDITES)
+       ========================================================================== */
+    const quizQuestions = [
+      {
+        q: '1. Quel est le rôle d\'un générateur dans un circuit électrique ?',
+        options: ['Convertir l\'électricité en lumière', 'Fournir l\'énergie électrique au circuit', 'Ouvrir ou fermer la boucle', 'Bloquer le courant'],
+        ans: 1,
+        exp: 'Le générateur (pile, batterie, cellule photovoltaïque...) fournit l\'énergie électrique nécessaire aux récepteurs.'
+      },
+      {
+        q: '2. Sur le schéma normalisé d\'une pile, que représente le grand trait fin ?',
+        options: ['La borne négative (-)', 'La borne positive (+)', 'Un fil de connexion', 'Un interrupteur fermé'],
+        ans: 1,
+        exp: 'Le grand trait fin représente la borne (+) et le petit trait épais représente la borne (-). Les fils touchent directement ces deux traits.'
+      },
+      {
+        q: '3. Dans l\'éclairage d\'un vélo (L1 brille fort, L2 brille faiblement), que se passe-t-il si on inverse L1 et L2 dans la boucle ?',
+        options: ['L2 se met à briller plus fort que L1', 'Les deux lampes s\'éteignent', 'L1 brille toujours plus fort que L2', 'Les deux lampes brillent pareil'],
+        ans: 2,
+        exp: 'La position des dipôles dans un circuit à une boucle n\'a aucune influence sur leur fonctionnement : L1 garde son éclat fort et L2 son éclat faible.'
+      },
+      {
+        q: '4. Quelles sont les deux conditions indispensables pour qu\'un moteur tourne dans un circuit à une boucle ?',
+        options: ['Un générateur et une boucle fermée', 'Deux lampes et un buzzer', 'Un interrupteur ouvert et une pile', 'Des fils en plastique'],
+        ans: 0,
+        exp: 'Pour que le courant circule, il faut un générateur ET une boucle fermée.'
+      },
+      {
+        q: '5. Parmi ces matériaux, lequel est un CONDUCTEUR électrique qui n\'est pas un métal ?',
+        options: ['Le verre', 'Le plastique', 'Le graphite (mine de crayon)', 'La céramique'],
+        ans: 2,
+        exp: 'La majorité des conducteurs sont des métaux, mais le graphite (mine de crayon / critérium) est une exception célèbre : il conduit le courant !'
+      },
+      {
+        q: '6. Pourquoi le manche d\'un tournevis d\'électricien est-il en plastique ?',
+        options: ['Parce que le plastique est conducteur', 'Parce que le plastique est isolant et protège le corps humain (conducteur)', 'Pour faire passer le courant plus vite', 'Parce que le plastique est un métal'],
+        ans: 1,
+        exp: 'Le plastique est un isolant électrique qui protège l\'utilisateur contre l\'électrocution.'
+      },
+      {
+        q: '7. Dans le coffre secret, quand le buzzer sonne-t-il ?',
+        options: ['Quand la photorésistance est dans le noir', 'Quand la photorésistance est éclairée et l\'interrupteur général fermé', 'Uniquement quand on débranche la pile', 'Tout le temps'],
+        ans: 1,
+        exp: 'La photorésistance laisse passer le courant uniquement lorsqu\'elle est éclairée.'
+      },
+      {
+        q: '8. Dans la chaîne d\'énergie d\'un ventilateur solaire, que fournit la cellule photovoltaïque au moteur ?',
+        options: ['De l\'énergie lumineuse', 'De l\'énergie sonore', 'De l\'énergie électrique', 'De l\'énergie mécanique'],
+        ans: 2,
+        exp: 'La cellule photovoltaïque convertit l\'énergie lumineuse en énergie électrique pour alimenter le moteur.'
+      }
+    ];
+
+    let qIdx = 0, qScore = 0, qAnswered = false;
+
+    function renderQuizQuestion() {
+      qAnswered = false;
+      const container = document.getElementById('quizContainer');
+      const progress = document.getElementById('quizProgress');
+      progress.style.width = `${(qIdx / quizQuestions.length) * 100}%`;
+
+      if (qIdx >= quizQuestions.length) {
+        progress.style.width = '100%';
+        const msg = qScore >= 7 ? '🌟 Excellent ! Tu es fin prêt pour le contrôle !'
+                  : qScore >= 5 ? '👍 Bon travail ! Relis bien tes petites erreurs.'
+                  : '💪 Entraîne-toi encore avec les simulateurs, tu vas réussir !';
+        container.innerHTML = `
+          <div style="text-align:center;">
+            <div class="quiz-score-circle">${qScore} / ${quizQuestions.length}</div>
+            <p style="font-weight:800; font-size:1.05rem;">${msg}</p>
+            <button class="btn btn-primary btn-block" onclick="restartQuiz()">🔄 Recommencer le quiz</button>
+          </div>
+        `;
+        return;
+      }
+
+      const item = quizQuestions[qIdx];
+      const optsHtml = item.options.map((opt, i) => `
+        <button class="quiz-option" id="qOpt${i}" onclick="answerQuiz(${i})">
+          <strong>${String.fromCharCode(65 + i)}.</strong> <span>${opt}</span>
+        </button>
+      `).join('');
+
+      container.innerHTML = `
+        <p style="font-weight:800; font-size:1.05rem; margin-bottom:14px;">${item.q}</p>
+        <div>${optsHtml}</div>
+        <div id="quizFeedback" class="feedback-box"></div>
+        <button id="quizNextBtn" class="btn btn-primary btn-block" style="display:none; margin-top:12px;" onclick="nextQuizQuestion()">
+          ${qIdx === quizQuestions.length - 1 ? 'Voir mon score 🏆' : 'Question suivante ➡️'}
+        </button>
+      `;
+    }
+
+    function answerQuiz(choiceIdx) {
+      if (qAnswered) return;
+      qAnswered = true;
+      const item = quizQuestions[qIdx];
+      const fb = document.getElementById('quizFeedback');
+      document.getElementById('qOpt' + item.ans).classList.add('correct');
+      if (choiceIdx === item.ans) {
+        qScore++;
+        fb.className = 'feedback-box success show';
+        fb.innerHTML = `✅ <strong>Bonne réponse !</strong> ${item.exp}`;
+      } else {
+        document.getElementById('qOpt' + choiceIdx).classList.add('wrong');
+        fb.className = 'feedback-box error show';
+        fb.innerHTML = `❌ <strong>Pas tout à fait.</strong> ${item.exp}`;
+      }
+      document.getElementById('quizNextBtn').style.display = 'block';
+    }
+
+    function nextQuizQuestion() { qIdx++; renderQuizQuestion(); }
+    function restartQuiz() { qIdx = 0; qScore = 0; renderQuizQuestion(); }
+
+    /* ==========================================================================
+       INITIALISATION AU CHARGEMENT
+       ========================================================================== */
+    window.onload = function () {
+      initSymbolsGrid();
+      loadFamilyItem();
+      nextSymQuestion();
+      renderBikeCircuit();
+      updateFanBuilder();
+      initObjectsGrid();
+      updateCoffreSim();
+      renderQuizQuestion();
+      globalAnimationLoop();
+    };
+  </script>
+</body>
+</html>
