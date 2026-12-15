@@ -1,0 +1,3057 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Entraînement DS : L'Infiniment Petit (Physique-Chimie 3ème)</title>
+<style>
+/* ==========================================================================
+   VARIABLES & DESIGN TOKENS
+   ========================================================================== */
+:root {
+  --bg: #F1F5F9;
+  --surface: #FFFFFF;
+  --surface-alt: #F8FAFC;
+  --border: #CBD5E1;
+  --border-light: #E2E8F0;
+  --text: #0F172A;
+  --muted: #475569;
+  --primary: #2563EB;
+  --primary-dark: #1D4ED8;
+  --primary-light: #EFF6FF;
+  --indigo: #4F46E5;
+  --emerald: #059669;
+  --emerald-bg: #ECFDF5;
+  --emerald-border: #6EE7B7;
+  --amber: #D97706;
+  --amber-bg: #FFFBEB;
+  --amber-border: #FCD34D;
+  --red: #DC2626;
+  --red-bg: #FEF2F2;
+  --red-border: #FCA5A5;
+  --radius: 14px;
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   HEADER COMPACT & NAVIGATION RESPONSIVE
+   ========================================================================== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 60%, #4F46E5 100%);
+  color: #FFFFFF;
+  padding: 10px 16px;
+  box-shadow: 0 4px 14px rgba(30, 58, 138, 0.22);
+}
+
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.header-title-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.header-sub {
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-pill {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+}
+
+.btn-ptable {
+  background: #FFFFFF;
+  color: #1E3A8A;
+  border: none;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.btn-ptable:active {
+  transform: scale(0.97);
+}
+
+/* Navigation Desktop/Tablette (>= 768px) */
+.nav-bar {
+  background: var(--surface);
+  border-bottom: 1.5px solid var(--border-light);
+  position: sticky;
+  top: 64px;
+  z-index: 35;
+}
+
+.nav-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  gap: 6px;
+  padding: 8px 16px;
+  overflow-x: auto;
+}
+
+.nav-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.nav-btn:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.nav-btn.active {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border-color: #93C5FD;
+}
+
+.nav-icon {
+  font-size: 1.15rem;
+}
+
+/* Navigation Mobile (< 768px) : barre fixe en bas avec safe-areas iOS */
+@media (max-width: 767px) {
+  .header-title { font-size: 0.96rem; }
+  .header-sub { display: none; }
+  .btn-ptable span.lbl-full { display: none; }
+  .nav-bar {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-top: 1.5px solid var(--border);
+    border-bottom: none;
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 45;
+  }
+  .nav-inner {
+    padding: 4px 6px;
+    gap: 2px;
+    overflow-x: visible;
+  }
+  .nav-btn {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 2px;
+    font-size: 0.68rem;
+    min-height: 52px;
+    border-radius: 10px;
+  }
+  .nav-icon { font-size: 1.25rem; }
+  main.app-main {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* ==========================================================================
+   CONTENEUR PRINCIPAL & CARTES
+   ========================================================================== */
+main.app-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 14px 40px;
+}
+
+.tab-panel {
+  display: none;
+  animation: fadeIn 0.2s ease;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  margin: 0 0 10px;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #1E293B;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border: 1px solid #BFDBFE;
+}
+
+.badge-green {
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  border-color: var(--emerald-border);
+}
+
+.badge-amber {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border-color: var(--amber-border);
+}
+
+/* ==========================================================================
+   BOUTONS & CHAMPS (TACTILE >= 44px, FONT-SIZE >= 16px ANTI-ZOOM iOS)
+   ========================================================================== */
+.btn {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.btn:active { transform: scale(0.98); }
+
+.btn-primary {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+
+.btn-success {
+  background: var(--emerald);
+  color: #FFFFFF;
+}
+.btn-success:hover { background: #047857; }
+
+.btn-amber {
+  background: #F59E0B;
+  color: #FFFFFF;
+}
+.btn-amber:hover { background: #D97706; }
+
+.btn-secondary {
+  background: #F1F5F9;
+  color: var(--text);
+  border-color: var(--border);
+}
+.btn-secondary:hover { background: #E2E8F0; }
+
+.btn-sm {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 0.85rem;
+}
+
+.flex-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+  font-size: 16px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: var(--text);
+  font-family: inherit;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+input.ok, select.ok {
+  border-color: var(--emerald);
+  background: var(--emerald-bg);
+  color: #065F46;
+}
+
+input.err, select.err {
+  border-color: var(--red);
+  background: var(--red-bg);
+  color: #991B1B;
+}
+
+/* ==========================================================================
+   SYSTÈME DE COUPS DE POUCE ACCORDÉONS AMBRE
+   ========================================================================== */
+.hint-box {
+  margin: 12px 0;
+  border: 1.5px solid var(--amber-border);
+  border-radius: 12px;
+  background: var(--amber-bg);
+  overflow: hidden;
+}
+
+.hint-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  color: #92400E;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hint-arrow {
+  transition: transform 0.2s ease;
+  font-size: 0.85rem;
+}
+
+.hint-box.open .hint-arrow {
+  transform: rotate(180deg);
+}
+
+.hint-content {
+  display: none;
+  padding: 0 14px 12px;
+  font-size: 0.9rem;
+  color: #78350F;
+  border-top: 1px dashed #FCD34D;
+  padding-top: 10px;
+}
+
+.hint-box.open .hint-content {
+  display: block;
+}
+
+/* Messages de feedback */
+.feedback {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: none;
+}
+.feedback.show { display: block; }
+.feedback.ok {
+  background: var(--emerald-bg);
+  border: 1.5px solid var(--emerald-border);
+  color: #065F46;
+}
+.feedback.err {
+  background: var(--red-bg);
+  border: 1.5px solid var(--red-border);
+  color: #991B1B;
+}
+.feedback.info {
+  background: var(--primary-light);
+  border: 1.5px solid #93C5FD;
+  color: #1E40AF;
+}
+
+/* ==========================================================================
+   ONGLET 1 : FRISE CHRONOLOGIQUE, SIMULATION RUTHERFORD, VRAI/FAUX
+   ========================================================================== */
+.timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.tl-card {
+  border: 1.5px solid var(--border-light);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--surface-alt);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+
+.tl-card:hover, .tl-card.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+}
+
+.tl-date {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  text-transform: uppercase;
+}
+
+.tl-name {
+  font-size: 0.98rem;
+  font-weight: 800;
+  margin: 4px 0 8px;
+}
+
+.tl-detail {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #EFF6FF;
+  border: 1.5px solid #BFDBFE;
+  font-size: 0.92rem;
+}
+
+/* Sélecteur de modèle Rutherford */
+.model-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #F1F5F9;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.model-seg-btn {
+  min-height: 48px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.model-seg-btn.active-solid {
+  background: #FFF1F2;
+  color: #BE123C;
+  border-color: #FDA4AF;
+  box-shadow: 0 2px 6px rgba(190, 18, 60, 0.12);
+}
+
+.model-seg-btn.active-lacunaire {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  border-color: #93C5FD;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.12);
+}
+
+.canvas-wrap {
+  margin-top: 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #1E293B;
+  background: #0F172A;
+}
+
+#rutherford-canvas {
+  display: block;
+  width: 100%;
+  height: 260px;
+}
+
+.sim-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.stat-chip {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.sim-constat {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 1.5px solid transparent;
+}
+.sim-constat.warn {
+  background: var(--red-bg);
+  border-color: var(--red-border);
+  color: #991B1B;
+}
+.sim-constat.ok {
+  background: var(--emerald-bg);
+  border-color: var(--emerald-border);
+  color: #065F46;
+}
+
+/* Vrai / Faux */
+.vf-item {
+  border: 1.5px solid var(--border-light);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: var(--surface-alt);
+}
+
+.vf-q {
+  font-weight: 700;
+  font-size: 0.94rem;
+  margin-bottom: 8px;
+}
+
+.vf-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.vf-btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.vf-btn.selected-ok {
+  background: var(--emerald-bg);
+  border-color: var(--emerald);
+  color: #065F46;
+}
+
+.vf-btn.selected-err {
+  background: var(--red-bg);
+  border-color: var(--red);
+  color: #991B1B;
+}
+
+.vf-exp {
+  margin-top: 8px;
+  font-size: 0.86rem;
+  padding: 8px 10px;
+  border-radius: 8px;
+  display: none;
+}
+.vf-exp.show { display: block; }
+
+/* ==========================================================================
+   ONGLET 2 : SCHÉMA TACTILE CARBONE, ATELIER A/Z X, ISOTOPES
+   ========================================================================== */
+.label-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.label-chip {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--primary);
+  background: #FFFFFF;
+  color: var(--primary-dark);
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.label-chip.selected {
+  background: var(--primary);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+.atom-schema-wrap {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .atom-schema-wrap {
+    grid-template-columns: 1.15fr 1fr;
+  }
+}
+
+.schema-slots {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.slot-btn {
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--border);
+  background: var(--surface-alt);
+  text-align: left;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slot-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.slot-btn.filled { border-style: solid; border-color: var(--primary); background: var(--primary-light); }
+.slot-btn.ok { border-color: var(--emerald); background: var(--emerald-bg); color: #065F46; }
+.slot-btn.err { border-color: var(--red); background: var(--red-bg); color: #991B1B; }
+
+/* Tableaux scrollables */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 10px 0;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;
+  font-size: 0.88rem;
+}
+
+table.data-table th, table.data-table td {
+  border: 1px solid var(--border-light);
+  padding: 8px 6px;
+  text-align: center;
+}
+
+table.data-table th {
+  background: #F1F5F9;
+  font-weight: 800;
+  color: #1E293B;
+}
+
+table.data-table input {
+  width: 68px;
+  text-align: center;
+  padding: 6px;
+}
+
+.nuclide {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.nuclide-nums {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.72rem;
+  line-height: 1.05;
+  text-align: right;
+  margin-right: 3px;
+}
+.num-a { color: #1D4ED8; }
+.num-z { color: #DC2626; }
+
+/* ==========================================================================
+   ONGLET 3 : MOLÉCULES & ÉLECTRONS
+   ========================================================================== */
+.mol-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.mol-tab {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.mol-tab.active {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary-dark);
+}
+
+.step-box {
+  border: 1.5px solid var(--border-light);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+  background: var(--surface-alt);
+}
+
+.step-box.locked {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.step-title {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--primary-dark);
+  margin-bottom: 8px;
+}
+
+.redaction-box {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--emerald-bg);
+  border: 2px solid var(--emerald-border);
+  color: #064E3B;
+  font-size: 0.92rem;
+  display: none;
+}
+.redaction-box.show { display: block; }
+
+/* ==========================================================================
+   ONGLET 4 : AXE DES PUISSANCES DE 10 (HORIZONTAL PC / VERTICAL MOBILE)
+   ========================================================================== */
+.axis-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 14px;
+}
+
+.obj-chip {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--indigo);
+  background: #FFFFFF;
+  color: #3730A3;
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.obj-chip.selected {
+  background: var(--indigo);
+  color: #FFFFFF;
+}
+
+.obj-chip.placed {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.axis-container {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #EFF6FF 0%, #ECFDF5 50%, #FFFBEB 100%);
+  border: 1.5px solid var(--border);
+}
+
+@media (max-width: 767px) {
+  .axis-container {
+    grid-template-columns: 1fr;
+    background: linear-gradient(180deg, #EFF6FF 0%, #ECFDF5 50%, #FFFBEB 100%);
+  }
+}
+
+.axis-slot {
+  min-height: 64px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1.5px dashed #94A3B8;
+  background: rgba(255, 255, 255, 0.88);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.axis-pow {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #1E3A8A;
+}
+
+.axis-val {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.axis-slot.filled { border-style: solid; border-color: var(--indigo); background: #EEF2FF; }
+.axis-slot.ok { border-color: var(--emerald); background: var(--emerald-bg); }
+.axis-slot.err { border-color: var(--red); background: var(--red-bg); }
+
+/* ==========================================================================
+   ONGLET 5 : GRAPHIQUES UNIVERS & MINI-DS BLANC
+   ========================================================================== */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 768px) {
+  .charts-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.chart-card {
+  border: 1.5px solid var(--border-light);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--surface-alt);
+}
+
+.bar-row {
+  margin-bottom: 8px;
+}
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.bar-track {
+  height: 14px;
+  background: #E2E8F0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.ds-question {
+  border: 1.5px solid var(--border-light);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+  background: var(--surface-alt);
+}
+
+.ds-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  margin-top: 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: #FFFFFF;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.ds-opt input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.comp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.comp-card {
+  border: 1.5px solid var(--border-light);
+  border-radius: 12px;
+  padding: 12px;
+  background: #FFFFFF;
+}
+
+/* ==========================================================================
+   MODALE TABLEAU PÉRIODIQUE (VUE CARTES MOBILE & VUE 18 COLONNES)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-window {
+  background: var(--surface);
+  width: 100%;
+  max-width: 1120px;
+  max-height: 92vh;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 767px) {
+  .modal-backdrop { padding: 0; }
+  .modal-window {
+    max-width: 100%;
+    max-height: 100vh;
+    height: 100vh;
+    border-radius: 0;
+  }
+}
+
+.modal-sticky-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #FFFFFF;
+  border-bottom: 1.5px solid var(--border-light);
+  padding: 12px 14px;
+}
+
+.modal-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.modal-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pt-search {
+  flex: 1;
+  min-width: 180px;
+}
+
+.pt-summary {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #EFF6FF;
+  border: 1.5px solid #BFDBFE;
+  font-size: 0.86rem;
+  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.modal-body {
+  padding: 14px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+/* Vue 18 colonnes officielle */
+.pt-grid-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 8px;
+}
+
+.pt-grid-18 {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(54px, 1fr));
+  gap: 4px;
+  min-width: 1020px;
+}
+
+.pt-col-num {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--muted);
+  padding-bottom: 2px;
+}
+
+.pt-cell {
+  border: 1.5px solid #93C5FD;
+  background: #EFF6FF;
+  border-radius: 8px;
+  padding: 4px;
+  min-height: 76px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.pt-cell:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
+}
+
+.pt-cell.uranium {
+  background: #FEF9C3;
+  border-color: #FACC15;
+}
+
+.pt-cell.selected {
+  outline: 3px solid var(--primary-dark);
+  z-index: 2;
+}
+
+.pt-cell.dimmed {
+  opacity: 0.22;
+}
+
+.pt-cell.match {
+  background: #FEF3C7;
+  border-color: #F59E0B;
+  box-shadow: 0 0 0 2px #F59E0B;
+}
+
+.pt-main-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+  width: 100%;
+}
+
+.pt-az-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  align-self: stretch;
+  min-width: 16px;
+}
+
+.pt-top-a {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #1D4ED8;
+  line-height: 1.05;
+  text-align: left;
+}
+
+.pt-bot-z {
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: #DC2626;
+  line-height: 1.05;
+  text-align: left;
+}
+
+.pt-sym {
+  flex: 1;
+  font-size: 1.08rem;
+  font-weight: 900;
+  text-align: center;
+  color: #0F172A;
+  line-height: 1.05;
+}
+
+.pt-name {
+  font-size: 0.56rem;
+  text-align: center;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  margin-top: 3px;
+}
+
+/* Légende centrale dans la grille 18 colonnes (col 3 à 12, lignes 1 à 3) */
+.pt-legend-box {
+  grid-column: 3 / 13;
+  grid-row: 2 / 5;
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.pt-legend-sample {
+  border: 2px solid #0F172A;
+  border-radius: 10px;
+  padding: 6px 8px;
+  min-width: 84px;
+  min-height: 82px;
+  background: #EFF6FF;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pt-extra-row {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--border);
+}
+
+.pt-extra-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pt-extra-grid .pt-cell {
+  width: 78px;
+}
+
+/* Vue Cartes Mobile */
+.pt-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+.pt-card-mobile {
+  border: 1.5px solid #BFDBFE;
+  background: #F8FAFC;
+  border-radius: 12px;
+  padding: 8px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 96px;
+}
+
+.pt-card-mobile.uranium {
+  background: #FEF9C3;
+  border-color: #FACC15;
+}
+
+.pt-card-mobile.selected {
+  border-color: var(--primary-dark);
+  background: #EFF6FF;
+}
+
+.pt-card-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.pt-card-az {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  align-self: stretch;
+  min-width: 28px;
+}
+
+.pt-card-top-a {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #1D4ED8;
+  text-align: left;
+  line-height: 1.1;
+}
+
+.pt-card-bot-z {
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: #DC2626;
+  text-align: left;
+  line-height: 1.1;
+}
+
+.pt-card-sym {
+  flex: 1;
+  font-size: 1.5rem;
+  font-weight: 900;
+  text-align: center;
+  color: #0F172A;
+  line-height: 1.05;
+}
+
+.pt-card-name {
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: #334155;
+  margin-top: 6px;
+}
+</style>
+</head>
+<body>
+
+<!-- ==========================================================================
+     EN-TÊTE COMPACT
+     ========================================================================== -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="header-title-wrap">
+      <h1 class="header-title">⚛️ Entraînement DS : L'Infiniment Petit</h1>
+      <span class="header-sub">Physique-Chimie 3ème — Révisions interactives</span>
+    </div>
+    <div class="header-actions">
+      <div class="score-pill" id="global-score" title="Points gagnés sur les exercices">⭐ <span>0</span> pts</div>
+      <button type="button" class="btn-ptable" id="open-ptable">
+        📋 <span class="lbl-short">Tableau</span><span class="lbl-full"> Périodique</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ==========================================================================
+     BARRE D'ONGLETS (HAUT >= 768px, FIXE EN BAS < 768px)
+     ========================================================================== -->
+<nav class="nav-bar" aria-label="Navigation des modules">
+  <div class="nav-inner">
+    <button type="button" class="nav-btn active" data-tab="tab1">
+      <span class="nav-icon">🔬</span><span>Histoire</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab2">
+      <span class="nav-icon">⚛️</span><span>Atome</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab3">
+      <span class="nav-icon">🧪</span><span>Molécules</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab4">
+      <span class="nav-icon">📏</span><span>Échelles</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab5">
+      <span class="nav-icon">🎯</span><span>DS Blanc</span>
+    </button>
+  </div>
+</nav>
+
+<main class="app-main">
+
+  <!-- ========================================================================
+       ONGLET 1 : HISTOIRE & EXPÉRIENCE DE RUTHERFORD
+       ======================================================================== -->
+  <section id="tab1" class="tab-panel active">
+    <div class="card">
+      <h2 class="card-title">1. Frise chronologique : l'évolution du modèle de l'atome <span class="badge">D5</span></h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin:0 0 8px;">Touche chaque modèle pour afficher son principe scientifique :</p>
+      <div class="timeline-grid" id="timeline-grid"></div>
+      <div class="tl-detail" id="tl-detail"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">2. Simulation : Expérience de Rutherford (1909) <span class="badge">D4</span></h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin:0 0 10px;">Compare ce que l'on obtiendrait avec le <strong>modèle « boule pleine » (Thomson)</strong> face au <strong>modèle lacunaire (Rutherford, 1911)</strong> :</p>
+
+      <div class="model-switcher" role="tablist" aria-label="Choix du modèle d'atome">
+        <button type="button" class="model-seg-btn active-solid" id="btn-mod-solid">
+          🔴 Modèle boule pleine<br><small style="font-weight:600;">(Thomson, 1902)</small>
+        </button>
+        <button type="button" class="model-seg-btn" id="btn-mod-lacunaire">
+          ⚛️ Modèle lacunaire<br><small style="font-weight:600;">(Rutherford, 1911)</small>
+        </button>
+      </div>
+
+      <div class="flex-row">
+        <button type="button" class="btn btn-primary btn-sm" id="sim-one">▶ Tirer 1 particule α</button>
+        <button type="button" class="btn btn-success btn-sm" id="sim-burst">⚡ Salve (×10)</button>
+        <button type="button" class="btn btn-amber btn-sm" id="sim-cont">🔁 Tir continu : OFF</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="sim-reset">↺ Réinitialiser</button>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="rutherford-canvas"></canvas>
+      </div>
+
+      <div class="sim-stats">
+        <span class="stat-chip">Tirées : <span id="st-sent">0</span></span>
+        <span class="stat-chip" style="color:var(--emerald);">Traversent tout droit : <span id="st-pass">0 (0 %)</span></span>
+        <span class="stat-chip" style="color:var(--red);">Déviées / Rebondissent : <span id="st-defl">0 (0 %)</span></span>
+      </div>
+
+      <div class="sim-constat warn" id="sim-constat">
+        ⚠️ Avec le modèle boule pleine, les particules α sont massivement bloquées ou renvoyées en arrière : ce modèle est invalidé par l'expérience réelle de 1909 !
+      </div>
+
+      <div class="hint-box">
+        <button type="button" class="hint-btn">
+          <span>💡 Coup de pouce : Pourquoi l'expérience de Rutherford prouve-t-elle la structure lacunaire ?</span>
+          <span class="hint-arrow">▼</span>
+        </button>
+        <div class="hint-content">
+          En 1909, Rutherford bombarde une très fine feuille d'or avec des particules alpha (chargées positivement).<br>
+          • <strong>Observation réelle :</strong> la quasi-totalité (~99,99 %) traverse la feuille d'or tout droit sans être déviée ; seule une infime fraction (~1 sur 10 000) est déviée ou rebondit.<br>
+          • <strong>Conclusion :</strong> si les atomes étaient des boules pleines (Thomson), les particules auraient été arrêtées. L'atome est donc essentiellement constitué de <strong>vide</strong> (structure lacunaire), avec un <strong>noyau central minuscule, très dense et chargé positivement</strong>.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">3. Vrai ou Faux justifié <span class="badge">D4 / D5</span></h2>
+      <div id="vf-container"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ONGLET 2 : MODÈLE, SYMBOLE & ISOTOPES
+       ======================================================================== -->
+  <section id="tab2" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">1. Schéma tactile de l'atome de carbone <span class="badge">D4</span></h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin:0 0 8px;">Touche une <strong>étiquette</strong> ci-dessous, puis touche le <strong>numéro correspondant</strong> sur la liste du schéma :</p>
+
+      <div class="label-bank" id="carbon-bank"></div>
+
+      <div class="atom-schema-wrap">
+        <div style="text-align:center;">
+          <!-- SVG original de l'atome de carbone (6 protons, 6 neutrons, 6 électrons) -->
+          <svg viewBox="0 0 320 260" style="width:100%; max-width:340px; height:auto; background:#F8FAFC; border:1.5px solid #E2E8F0; border-radius:12px;">
+            <!-- Cortège électronique -->
+            <circle cx="160" cy="130" r="100" fill="none" stroke="#3B82F6" stroke-width="2" stroke-dasharray="6,5"/>
+            <circle cx="160" cy="130" r="64" fill="none" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="4,4"/>
+            <!-- Noyau central -->
+            <circle cx="160" cy="130" r="28" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+            <!-- Protons (+) et Neutrons (0) -->
+            <circle cx="151" cy="121" r="7" fill="#DC2626"/><text x="151" y="124" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">+</text>
+            <circle cx="168" cy="120" r="7" fill="#64748B"/><text x="168" y="123" text-anchor="middle" fill="#FFF" font-size="9" font-weight="bold">0</text>
+            <circle cx="159" cy="133" r="7" fill="#DC2626"/><text x="159" y="136" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">+</text>
+            <circle cx="148" cy="137" r="7" fill="#64748B"/><text x="148" y="140" text-anchor="middle" fill="#FFF" font-size="9" font-weight="bold">0</text>
+            <circle cx="171" cy="136" r="7" fill="#DC2626"/><text x="171" y="139" text-anchor="middle" fill="#FFF" font-size="10" font-weight="bold">+</text>
+            <circle cx="160" cy="116" r="6" fill="#64748B"/>
+            <!-- 6 Électrons (-) -->
+            <circle cx="160" cy="30" r="7" fill="#2563EB"/><text x="160" y="33" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">-</text>
+            <circle cx="246" cy="80" r="7" fill="#2563EB"/><text x="246" y="83" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">-</text>
+            <circle cx="246" cy="180" r="7" fill="#2563EB"/><text x="246" y="183" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">-</text>
+            <circle cx="74" cy="180" r="7" fill="#2563EB"/><text x="74" y="183" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">-</text>
+            <circle cx="115" cy="86" r="7" fill="#2563EB"/><text x="115" y="89" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">-</text>
+            <circle cx="205" cy="174" r="7" fill="#2563EB"/><text x="205" y="177" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold">-</text>
+
+            <!-- Flèches et pastilles numérotées 1 à 6 -->
+            <!-- 1: Proton -->
+            <line x1="52" y1="54" x2="146" y2="117" stroke="#0F172A" stroke-width="1.5"/>
+            <circle cx="42" cy="48" r="12" fill="#2563EB"/><text x="42" y="52" text-anchor="middle" fill="#FFF" font-size="12" font-weight="bold">1</text>
+            <!-- 2: Neutron -->
+            <line x1="52" y1="138" x2="141" y2="137" stroke="#0F172A" stroke-width="1.5"/>
+            <circle cx="40" cy="138" r="12" fill="#2563EB"/><text x="40" y="142" text-anchor="middle" fill="#FFF" font-size="12" font-weight="bold">2</text>
+            <!-- 3: Noyau -->
+            <line x1="65" y1="224" x2="142" y2="152" stroke="#0F172A" stroke-width="1.5"/>
+            <circle cx="54" cy="230" r="12" fill="#2563EB"/><text x="54" y="234" text-anchor="middle" fill="#FFF" font-size="12" font-weight="bold">3</text>
+            <!-- 4: Électron -->
+            <line x1="274" y1="44" x2="251" y2="75" stroke="#0F172A" stroke-width="1.5"/>
+            <circle cx="282" cy="36" r="12" fill="#2563EB"/><text x="282" y="40" text-anchor="middle" fill="#FFF" font-size="12" font-weight="bold">4</text>
+            <!-- 5: Cortège électronique -->
+            <line x1="274" y1="130" x2="260" y2="130" stroke="#0F172A" stroke-width="1.5"/>
+            <circle cx="286" cy="130" r="12" fill="#2563EB"/><text x="286" y="134" text-anchor="middle" fill="#FFF" font-size="12" font-weight="bold">5</text>
+            <!-- 6: Vide -->
+            <line x1="264" y1="224" x2="195" y2="195" stroke="#0F172A" stroke-width="1.5"/>
+            <circle cx="274" cy="230" r="12" fill="#2563EB"/><text x="274" y="234" text-anchor="middle" fill="#FFF" font-size="12" font-weight="bold">6</text>
+          </svg>
+        </div>
+
+        <div class="schema-slots" id="carbon-slots"></div>
+      </div>
+
+      <div class="flex-row" style="margin-top:12px;">
+        <button type="button" class="btn btn-primary" id="check-carbon">Vérifier le schéma</button>
+        <button type="button" class="btn btn-secondary" id="reset-carbon">↺ Effacer</button>
+      </div>
+      <div class="feedback" id="fb-carbon"></div>
+
+      <div class="hint-box">
+        <button type="button" class="hint-btn">
+          <span>💡 Coup de pouce : Neutralité électrique de l'atome</span>
+          <span class="hint-arrow">▼</span>
+        </button>
+        <div class="hint-content">
+          Un atome est toujours <strong>électriquement neutre</strong> (charge globale = 0) car il possède <strong>autant de protons (+) dans son noyau que d'électrons (-) dans son cortège électronique</strong>. Les neutrons sont neutres (charge 0).
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">2. Atelier Notation symbolique <sup>A</sup><sub>Z</sub>X <span class="badge">D1.3 / D4</span></h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin:0 0 8px;">Complète le tableau pour ces 6 atomes électriquement neutres (aide-toi du 📋 Tableau Périodique si besoin) :</p>
+
+      <div class="hint-box">
+        <button type="button" class="hint-btn">
+          <span>💡 Coup de pouce : Lire la notation <sup>A</sup><sub>Z</sub>X et calculer les neutrons (N = A − Z)</span>
+          <span class="hint-arrow">▼</span>
+        </button>
+        <div class="hint-content">
+          • <strong style="color:#DC2626;">Z (en bas à gauche)</strong> = numéro atomique = <strong>nombre de protons</strong>.<br>
+          • <strong style="color:#1D4ED8;">A (en haut à gauche)</strong> = nombre de masse = <strong>nombre total de nucléons (protons + neutrons)</strong>.<br>
+          • <strong>Nombre de neutrons</strong> : N = A − Z.<br>
+          • <strong>Nombre d'électrons</strong> (atome neutre) = Z.
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Atome</th>
+              <th>Notation</th>
+              <th>Z (protons)</th>
+              <th>A (nucléons)</th>
+              <th>Neutrons (A−Z)</th>
+              <th>Électrons</th>
+            </tr>
+          </thead>
+          <tbody id="nuclide-tbody"></tbody>
+        </table>
+      </div>
+      <div class="flex-row">
+        <button type="button" class="btn btn-primary" id="check-nuclides">Vérifier le tableau</button>
+        <button type="button" class="btn btn-secondary" id="solve-nuclides">👁️ Voir la correction</button>
+      </div>
+      <div class="feedback" id="fb-nuclides"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">3. Focus Isotopes (Chlore & Plomb) <span class="badge">D4</span></h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin:0 0 10px;">Calcule le nombre de neutrons de chaque isotope, puis réponds aux deux questions :</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Isotope</th>
+              <th>Chlore 35 (<sup>35</sup><sub>17</sub>Cl)</th>
+              <th>Chlore 37 (<sup>37</sup><sub>17</sub>Cl)</th>
+              <th>Plomb 204 (<sup>204</sup><sub>82</sub>Pb)</th>
+              <th>Plomb 206 (<sup>206</sup><sub>82</sub>Pb)</th>
+              <th>Plomb 208 (<sup>208</sup><sub>82</sub>Pb)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Protons (Z)</strong></td>
+              <td>17</td><td>17</td><td>82</td><td>82</td><td>82</td>
+            </tr>
+            <tr>
+              <td><strong>Neutrons (A − Z)</strong></td>
+              <td><input type="text" inputmode="numeric" id="iso-cl35" placeholder="?"></td>
+              <td><input type="text" inputmode="numeric" id="iso-cl37" placeholder="?"></td>
+              <td><input type="text" inputmode="numeric" id="iso-pb204" placeholder="?"></td>
+              <td><input type="text" inputmode="numeric" id="iso-pb206" placeholder="?"></td>
+              <td><input type="text" inputmode="numeric" id="iso-pb208" placeholder="?"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label style="font-weight:700; display:block; margin-bottom:4px;">Question A : Qu'est-ce qui change entre le Chlore 35 et le Chlore 37 ?</label>
+        <select id="iso-q1" style="width:100%;">
+          <option value="">-- Choisir une réponse --</option>
+          <option value="p">Leur nombre de protons</option>
+          <option value="n">Leur nombre de neutrons dans le noyau</option>
+          <option value="e">Leur nombre d'électrons</option>
+        </select>
+      </div>
+
+      <div style="margin-top:10px;">
+        <label style="font-weight:700; display:block; margin-bottom:4px;">Question B : Pourquoi appartiennent-ils au même élément chimique ?</label>
+        <select id="iso-q2" style="width:100%;">
+          <option value="">-- Choisir une réponse --</option>
+          <option value="z">Parce qu'ils possèdent le même nombre de protons (même numéro atomique Z)</option>
+          <option value="a">Parce qu'ils possèdent le même nombre de masse A</option>
+          <option value="n">Parce qu'ils ont le même nombre de neutrons</option>
+        </select>
+      </div>
+
+      <div class="flex-row" style="margin-top:12px;">
+        <button type="button" class="btn btn-primary" id="check-iso">Vérifier les isotopes</button>
+      </div>
+      <div class="feedback" id="fb-iso"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ONGLET 3 : MOLÉCULES & ÉLECTRONS
+       ======================================================================== -->
+  <section id="tab3" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">Entraîneur : Calculer le nombre d'électrons d'une molécule <span class="badge">D1.3 / D4</span></h2>
+
+      <div class="hint-box">
+        <button type="button" class="hint-btn">
+          <span>💡 Coup de pouce : Méthode pour calculer le nombre d'électrons d'une molécule</span>
+          <span class="hint-arrow">▼</span>
+        </button>
+        <div class="hint-content">
+          1. <strong>Compter les atomes</strong> grâce aux indices en bas à droite de chaque symbole (s'il n'y a pas de chiffre, c'est 1).<br>
+          2. <strong>Trouver Z</strong> de chaque type d'atome dans le Tableau Périodique : comme un atome est neutre, <strong>nombre d'électrons = Z</strong>.<br>
+          3. <strong>Multiplier et additionner</strong> : multiplier le nombre d'atomes par son Z, puis additionner le tout.
+        </div>
+      </div>
+
+      <div class="mol-selector" id="mol-selector"></div>
+      <div id="mol-workspace"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ONGLET 4 : ÉCHELLES & CALCULS (DS)
+       ======================================================================== -->
+  <section id="tab4" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">Rappels indispensables (Coups de pouce) <span class="badge">D1.3 / D5</span></h2>
+
+      <div class="hint-box">
+        <button type="button" class="hint-btn">
+          <span>💡 Coup de pouce 1 : Définition d'un ordre de grandeur (règle du seuil 5)</span>
+          <span class="hint-arrow">▼</span>
+        </button>
+        <div class="hint-content">
+          L'<strong>ordre de grandeur</strong> d'un nombre écrit en notation scientifique <code>a × 10<sup>n</sup></code> est la puissance de 10 la plus proche :<br>
+          • Si <strong>a &lt; 5</strong> : l'ordre de grandeur est <strong>10<sup>n</sup></strong> (ex : 3,2 × 10<sup>−6</sup> → 10<sup>−6</sup>).<br>
+          • Si <strong>a ≥ 5</strong> : l'ordre de grandeur est <strong>10<sup>n+1</sup></strong> (ex : 7,4 × 10<sup>−10</sup> → 10<sup>−9</sup>).
+        </div>
+      </div>
+
+      <div class="hint-box">
+        <button type="button" class="hint-btn">
+          <span>💡 Coup de pouce 2 : Notation scientifique & sous-multiples du mètre</span>
+          <span class="hint-arrow">▼</span>
+        </button>
+        <div class="hint-content">
+          Une notation scientifique s'écrit <code>a × 10<sup>n</sup></code> avec <strong>1 ≤ a &lt; 10</strong>.<br>
+          • 1 mm (millimètre) = <strong>10<sup>−3</sup> m</strong><br>
+          • 1 µm (micromètre) = <strong>10<sup>−6</sup> m</strong><br>
+          • 1 nm (nanomètre) = <strong>10<sup>−9</sup> m</strong><br>
+          • 1 pm (picomètre) = <strong>10<sup>−12</sup> m</strong><br>
+          • 1 fm (femtomètre) = <strong>10<sup>−15</sup> m</strong>
+        </div>
+      </div>
+
+      <div class="hint-box">
+        <button type="button" class="hint-btn">
+          <span>💡 Coup de pouce 3 : Rapport atome / noyau (10⁵ = 100 000)</span>
+          <span class="hint-arrow">▼</span>
+        </button>
+        <div class="hint-content">
+          Un atome mesure environ <strong>10<sup>−10</sup> m</strong> et son noyau environ <strong>10<sup>−15</sup> m</strong>.<br>
+          Le rapport vaut : <code>10<sup>−10</sup> ÷ 10<sup>−15</sup> = 10<sup>5</sup> = 100 000</code>.<br>
+          L'atome est donc <strong>100 000 fois plus grand</strong> que son noyau (et le noyau est 100 000 fois plus petit que l'atome).
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Exercice 1 — Axe interactif des puissances de 10 <span class="badge">D5</span></h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin:0 0 8px;">Touche un <strong>objet</strong>, puis touche sa <strong>graduation</strong> sur l'axe (vertical sur smartphone, horizontal sur tablette/PC) :</p>
+      <div class="axis-bank" id="axis-bank"></div>
+      <div class="axis-container" id="axis-container"></div>
+      <div class="flex-row" style="margin-top:12px;">
+        <button type="button" class="btn btn-primary" id="check-axis">Vérifier l'axe</button>
+        <button type="button" class="btn btn-secondary" id="reset-axis">↺ Réinitialiser</button>
+      </div>
+      <div class="feedback" id="fb-axis"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Exercice 2 — Conversions, notation scientifique & ordres de grandeur <span class="badge">D1.3</span></h2>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Objet</th>
+              <th>Dimension</th>
+              <th>Notation scientifique (a × 10<sup>n</sup> m)</th>
+              <th>Ordre de grandeur</th>
+            </tr>
+          </thead>
+          <tbody id="conv-tbody"></tbody>
+        </table>
+      </div>
+      <div class="flex-row">
+        <button type="button" class="btn btn-primary" id="check-conv">Vérifier les conversions</button>
+      </div>
+      <div class="feedback" id="fb-conv"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Exercice 3 — Calculs types DS (STM & Maquette à l'échelle) <span class="badge">D1.3 / D4</span></h2>
+
+      <div class="step-box">
+        <div class="step-title">Partie A : Microscope à effet tunnel (STM)</div>
+        <p style="font-size:0.9rem; margin:0 0 10px;">Un atome de métal a un diamètre <strong>d = 2,5 × 10<sup>−10</sup> m</strong>.</p>
+        <div style="margin-bottom:10px;">
+          <label style="font-weight:700; display:block; margin-bottom:4px;">1) Combien d'atomes peut-on aligner sur une longueur L = 2 mm (2 × 10<sup>−3</sup> m) ?</label>
+          <div class="flex-row">
+            <input type="text" inputmode="decimal" id="stm-n-a" placeholder="ex: 8" style="width:90px;">
+            <strong>× 10^</strong>
+            <input type="text" inputmode="numeric" id="stm-n-p" placeholder="ex: 6" style="width:80px;">
+            <span>atomes</span>
+          </div>
+        </div>
+        <div>
+          <label style="font-weight:700; display:block; margin-bottom:4px;">2) Calculer le diamètre du noyau de cet atome (100 000 fois plus petit) :</label>
+          <div class="flex-row">
+            <input type="text" inputmode="decimal" id="stm-k-a" placeholder="ex: 2,5" style="width:90px;">
+            <strong>× 10^</strong>
+            <input type="text" inputmode="numeric" id="stm-k-p" placeholder="ex: -15" style="width:80px;">
+            <span>m</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-title">Partie B : Problème d'échelle (maquette)</div>
+        <p style="font-size:0.9rem; margin:0 0 10px;">On représente le noyau par une bille de rayon <strong>r = 1 mm</strong>. Sachant que l'atome est 100 000 fois plus grand que son noyau, quel est le rayon <strong>R</strong> (en mètres) de l'atome à cette échelle ?</p>
+        <div class="flex-row">
+          <label for="scale-r" style="font-weight:700;">R =</label>
+          <input type="text" inputmode="decimal" id="scale-r" placeholder="?" style="width:110px;">
+          <strong>m</strong>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="check-stm">Vérifier les calculs DS</button>
+      <div class="feedback" id="fb-stm"></div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       ONGLET 5 : UNIVERS & MINI-DS BLANC (/20)
+       ======================================================================== -->
+  <section id="tab5" class="tab-panel">
+    <div class="card">
+      <h2 class="card-title">1. Les éléments chimiques dans l'Univers et sur Terre <span class="badge">D1.3 / D5</span></h2>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3 style="margin:0 0 10px; font-size:0.95rem;">🌌 Composition de l'Univers</h3>
+          <div class="bar-row"><div class="bar-label"><span>Hydrogène (H)</span><span>90 %</span></div><div class="bar-track"><div class="bar-fill" style="width:90%; background:#1E3A8A;"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Hélium (He)</span><span>9 %</span></div><div class="bar-track"><div class="bar-fill" style="width:9%; background:#3B82F6;"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Autres éléments</span><span>1 %</span></div><div class="bar-track"><div class="bar-fill" style="width:2%; background:#94A3B8;"></div></div></div>
+        </div>
+
+        <div class="chart-card">
+          <h3 style="margin:0 0 10px; font-size:0.95rem;">🌍 Composition de la Terre</h3>
+          <div class="bar-row"><div class="bar-label"><span>Fer (Fe)</span><span>32,1 %</span></div><div class="bar-track"><div class="bar-fill" style="width:80%; background:#1E40AF;"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Oxygène (O)</span><span>30,1 %</span></div><div class="bar-track"><div class="bar-fill" style="width:75%; background:#2563EB;"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Silicium (Si)</span><span>15,1 %</span></div><div class="bar-track"><div class="bar-fill" style="width:38%; background:#60A5FA;"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Magnésium (Mg)</span><span>13,9 %</span></div><div class="bar-track"><div class="bar-fill" style="width:35%; background:#93C5FD;"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Autres (S, Ni, Ca…)</span><span>8,8 %</span></div><div class="bar-track"><div class="bar-fill" style="width:22%; background:#CBD5E1;"></div></div></div>
+        </div>
+      </div>
+
+      <div class="hint-box">
+        <button type="button" class="hint-btn">
+          <span>💡 Coup de pouce : Origine des éléments chimiques (Big Bang vs Étoiles)</span>
+          <span class="hint-arrow">▼</span>
+        </button>
+        <div class="hint-content">
+          • <strong>Big Bang :</strong> formation des premiers éléments légers, l'<strong>hydrogène (H)</strong> et l'<strong>hélium (He)</strong>.<br>
+          • <strong>Au cœur des étoiles :</strong> des centaines de millions d'années plus tard, les éléments plus lourds (carbone, oxygène, fer…) se forment par fusion nucléaire.<br>
+          • Les éléments chimiques sont les mêmes partout dans l'Univers, mais leurs <strong>proportions varient</strong> selon les astres.
+        </div>
+      </div>
+
+      <div style="display:grid; gap:10px; margin-top:10px;">
+        <div>
+          <label style="font-weight:700; display:block; margin-bottom:4px;">1) Quels sont les deux éléments les plus abondants dans l'Univers ?</label>
+          <select id="uni-q1" style="width:100%;">
+            <option value="">-- Choisir --</option>
+            <option value="ok">L'hydrogène (90 %) et l'hélium (9 %)</option>
+            <option value="no1">Le fer et l'oxygène</option>
+            <option value="no2">Le carbone et l'azote</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-weight:700; display:block; margin-bottom:4px;">2) Où se sont formés les éléments plus lourds (fer, oxygène, carbone…) ?</label>
+          <select id="uni-q2" style="width:100%;">
+            <option value="">-- Choisir --</option>
+            <option value="no1">Uniquement sur Terre</option>
+            <option value="ok">Au sein des étoiles</option>
+            <option value="no2">Avant le Big Bang</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-weight:700; display:block; margin-bottom:4px;">3) L'hydrogène et l'hélium sont-ils majoritaires sur Terre ?</label>
+          <select id="uni-q3" style="width:100%;">
+            <option value="">-- Choisir --</option>
+            <option value="no1">Oui, la Terre est faite à 99 % d'hydrogène et d'hélium</option>
+            <option value="ok">Non, sur Terre les éléments majoritaires sont le fer (32,1 %) et l'oxygène (30,1 %)</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex-row" style="margin-top:10px;">
+        <button type="button" class="btn btn-primary" id="check-uni">Vérifier les 3 questions</button>
+      </div>
+      <div class="feedback" id="fb-uni"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">2. 🎯 Mini-DS Blanc aléatoire (noté sur 20) <span class="badge badge-green">D1.3 • D4 • D5</span></h2>
+      <p style="color:var(--muted); font-size:0.9rem; margin:0 0 12px;">10 questions tirées au sort (2 points chacune) pour t'évaluer dans les conditions du contrôle, avec bilan par compétences.</p>
+      <div class="flex-row" style="margin-bottom:14px;">
+        <button type="button" class="btn btn-primary" id="btn-new-ds">🎲 Générer un nouveau sujet</button>
+        <button type="button" class="btn btn-success" id="btn-grade-ds">✅ Corriger ma copie</button>
+      </div>
+      <div id="ds-container"></div>
+      <div id="ds-result" style="display:none; margin-top:14px;"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==========================================================================
+     MODALE TABLEAU PÉRIODIQUE (VUE CARTES MOBILE & VUE 18 COLONNES)
+     ========================================================================== -->
+<div class="modal-backdrop" id="pt-modal" role="dialog" aria-modal="true" aria-labelledby="pt-modal-title">
+  <div class="modal-window">
+    <div class="modal-sticky-top">
+      <div class="modal-header-row">
+        <h2 id="pt-modal-title" style="margin:0; font-size:1.05rem; font-weight:800;">📋 Tableau Périodique des Éléments</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="close-ptable">✕ Fermer</button>
+      </div>
+      <div class="modal-controls">
+        <input type="text" id="pt-search" class="pt-search" placeholder="🔍 Rechercher (nom, symbole ou Z)…">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-view-cards">📱 Cartes</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-view-grid">🗓️ 18 colonnes</button>
+      </div>
+      <div class="pt-summary" id="pt-summary">
+        <span>👆 Touche un élément pour afficher sa fiche complète (Z, A, neutrons, électrons).</span>
+      </div>
+    </div>
+
+    <div class="modal-body" id="pt-body"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ========================================================================
+     1. GESTION DU SCORE GLOBAL & NAVIGATION
+     ======================================================================== */
+  let globalPoints = 0;
+  const rewardedKeys = new Set();
+
+  function addPoints(key, pts) {
+    if (rewardedKeys.has(key)) return;
+    rewardedKeys.add(key);
+    globalPoints += pts;
+    document.querySelector('#global-score span').textContent = globalPoints;
+  }
+
+  // Navigation entre onglets
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      navBtns.forEach(b => b.classList.toggle('active', b === btn));
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === target));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (target === 'tab1') setTimeout(resizeCanvas, 50);
+    });
+  });
+
+  // Système universel de coups de pouce accordéons
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.hint-btn');
+    if (btn) {
+      btn.parentElement.classList.toggle('open');
+    }
+  });
+
+  /* ========================================================================
+     2. DONNÉES & MODALE TABLEAU PÉRIODIQUE (PÉRIODES 1 À 4 + Ag, Au, Pb, U)
+     ======================================================================== */
+  const ELEMENTS = [
+    // Période 1
+    { z:1,  a:1,   sym:'H',  name:'Hydrogène',   row:1, col:1 },
+    { z:2,  a:4,   sym:'He', name:'Hélium',      row:1, col:18 },
+    // Période 2
+    { z:3,  a:7,   sym:'Li', name:'Lithium',     row:2, col:1 },
+    { z:4,  a:9,   sym:'Be', name:'Béryllium',   row:2, col:2 },
+    { z:5,  a:11,  sym:'B',  name:'Bore',        row:2, col:13 },
+    { z:6,  a:12,  sym:'C',  name:'Carbone',     row:2, col:14 },
+    { z:7,  a:14,  sym:'N',  name:'Azote',       row:2, col:15 },
+    { z:8,  a:16,  sym:'O',  name:'Oxygène',     row:2, col:16 },
+    { z:9,  a:19,  sym:'F',  name:'Fluor',       row:2, col:17 },
+    { z:10, a:20,  sym:'Ne', name:'Néon',        row:2, col:18 },
+    // Période 3
+    { z:11, a:23,  sym:'Na', name:'Sodium',      row:3, col:1 },
+    { z:12, a:24,  sym:'Mg', name:'Magnésium',   row:3, col:2 },
+    { z:13, a:27,  sym:'Al', name:'Aluminium',   row:3, col:13 },
+    { z:14, a:28,  sym:'Si', name:'Silicium',    row:3, col:14 },
+    { z:15, a:31,  sym:'P',  name:'Phosphore',   row:3, col:15 },
+    { z:16, a:32,  sym:'S',  name:'Soufre',      row:3, col:16 },
+    { z:17, a:35,  sym:'Cl', name:'Chlore',      row:3, col:17 },
+    { z:18, a:40,  sym:'Ar', name:'Argon',       row:3, col:18 },
+    // Période 4
+    { z:19, a:39,  sym:'K',  name:'Potassium',   row:4, col:1 },
+    { z:20, a:40,  sym:'Ca', name:'Calcium',     row:4, col:2 },
+    { z:21, a:45,  sym:'Sc', name:'Scandium',    row:4, col:3 },
+    { z:22, a:48,  sym:'Ti', name:'Titane',      row:4, col:4 },
+    { z:23, a:51,  sym:'V',  name:'Vanadium',    row:4, col:5 },
+    { z:24, a:52,  sym:'Cr', name:'Chrome',      row:4, col:6 },
+    { z:25, a:55,  sym:'Mn', name:'Manganèse',   row:4, col:7 },
+    { z:26, a:56,  sym:'Fe', name:'Fer',         row:4, col:8 },
+    { z:27, a:59,  sym:'Co', name:'Cobalt',      row:4, col:9 },
+    { z:28, a:58,  sym:'Ni', name:'Nickel',      row:4, col:10 },
+    { z:29, a:63,  sym:'Cu', name:'Cuivre',      row:4, col:11 },
+    { z:30, a:64,  sym:'Zn', name:'Zinc',        row:4, col:12 },
+    { z:31, a:69,  sym:'Ga', name:'Gallium',     row:4, col:13 },
+    { z:32, a:74,  sym:'Ge', name:'Germanium',   row:4, col:14 },
+    { z:33, a:75,  sym:'As', name:'Arsenic',     row:4, col:15 },
+    { z:34, a:80,  sym:'Se', name:'Sélénium',    row:4, col:16 },
+    { z:35, a:79,  sym:'Br', name:'Brome',       row:4, col:17 },
+    { z:36, a:84,  sym:'Kr', name:'Krypton',     row:4, col:18 },
+    // Autres éléments utiles en 3ème
+    { z:47, a:107, sym:'Ag', name:'Argent',      extra:true },
+    { z:79, a:197, sym:'Au', name:'Or',          extra:true },
+    { z:82, a:208, sym:'Pb', name:'Plomb',       extra:true },
+    { z:92, a:238, sym:'U',  name:'Uranium',     extra:true, uranium:true }
+  ];
+
+  const ptModal = document.getElementById('pt-modal');
+  const ptBody = document.getElementById('pt-body');
+  const ptSearch = document.getElementById('pt-search');
+  const ptSummary = document.getElementById('pt-summary');
+  const btnViewCards = document.getElementById('btn-view-cards');
+  const btnViewGrid = document.getElementById('btn-view-grid');
+  let ptView = window.innerWidth < 768 ? 'cards' : 'grid';
+  let selectedElZ = null;
+
+  function selectElement(el) {
+    selectedElZ = el.z;
+    const n = el.a - el.z;
+    ptSummary.innerHTML = `
+      <span style="font-size:1.1rem; font-weight:900; color:#1E3A8A;">${el.sym} — ${el.name}</span>
+      <span style="color:#DC2626;">Z = ${el.z} protons</span>
+      <span style="color:#1D4ED8;">A = ${el.a} nucléons</span>
+      <span>Neutrons = ${n}</span>
+      <span style="color:#059669;">Électrons = ${el.z}</span>
+    `;
+    renderPeriodicTable();
+  }
+
+  function matchElement(el, q) {
+    if (!q) return true;
+    const s = q.trim().toLowerCase();
+    return el.name.toLowerCase().includes(s) || el.sym.toLowerCase().includes(s) || String(el.z) === s;
+  }
+
+  function renderPeriodicTable() {
+    const q = ptSearch.value.trim();
+    btnViewCards.className = 'btn btn-sm ' + (ptView === 'cards' ? 'btn-primary' : 'btn-secondary');
+    btnViewGrid.className = 'btn btn-sm ' + (ptView === 'grid' ? 'btn-primary' : 'btn-secondary');
+
+    if (ptView === 'cards') {
+      const filtered = ELEMENTS.filter(el => matchElement(el, q));
+      let html = '<div class="pt-cards-grid">';
+      filtered.forEach(el => {
+        const cls = 'pt-card-mobile' + (el.uranium ? ' uranium' : '') + (selectedElZ === el.z ? ' selected' : '');
+        html += `
+          <div class="${cls}" data-z="${el.z}">
+            <div class="pt-card-main">
+              <div class="pt-card-az">
+                <div class="pt-card-top-a">${el.a}</div>
+                <div class="pt-card-bot-z">${el.z}</div>
+              </div>
+              <div class="pt-card-sym">${el.sym}</div>
+            </div>
+            <div class="pt-card-name">${el.name}</div>
+          </div>`;
+      });
+      html += '</div>';
+      if (!filtered.length) html = '<p style="text-align:center; color:var(--muted);">Aucun élément trouvé.</p>';
+      ptBody.innerHTML = html;
+    } else {
+      let html = '<div class="pt-grid-scroll"><div class="pt-grid-18">';
+      // Numéros de colonnes 1 à 18
+      for (let c = 1; c <= 18; c++) {
+        html += `<div class="pt-col-num">${c}</div>`;
+      }
+      // Légende visuelle centrale (colonnes 3 à 12, lignes 1 à 3 -> grid-row 2 à 5)
+      html += `
+        <div class="pt-legend-box">
+          <div class="pt-legend-sample">
+            <div class="pt-main-row">
+              <div class="pt-az-col">
+                <div class="pt-top-a" style="font-size:0.85rem;">A</div>
+                <div class="pt-bot-z" style="font-size:0.85rem;">Z</div>
+              </div>
+              <div class="pt-sym" style="font-size:1.55rem;">X</div>
+            </div>
+            <div class="pt-name" style="font-size:0.72rem; color:var(--muted);">nom</div>
+          </div>
+          <div style="font-size:0.8rem; line-height:1.5;">
+            <div><strong class="num-a">↖ En haut à gauche (bleu) :</strong> Nombre de masse <strong>A</strong> (protons + neutrons)</div>
+            <div><strong class="num-z">↙ En bas à gauche (rouge) :</strong> Numéro atomique <strong>Z</strong> (nombre de protons)</div>
+            <div><strong>● Centre / bas :</strong> Symbole chimique <strong>X</strong> et nom de l'élément</div>
+          </div>
+        </div>
+      `;
+      // Cases périodes 1 à 4
+      ELEMENTS.filter(el => !el.extra).forEach(el => {
+        const isMatch = q && matchElement(el, q);
+        const isDim = q && !isMatch;
+        const cls = 'pt-cell' + (selectedElZ === el.z ? ' selected' : '') + (isMatch ? ' match' : '') + (isDim ? ' dimmed' : '');
+        html += `
+          <div class="${cls}" style="grid-column:${el.col}; grid-row:${el.row + 1};" data-z="${el.z}">
+            <div class="pt-main-row">
+              <div class="pt-az-col">
+                <div class="pt-top-a">${el.a}</div>
+                <div class="pt-bot-z">${el.z}</div>
+              </div>
+              <div class="pt-sym">${el.sym}</div>
+            </div>
+            <div class="pt-name">${el.name}</div>
+          </div>`;
+      });
+      html += '</div></div>';
+
+      // Ligne complémentaire : Ag, Au, Pb, U
+      html += '<div class="pt-extra-row"><strong style="font-size:0.86rem; color:#1E293B;">Autres éléments utiles en 3ème :</strong><div class="pt-extra-grid">';
+      ELEMENTS.filter(el => el.extra).forEach(el => {
+        const isMatch = q && matchElement(el, q);
+        const isDim = q && !isMatch;
+        const cls = 'pt-cell' + (el.uranium ? ' uranium' : '') + (selectedElZ === el.z ? ' selected' : '') + (isMatch ? ' match' : '') + (isDim ? ' dimmed' : '');
+        html += `
+          <div class="${cls}" data-z="${el.z}">
+            <div class="pt-main-row">
+              <div class="pt-az-col">
+                <div class="pt-top-a">${el.a}</div>
+                <div class="pt-bot-z">${el.z}</div>
+              </div>
+              <div class="pt-sym">${el.sym}</div>
+            </div>
+            <div class="pt-name">${el.name}</div>
+          </div>`;
+      });
+      html += '</div></div>';
+      ptBody.innerHTML = html;
+    }
+  }
+
+  ptBody.addEventListener('click', (e) => {
+    const cell = e.target.closest('[data-z]');
+    if (!cell) return;
+    const el = ELEMENTS.find(x => x.z === Number(cell.dataset.z));
+    if (el) selectElement(el);
+  });
+
+  document.getElementById('open-ptable').addEventListener('click', () => {
+    ptView = window.innerWidth < 768 ? 'cards' : 'grid';
+    ptModal.classList.add('open');
+    renderPeriodicTable();
+  });
+  document.getElementById('close-ptable').addEventListener('click', () => ptModal.classList.remove('open'));
+  ptModal.addEventListener('click', (e) => { if (e.target === ptModal) ptModal.classList.remove('open'); });
+  btnViewCards.addEventListener('click', () => { ptView = 'cards'; renderPeriodicTable(); });
+  btnViewGrid.addEventListener('click', () => { ptView = 'grid'; renderPeriodicTable(); });
+  ptSearch.addEventListener('input', renderPeriodicTable);
+
+  /* ========================================================================
+     3. ONGLET 1 : FRISE CHRONOLOGIQUE, SIMULATION RUTHERFORD, VRAI/FAUX
+     ======================================================================== */
+  const TIMELINE = [
+    {
+      date: 'Antiquité (Ve s. av. J.-C.)',
+      name: 'Démocrite',
+      svg: '<svg viewBox="0 0 80 80" width="64" height="64"><circle cx="40" cy="40" r="26" fill="#64748B" stroke="#334155" stroke-width="3"/></svg>',
+      desc: '<strong>Les atomistes grecs (Démocrite) :</strong> la matière est constituée de grains microscopiques pleins, invisibles et <strong>indivisibles</strong> (« atomos »), séparés par du vide.'
+    },
+    {
+      date: '1902',
+      name: 'Modèle de Thomson',
+      svg: '<svg viewBox="0 0 80 80" width="64" height="64"><circle cx="40" cy="40" r="28" fill="#FDA4AF" stroke="#E11D48" stroke-width="2.5"/><text x="27" y="34" fill="#9F1239" font-weight="bold" font-size="12">+</text><text x="48" y="54" fill="#9F1239" font-weight="bold" font-size="12">+</text><circle cx="50" cy="30" r="5" fill="#2563EB"/><circle cx="30" cy="48" r="5" fill="#2563EB"/><circle cx="40" cy="38" r="5" fill="#2563EB"/></svg>',
+      desc: '<strong>Modèle « boule pleine / pudding » (Thomson, 1902) :</strong> l\'atome est une sphère pleine chargée positivement dans laquelle sont incrustés des électrons chargés négativement.'
+    },
+    {
+      date: '1911',
+      name: 'Modèle de Rutherford',
+      svg: '<svg viewBox="0 0 80 80" width="64" height="64"><ellipse cx="40" cy="40" rx="30" ry="12" fill="none" stroke="#3B82F6" stroke-width="1.5" transform="rotate(30 40 40)"/><ellipse cx="40" cy="40" rx="30" ry="12" fill="none" stroke="#3B82F6" stroke-width="1.5" transform="rotate(-30 40 40)"/><circle cx="40" cy="40" r="6" fill="#DC2626"/><circle cx="64" cy="54" r="4" fill="#2563EB"/><circle cx="16" cy="26" r="4" fill="#2563EB"/></svg>',
+      desc: '<strong>Modèle planétaire (Rutherford, 1911) :</strong> l\'atome est essentiellement constitué de <strong>vide</strong>. Il possède un noyau central minuscule et positif autour duquel tournent les électrons négatifs.'
+    },
+    {
+      date: '1927',
+      name: 'Modèle probabiliste',
+      svg: '<svg viewBox="0 0 80 80" width="64" height="64"><circle cx="40" cy="40" r="30" fill="rgba(59,130,246,0.16)"/><circle cx="40" cy="40" r="19" fill="rgba(59,130,246,0.28)"/><circle cx="40" cy="40" r="5" fill="#DC2626"/></svg>',
+      desc: '<strong>Physique moderne (1927) :</strong> on ne connaît pas la trajectoire exacte des électrons. On représente leurs zones de présence probable autour du noyau par un <strong>nuage électronique</strong>.'
+    }
+  ];
+
+  const tlGrid = document.getElementById('timeline-grid');
+  const tlDetail = document.getElementById('tl-detail');
+  TIMELINE.forEach((item, idx) => {
+    const div = document.createElement('div');
+    div.className = 'tl-card' + (idx === 0 ? ' active' : '');
+    div.innerHTML = `<div class="tl-date">${item.date}</div><div class="tl-name">${item.name}</div>${item.svg}`;
+    div.addEventListener('click', () => {
+      document.querySelectorAll('.tl-card').forEach(c => c.classList.remove('active'));
+      div.classList.add('active');
+      tlDetail.innerHTML = item.desc;
+    });
+    tlGrid.appendChild(div);
+  });
+  tlDetail.innerHTML = TIMELINE[0].desc;
+
+  // Simulation Canvas Rutherford (Retina DPR) — Modèle boule pleine vs Modèle lacunaire
+  const canvas = document.getElementById('rutherford-canvas');
+  const ctx = canvas.getContext('2d');
+  let cw = 600, ch = 260, parts = [], stSent = 0, stPass = 0, stDefl = 0, raf = null, contInt = null;
+  let simModel = 'solid';
+  const nucleiY = [0.22, 0.5, 0.78];
+
+  function resizeCanvas() {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    const dpr = window.devicePixelRatio || 1;
+    cw = r.width; ch = r.height;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawSim();
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  function updateSimStats() {
+    const decided = stPass + stDefl;
+    const pPass = decided ? Math.round((stPass / decided) * 100) : 0;
+    const pDefl = decided ? Math.round((stDefl / decided) * 100) : 0;
+    document.getElementById('st-sent').textContent = stSent;
+    document.getElementById('st-pass').textContent = `${stPass} (${pPass} %)`;
+    document.getElementById('st-defl').textContent = `${stDefl} (${pDefl} %)`;
+  }
+
+  function setSimModel(mode) {
+    simModel = mode;
+    document.getElementById('btn-mod-solid').className = 'model-seg-btn' + (mode === 'solid' ? ' active-solid' : '');
+    document.getElementById('btn-mod-lacunaire').className = 'model-seg-btn' + (mode === 'lacunaire' ? ' active-lacunaire' : '');
+    const constat = document.getElementById('sim-constat');
+    if (mode === 'solid') {
+      constat.className = 'sim-constat warn';
+      constat.textContent = '⚠️ Avec le modèle boule pleine, les particules α sont massivement bloquées ou renvoyées en arrière : ce modèle est invalidé par l\'expérience réelle de 1909 !';
+    } else {
+      constat.className = 'sim-constat ok';
+      constat.textContent = '✅ La quasi-totalité des particules α traverse tout droit : l\'atome est essentiellement constitué de vide (structure lacunaire) avec un noyau central minuscule et positif.';
+    }
+    resetSim();
+  }
+
+  function resetSim() {
+    if (contInt) {
+      clearInterval(contInt);
+      contInt = null;
+      document.getElementById('sim-cont').textContent = '🔁 Tir continu : OFF';
+    }
+    parts = []; stSent = 0; stPass = 0; stDefl = 0;
+    updateSimStats();
+    drawSim();
+  }
+
+  function spawnAlpha(n) {
+    for (let i = 0; i < n; i++) {
+      parts.push({ x: 18 - i * 9, y: 24 + Math.random() * (ch - 48), vx: 5.2, vy: 0, checked: false, defl: false, trail: [] });
+      stSent++;
+    }
+    updateSimStats();
+    if (!raf) loopSim();
+  }
+
+  function drawSim() {
+    const fx = cw * 0.52;
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(0, 0, cw, ch);
+
+    // Écran détecteur à droite
+    ctx.fillStyle = 'rgba(34, 197, 94, 0.25)';
+    ctx.fillRect(cw - 12, 14, 8, ch - 28);
+    ctx.strokeStyle = '#22C55E';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cw - 12, 14, 8, ch - 28);
+
+    if (simModel === 'solid') {
+      // Feuille d'or : sphères pleines serrées (Thomson)
+      const count = 5;
+      const r = (ch - 20) / (count * 2) + 2;
+      for (let i = 0; i < count; i++) {
+        const cy = 10 + r + i * (r * 1.92);
+        const grad = ctx.createRadialGradient(fx - 6, cy - 6, 4, fx, cy, r);
+        grad.addColorStop(0, '#FECDD3');
+        grad.addColorStop(1, '#E11D48');
+        ctx.beginPath();
+        ctx.arc(fx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = '#FB7185';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#881337';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('+', fx - 9, cy - 4);
+        ctx.fillText('+', fx + 8, cy + 10);
+
+        ctx.beginPath(); ctx.arc(fx + 7, cy - 7, 4, 0, Math.PI * 2); ctx.fillStyle = '#2563EB'; ctx.fill();
+        ctx.beginPath(); ctx.arc(fx - 6, cy + 8, 4, 0, Math.PI * 2); ctx.fillStyle = '#2563EB'; ctx.fill();
+      }
+      ctx.textAlign = 'left';
+    } else {
+      // Feuille d'or : modèle lacunaire (Rutherford 1911)
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.08)';
+      ctx.fillRect(fx - 18, 0, 36, ch);
+      nucleiY.forEach(ry => {
+        const ny = ch * ry;
+        ctx.beginPath();
+        ctx.arc(fx, ny, 36, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(fx, ny, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#EF4444';
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('+', fx, ny + 3);
+      });
+      ctx.textAlign = 'left';
+    }
+
+    // Légendes
+    ctx.fillStyle = '#CBD5E1';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('Source α (+)', 10, 18);
+    ctx.fillText(simModel === 'solid' ? 'Boules pleines' : "Feuille d'or (vide)", fx - 38, 18);
+    ctx.fillText('Écran', cw - 48, 18);
+
+    // Particules alpha
+    parts.forEach(p => {
+      if (p.trail.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(p.trail[0].x, p.trail[0].y);
+        for (let k = 1; k < p.trail.length; k++) ctx.lineTo(p.trail[k].x, p.trail[k].y);
+        ctx.strokeStyle = p.defl ? '#F87171' : '#38BDF8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = p.defl ? '#EF4444' : '#7DD3FC';
+      ctx.fill();
+    });
+  }
+
+  function loopSim() {
+    const fx = cw * 0.52;
+    let alive = false;
+    parts.forEach(p => {
+      if (p.x < -30 || p.x > cw + 20 || p.y < -20 || p.y > ch + 20) return;
+      alive = true;
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > 18) p.trail.shift();
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (simModel === 'solid') {
+        if (!p.checked && p.x >= fx - 24) {
+          p.checked = true;
+          p.defl = true;
+          const angle = (Math.random() - 0.5) * 1.6;
+          p.vx = -4.2 * Math.cos(angle);
+          p.vy = 4.2 * Math.sin(angle);
+          stDefl++;
+          updateSimStats();
+        }
+      } else {
+        if (!p.checked && p.x >= fx - 6) {
+          p.checked = true;
+          let hit = false;
+          for (const ry of nucleiY) {
+            const dy = p.y - ch * ry;
+            if (Math.abs(dy) < 7) {
+              hit = true;
+              p.defl = true;
+              if (Math.abs(dy) < 3) { p.vx = -4.2; p.vy = dy * 0.7; }
+              else { p.vx = 2.6; p.vy = (dy > 0 ? 1 : -1) * 3.8; }
+              break;
+            }
+          }
+          if (hit) stDefl++; else stPass++;
+          updateSimStats();
+        }
+      }
+    });
+    drawSim();
+    if (alive) raf = requestAnimationFrame(loopSim);
+    else raf = null;
+  }
+
+  document.getElementById('btn-mod-solid').addEventListener('click', () => setSimModel('solid'));
+  document.getElementById('btn-mod-lacunaire').addEventListener('click', () => setSimModel('lacunaire'));
+  document.getElementById('sim-one').addEventListener('click', () => spawnAlpha(1));
+  document.getElementById('sim-burst').addEventListener('click', () => spawnAlpha(10));
+  document.getElementById('sim-cont').addEventListener('click', () => {
+    const btn = document.getElementById('sim-cont');
+    if (contInt) { clearInterval(contInt); contInt = null; btn.textContent = '🔁 Tir continu : OFF'; }
+    else { spawnAlpha(5); contInt = setInterval(() => spawnAlpha(4), 450); btn.textContent = '⏹ Tir continu : ON'; }
+  });
+  document.getElementById('sim-reset').addEventListener('click', resetSim);
+
+  // Mini-exercice Vrai / Faux (6 affirmations)
+  const VF_DATA = [
+    { q: 'Dans le modèle de Thomson (1902), l\'atome possède un noyau central très petit entouré de vide.', ans: false, exp: 'Faux : Thomson imaginait une sphère pleine positive avec des électrons incrustés. C\'est Rutherford (1911) qui a découvert le noyau et le vide.' },
+    { q: 'Dans l\'expérience de Rutherford, la majorité des particules alpha traverse la feuille d\'or sans être déviée.', ans: true, exp: 'Vrai : cela prouve que l\'atome est essentiellement constitué de vide (structure lacunaire).' },
+    { q: 'Le noyau d\'un atome est constitué de protons et d\'électrons.', ans: false, exp: 'Faux : le noyau contient des protons (+) et des neutrons (0). Les électrons (-) tournent autour du noyau.' },
+    { q: 'Un atome est électriquement neutre car il contient autant de protons que d\'électrons.', ans: true, exp: 'Vrai : les charges positives des protons compensent exactement les charges négatives des électrons.' },
+    { q: 'L\'hydrogène et l\'hélium sont les deux éléments les plus abondants de l\'Univers ; ils se sont formés peu après le Big Bang.', ans: true, exp: 'Vrai : ils représentent environ 99 % de la matière de l\'Univers.' },
+    { q: 'Les éléments chimiques présents sur Terre sont différents de ceux que l\'on trouve dans le reste de l\'Univers.', ans: false, exp: 'Faux : ce sont les mêmes éléments chimiques partout dans l\'Univers, seules leurs proportions varient.' }
+  ];
+
+  const vfCont = document.getElementById('vf-container');
+  VF_DATA.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'vf-item';
+    div.innerHTML = `
+      <div class="vf-q">${i + 1}. ${item.q}</div>
+      <div class="vf-btns">
+        <button type="button" class="vf-btn" data-val="true">Vrai</button>
+        <button type="button" class="vf-btn" data-val="false">Faux</button>
+      </div>
+      <div class="vf-exp"></div>
+    `;
+    div.querySelectorAll('.vf-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const chosen = b.dataset.val === 'true';
+        const ok = chosen === item.ans;
+        div.querySelectorAll('.vf-btn').forEach(x => x.className = 'vf-btn');
+        b.classList.add(ok ? 'selected-ok' : 'selected-err');
+        const exp = div.querySelector('.vf-exp');
+        exp.className = 'vf-exp show ' + (ok ? 'feedback ok' : 'feedback err');
+        exp.textContent = (ok ? '✅ Bravo ! ' : '❌ Pas tout à fait. ') + item.exp;
+        if (ok) addPoints('vf-' + i, 1);
+      });
+    });
+    vfCont.appendChild(div);
+  });
+
+  /* ========================================================================
+     4. ONGLET 2 : SCHÉMA CARBONE, ATELIER A/Z X, ISOTOPES
+     ======================================================================== */
+  const CARBON_LABELS = ['Proton (+)', 'Neutron (0)', 'Noyau (+)', 'Électron (-)', 'Cortège électronique (-)', 'Vide'];
+  let selectedCarbonLabel = null;
+  const carbonAnswers = Array(6).fill('');
+
+  const carbonBank = document.getElementById('carbon-bank');
+  const carbonSlots = document.getElementById('carbon-slots');
+
+  function renderCarbon() {
+    carbonBank.innerHTML = '';
+    CARBON_LABELS.forEach(lbl => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'label-chip' + (selectedCarbonLabel === lbl ? ' selected' : '');
+      b.textContent = lbl;
+      b.addEventListener('click', () => {
+        selectedCarbonLabel = selectedCarbonLabel === lbl ? null : lbl;
+        renderCarbon();
+      });
+      carbonBank.appendChild(b);
+    });
+
+    carbonSlots.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'slot-btn' + (carbonAnswers[i] ? ' filled' : '');
+      b.innerHTML = `<span class="slot-num">${i + 1}</span><span>${carbonAnswers[i] || 'Toucher pour placer l\'étiquette'}</span>`;
+      b.addEventListener('click', () => {
+        if (selectedCarbonLabel) {
+          carbonAnswers[i] = selectedCarbonLabel;
+          selectedCarbonLabel = null;
+          renderCarbon();
+        } else if (carbonAnswers[i]) {
+          carbonAnswers[i] = '';
+          renderCarbon();
+        }
+      });
+      carbonSlots.appendChild(b);
+    }
+  }
+  renderCarbon();
+
+  document.getElementById('check-carbon').addEventListener('click', () => {
+    let good = 0;
+    const btns = carbonSlots.querySelectorAll('.slot-btn');
+    for (let i = 0; i < 6; i++) {
+      const ok = carbonAnswers[i] === CARBON_LABELS[i];
+      btns[i].classList.remove('ok', 'err');
+      btns[i].classList.add(ok ? 'ok' : 'err');
+      if (ok) good++;
+    }
+    const fb = document.getElementById('fb-carbon');
+    fb.className = 'feedback show ' + (good === 6 ? 'ok' : 'err');
+    fb.textContent = good === 6
+      ? '✅ Parfait ! Les 6 légendes de l\'atome de carbone sont exactes (+3 pts).'
+      : `Tu as ${good}/6 bonnes réponses. Les cases rouges sont à corriger.`;
+    if (good === 6) addPoints('carbon-schema', 3);
+  });
+
+  document.getElementById('reset-carbon').addEventListener('click', () => {
+    carbonAnswers.fill('');
+    selectedCarbonLabel = null;
+    document.getElementById('fb-carbon').className = 'feedback';
+    renderCarbon();
+  });
+
+  // Atelier Notation symbolique A/Z X (6 atomes)
+  const NUCLIDES = [
+    { name:'Sodium',    sym:'Na', z:11, a:23 },
+    { name:'Azote',     sym:'N',  z:7,  a:14 },
+    { name:'Fluor',     sym:'F',  z:9,  a:19 },
+    { name:'Magnésium', sym:'Mg', z:12, a:24 },
+    { name:'Calcium',   sym:'Ca', z:20, a:40 },
+    { name:'Argent',    sym:'Ag', z:47, a:107 }
+  ];
+
+  const nucTbody = document.getElementById('nuclide-tbody');
+  NUCLIDES.forEach((n, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${n.name}</strong></td>
+      <td><span class="nuclide"><span class="nuclide-nums"><span class="num-a">${n.a}</span><span class="num-z">${n.z}</span></span>${n.sym}</span></td>
+      <td><input type="text" inputmode="numeric" id="nuc-z-${idx}" placeholder="?"></td>
+      <td><input type="text" inputmode="numeric" id="nuc-a-${idx}" placeholder="?"></td>
+      <td><input type="text" inputmode="numeric" id="nuc-n-${idx}" placeholder="?"></td>
+      <td><input type="text" inputmode="numeric" id="nuc-e-${idx}" placeholder="?"></td>
+    `;
+    nucTbody.appendChild(tr);
+  });
+
+  document.getElementById('check-nuclides').addEventListener('click', () => {
+    let okCount = 0;
+    const total = NUCLIDES.length * 4;
+    NUCLIDES.forEach((n, i) => {
+      const checks = [
+        [document.getElementById(`nuc-z-${i}`), n.z],
+        [document.getElementById(`nuc-a-${i}`), n.a],
+        [document.getElementById(`nuc-n-${i}`), n.a - n.z],
+        [document.getElementById(`nuc-e-${i}`), n.z]
+      ];
+      checks.forEach(([inp, val]) => {
+        const ok = Number(inp.value.trim()) === val;
+        inp.classList.remove('ok', 'err');
+        inp.classList.add(ok ? 'ok' : 'err');
+        if (ok) okCount++;
+      });
+    });
+    const fb = document.getElementById('fb-nuclides');
+    fb.className = 'feedback show ' + (okCount === total ? 'ok' : 'err');
+    fb.textContent = okCount === total
+      ? '✅ Excellent ! Tout le tableau est juste (+4 pts).'
+      : `${okCount}/${total} cases correctes. Rappel : Neutrons = A − Z et Électrons = Z.`;
+    if (okCount === total) addPoints('nuclides', 4);
+  });
+
+  document.getElementById('solve-nuclides').addEventListener('click', () => {
+    NUCLIDES.forEach((n, i) => {
+      document.getElementById(`nuc-z-${i}`).value = n.z;
+      document.getElementById(`nuc-a-${i}`).value = n.a;
+      document.getElementById(`nuc-n-${i}`).value = n.a - n.z;
+      document.getElementById(`nuc-e-${i}`).value = n.z;
+    });
+  });
+
+  // Focus Isotopes
+  document.getElementById('check-iso').addEventListener('click', () => {
+    const pairs = [
+      ['iso-cl35', 18], ['iso-cl37', 20],
+      ['iso-pb204', 122], ['iso-pb206', 124], ['iso-pb208', 126]
+    ];
+    let okCount = 0;
+    pairs.forEach(([id, val]) => {
+      const inp = document.getElementById(id);
+      const ok = Number(inp.value.trim()) === val;
+      inp.classList.remove('ok', 'err');
+      inp.classList.add(ok ? 'ok' : 'err');
+      if (ok) okCount++;
+    });
+    const q1 = document.getElementById('iso-q1');
+    const q2 = document.getElementById('iso-q2');
+    const ok1 = q1.value === 'n';
+    const ok2 = q2.value === 'z';
+    q1.className = ok1 ? 'ok' : 'err';
+    q2.className = ok2 ? 'ok' : 'err';
+    if (ok1) okCount++;
+    if (ok2) okCount++;
+
+    const fb = document.getElementById('fb-iso');
+    fb.className = 'feedback show ' + (okCount === 7 ? 'ok' : 'err');
+    fb.textContent = okCount === 7
+      ? '✅ Parfait ! Tu maîtrises la notion d\'isotopes (+3 pts).'
+      : `${okCount}/7 réponses justes. Vérifie N = A − Z et la définition d'un élément chimique (même Z).`;
+    if (okCount === 7) addPoints('isotopes', 3);
+  });
+
+  /* ========================================================================
+     5. ONGLET 3 : MOLÉCULES & ÉLECTRONS (3 GUIDÉES + 2 AUTONOMIE)
+     ======================================================================== */
+  const MOLECULES = [
+    {
+      id: 'h2o', name: 'Eau', formula: 'H₂O', guided: true,
+      atoms: [{ sym:'H', name:'Hydrogène', count:2, z:1 }, { sym:'O', name:'Oxygène', count:1, z:8 }],
+      total: 10,
+      redaction: 'La molécule d\'eau (H₂O) est constituée de 2 atomes d\'hydrogène (Z = 1, soit 1 électron chacun) et d\'1 atome d\'oxygène (Z = 8, soit 8 électrons).<br>Nombre total d\'électrons = 2 × 1 + 1 × 8 = <strong>10 électrons</strong>.'
+    },
+    {
+      id: 'ch4', name: 'Méthane', formula: 'CH₄', guided: true,
+      atoms: [{ sym:'C', name:'Carbone', count:1, z:6 }, { sym:'H', name:'Hydrogène', count:4, z:1 }],
+      total: 10,
+      redaction: 'La molécule de méthane (CH₄) est constituée d\'1 atome de carbone (Z = 6, soit 6 électrons) et de 4 atomes d\'hydrogène (Z = 1, soit 1 électron chacun).<br>Nombre total d\'électrons = 1 × 6 + 4 × 1 = <strong>10 électrons</strong>.'
+    },
+    {
+      id: 'c6h12o6', name: 'Glucose', formula: 'C₆H₁₂O₆', guided: true,
+      atoms: [{ sym:'C', name:'Carbone', count:6, z:6 }, { sym:'H', name:'Hydrogène', count:12, z:1 }, { sym:'O', name:'Oxygène', count:6, z:8 }],
+      total: 96,
+      redaction: 'La molécule de glucose (C₆H₁₂O₆) contient 6 atomes de carbone (Z = 6), 12 atomes d\'hydrogène (Z = 1) et 6 atomes d\'oxygène (Z = 8).<br>Nombre total d\'électrons = 6 × 6 + 12 × 1 + 6 × 8 = 36 + 12 + 48 = <strong>96 électrons</strong>.'
+    },
+    {
+      id: 'co2', name: 'Dioxyde de carbone', formula: 'CO₂', guided: false,
+      atoms: [{ sym:'C', name:'Carbone', count:1, z:6 }, { sym:'O', name:'Oxygène', count:2, z:8 }],
+      total: 22,
+      redaction: 'La molécule de dioxyde de carbone (CO₂) contient 1 atome de carbone (Z = 6) et 2 atomes d\'oxygène (Z = 8).<br>Nombre total d\'électrons = 1 × 6 + 2 × 8 = 6 + 16 = <strong>22 électrons</strong>.'
+    },
+    {
+      id: 'nh3', name: 'Ammoniac', formula: 'NH₃', guided: false,
+      atoms: [{ sym:'N', name:'Azote', count:1, z:7 }, { sym:'H', name:'Hydrogène', count:3, z:1 }],
+      total: 10,
+      redaction: 'La molécule d\'ammoniac (NH₃) contient 1 atome d\'azote (Z = 7) et 3 atomes d\'hydrogène (Z = 1).<br>Nombre total d\'électrons = 1 × 7 + 3 × 1 = 7 + 3 = <strong>10 électrons</strong>.'
+    }
+  ];
+
+  const molSelector = document.getElementById('mol-selector');
+  const molWorkspace = document.getElementById('mol-workspace');
+  let activeMolId = 'h2o';
+
+  function renderMoleculeTabs() {
+    molSelector.innerHTML = '';
+    MOLECULES.forEach(m => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mol-tab' + (m.id === activeMolId ? ' active' : '');
+      b.innerHTML = `${m.name} (${m.formula}) ${m.guided ? '🧭' : '🚀'}`;
+      b.addEventListener('click', () => {
+        activeMolId = m.id;
+        renderMoleculeTabs();
+        renderMoleculeWorkspace();
+      });
+      molSelector.appendChild(b);
+    });
+  }
+
+  function renderMoleculeWorkspace() {
+    const m = MOLECULES.find(x => x.id === activeMolId);
+    if (m.guided) {
+      let s1 = m.atoms.map((a, i) => `
+        <div class="flex-row" style="margin-bottom:6px;">
+          <label style="min-width:150px; font-weight:700;">Atomes de ${a.name} (${a.sym}) :</label>
+          <input type="text" inputmode="numeric" id="m-c-${i}" style="width:80px;" placeholder="?">
+        </div>`).join('');
+
+      let s2 = m.atoms.map((a, i) => `
+        <div class="flex-row" style="margin-bottom:6px;">
+          <label style="min-width:190px; font-weight:700;">Électrons dans 1 atome de ${a.name} (Z) :</label>
+          <input type="text" inputmode="numeric" id="m-z-${i}" style="width:80px;" placeholder="?">
+        </div>`).join('');
+
+      molWorkspace.innerHTML = `
+        <div style="margin-bottom:10px;"><span class="badge">Parcours guidé en 3 étapes</span> <strong>${m.name} — Formule : ${m.formula}</strong></div>
+
+        <div class="step-box" id="mol-step1">
+          <div class="step-title">Étape 1 : Compter le nombre de chaque atome dans ${m.formula}</div>
+          ${s1}
+          <button type="button" class="btn btn-primary btn-sm" id="btn-m-s1">Vérifier l'étape 1</button>
+          <div class="feedback" id="fb-m-s1"></div>
+        </div>
+
+        <div class="step-box locked" id="mol-step2">
+          <div class="step-title">Étape 2 : Trouver le nombre d'électrons de chaque atome (ouvre le 📋 Tableau Périodique)</div>
+          ${s2}
+          <button type="button" class="btn btn-primary btn-sm" id="btn-m-s2">Vérifier l'étape 2</button>
+          <div class="feedback" id="fb-m-s2"></div>
+        </div>
+
+        <div class="step-box locked" id="mol-step3">
+          <div class="step-title">Étape 3 : Calculer le nombre total d'électrons de ${m.formula}</div>
+          <div class="flex-row" style="margin-bottom:8px;">
+            <label for="m-total" style="font-weight:700;">Total d'électrons =</label>
+            <input type="text" inputmode="numeric" id="m-total" style="width:100px;" placeholder="?">
+          </div>
+          <div class="flex-row">
+            <button type="button" class="btn btn-success btn-sm" id="btn-m-s3">Vérifier l'étape 3</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-m-red">👁️ Voir la rédaction modèle</button>
+          </div>
+          <div class="feedback" id="fb-m-s3"></div>
+        </div>
+
+        <div class="redaction-box" id="mol-redaction">
+          <strong>✅ Rédaction modèle pour le DS :</strong><br>${m.redaction}
+        </div>
+      `;
+
+      document.getElementById('btn-m-s1').addEventListener('click', () => {
+        let okAll = true;
+        m.atoms.forEach((a, i) => {
+          const inp = document.getElementById(`m-c-${i}`);
+          const ok = Number(inp.value.trim()) === a.count;
+          inp.className = ok ? 'ok' : 'err';
+          if (!ok) okAll = false;
+        });
+        const fb = document.getElementById('fb-m-s1');
+        fb.className = 'feedback show ' + (okAll ? 'ok' : 'err');
+        fb.textContent = okAll ? '✅ Étape 1 réussie ! Passe à l\'étape 2.' : '❌ Vérifie les indices en bas à droite de chaque symbole.';
+        if (okAll) document.getElementById('mol-step2').classList.remove('locked');
+      });
+
+      document.getElementById('btn-m-s2').addEventListener('click', () => {
+        let okAll = true;
+        m.atoms.forEach((a, i) => {
+          const inp = document.getElementById(`m-z-${i}`);
+          const ok = Number(inp.value.trim()) === a.z;
+          inp.className = ok ? 'ok' : 'err';
+          if (!ok) okAll = false;
+        });
+        const fb = document.getElementById('fb-m-s2');
+        fb.className = 'feedback show ' + (okAll ? 'ok' : 'err');
+        fb.textContent = okAll ? '✅ Étape 2 réussie ! Calcule maintenant le total à l\'étape 3.' : '❌ Ouvre le Tableau Périodique pour lire le numéro atomique Z.';
+        if (okAll) document.getElementById('mol-step3').classList.remove('locked');
+      });
+
+      document.getElementById('btn-m-s3').addEventListener('click', () => {
+        const inp = document.getElementById('m-total');
+        const ok = Number(inp.value.trim()) === m.total;
+        inp.className = ok ? 'ok' : 'err';
+        const fb = document.getElementById('fb-m-s3');
+        fb.className = 'feedback show ' + (ok ? 'ok' : 'err');
+        fb.textContent = ok ? `✅ Bravo ! ${m.formula} contient bien ${m.total} électrons (+2 pts).` : '❌ Recalcule : (nombre d\'atomes × Z) pour chaque élément, puis additionne.';
+        if (ok) {
+          document.getElementById('mol-redaction').classList.add('show');
+          addPoints('mol-' + m.id, 2);
+        }
+      });
+
+      document.getElementById('btn-m-red').addEventListener('click', () => {
+        document.getElementById('mol-redaction').classList.add('show');
+      });
+    } else {
+      // Mode autonomie (CO2, NH3)
+      let fields = m.atoms.map((a, i) => `
+        <div class="flex-row" style="margin-bottom:6px;">
+          <label style="min-width:150px; font-weight:700;">Nombre d'atomes de ${a.name} :</label>
+          <input type="text" inputmode="numeric" id="auto-c-${i}" style="width:80px;" placeholder="?">
+        </div>`).join('');
+
+      molWorkspace.innerHTML = `
+        <div style="margin-bottom:10px;"><span class="badge badge-amber">Mode Autonomie 🚀</span> <strong>${m.name} — Formule : ${m.formula}</strong></div>
+        <div class="step-box">
+          <div class="step-title">Détermine la composition puis le nombre total d'électrons de ${m.formula}</div>
+          ${fields}
+          <div class="flex-row" style="margin:10px 0;">
+            <label for="auto-total" style="font-weight:700;">Nombre total d'électrons =</label>
+            <input type="text" inputmode="numeric" id="auto-total" style="width:100px;" placeholder="?">
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-auto-check">Vérifier</button>
+          <div class="feedback" id="fb-auto"></div>
+        </div>
+        <div class="hint-box">
+          <button type="button" class="hint-btn"><span>💡 Aide pour ${m.formula}</span><span class="hint-arrow">▼</span></button>
+          <div class="hint-content">Utilise le 📋 Tableau Périodique pour trouver Z de chaque élément (${m.atoms.map(a => a.sym).join(' et ')}), puis multiplie par le nombre d'atomes.</div>
+        </div>
+        <div class="redaction-box" id="mol-redaction">
+          <strong>✅ Rédaction modèle pour le DS :</strong><br>${m.redaction}
+        </div>
+      `;
+
+      document.getElementById('btn-auto-check').addEventListener('click', () => {
+        let okAll = true;
+        m.atoms.forEach((a, i) => {
+          const inp = document.getElementById(`auto-c-${i}`);
+          const ok = Number(inp.value.trim()) === a.count;
+          inp.className = ok ? 'ok' : 'err';
+          if (!ok) okAll = false;
+        });
+        const totInp = document.getElementById('auto-total');
+        const okTot = Number(totInp.value.trim()) === m.total;
+        totInp.className = okTot ? 'ok' : 'err';
+        if (!okTot) okAll = false;
+
+        const fb = document.getElementById('fb-auto');
+        fb.className = 'feedback show ' + (okAll ? 'ok' : 'err');
+        fb.textContent = okAll ? `✅ Parfait en autonomie (+2 pts) !` : '❌ Vérifie le nombre d\'atomes et le calcul total.';
+        if (okAll) {
+          document.getElementById('mol-redaction').classList.add('show');
+          addPoints('mol-' + m.id, 2);
+        }
+      });
+    }
+  }
+
+  renderMoleculeTabs();
+  renderMoleculeWorkspace();
+
+  /* ========================================================================
+     6. ONGLET 4 : AXE DES PUISSANCES DE 10, CONVERSIONS, CALCULS STM/ÉCHELLE
+     ======================================================================== */
+  const AXIS_ITEMS = [
+    { pow: '10⁻¹⁵ m', obj: 'Noyau d\'atome' },
+    { pow: '10⁻¹⁰ m', obj: 'Atome d\'hydrogène' },
+    { pow: '~3×10⁻¹⁰ m', obj: 'Molécule d\'eau' },
+    { pow: '10⁻⁹ m', obj: 'Brin d\'ADN' },
+    { pow: '10⁻⁶ m', obj: 'Bactérie' },
+    { pow: '10⁻⁴ m', obj: 'Largeur d\'un cheveu' },
+    { pow: '5×10⁻⁴ m', obj: 'Grain de sable' },
+    { pow: '10⁻³ m', obj: 'Fourmi' },
+    { pow: '10⁻¹ m', obj: 'Pomme' },
+    { pow: '10⁰ m', obj: 'Être humain' }
+  ];
+
+  // Ordre mélangé fixe pour la banque d'objets
+  const SHUFFLED_OBJS = [
+    'Bactérie', 'Noyau d\'atome', 'Pomme', 'Brin d\'ADN', 'Fourmi',
+    'Être humain', 'Atome d\'hydrogène', 'Grain de sable', 'Molécule d\'eau', 'Largeur d\'un cheveu'
+  ];
+
+  let selectedAxisObj = null;
+  const axisPlaced = Array(AXIS_ITEMS.length).fill('');
+  const axisBank = document.getElementById('axis-bank');
+  const axisCont = document.getElementById('axis-container');
+
+  function renderAxis() {
+    axisBank.innerHTML = '';
+    SHUFFLED_OBJS.forEach(obj => {
+      const isPlaced = axisPlaced.includes(obj);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'obj-chip' + (selectedAxisObj === obj ? ' selected' : '') + (isPlaced ? ' placed' : '');
+      b.textContent = obj;
+      b.addEventListener('click', () => {
+        if (isPlaced) return;
+        selectedAxisObj = selectedAxisObj === obj ? null : obj;
+        renderAxis();
+      });
+      axisBank.appendChild(b);
+    });
+
+    axisCont.innerHTML = '';
+    AXIS_ITEMS.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'axis-slot' + (axisPlaced[idx] ? ' filled' : '');
+      div.innerHTML = `<div class="axis-pow">${item.pow}</div><div class="axis-val">${axisPlaced[idx] || 'Toucher ici'}</div>`;
+      div.addEventListener('click', () => {
+        if (selectedAxisObj) {
+          axisPlaced[idx] = selectedAxisObj;
+          selectedAxisObj = null;
+          renderAxis();
+        } else if (axisPlaced[idx]) {
+          axisPlaced[idx] = '';
+          renderAxis();
+        }
+      });
+      axisCont.appendChild(div);
+    });
+  }
+  renderAxis();
+
+  document.getElementById('check-axis').addEventListener('click', () => {
+    let okCount = 0;
+    const slots = axisCont.querySelectorAll('.axis-slot');
+    AXIS_ITEMS.forEach((item, i) => {
+      const ok = axisPlaced[i] === item.obj;
+      slots[i].classList.remove('ok', 'err');
+      slots[i].classList.add(ok ? 'ok' : 'err');
+      if (ok) okCount++;
+    });
+    const fb = document.getElementById('fb-axis');
+    fb.className = 'feedback show ' + (okCount === 10 ? 'ok' : 'err');
+    fb.textContent = okCount === 10
+      ? '✅ Bravo ! Les 10 objets sont parfaitement placés du femtomètre au mètre (+4 pts).'
+      : `${okCount}/10 objets bien placés. Touche une case rouge pour la vider et replacer l'objet.`;
+    if (okCount === 10) addPoints('axis-10', 4);
+  });
+
+  document.getElementById('reset-axis').addEventListener('click', () => {
+    axisPlaced.fill('');
+    selectedAxisObj = null;
+    document.getElementById('fb-axis').className = 'feedback';
+    renderAxis();
+  });
+
+  // Exercice 2 : Conversions & Ordres de grandeur
+  const CONV_DATA = [
+    { obj: 'Bactérie', dim: '3,2 µm', a: 3.2, p: -6, og: '-6' },
+    { obj: 'Atome d\'or', dim: '0,288 nm', a: 2.88, p: -10, og: '-10' },
+    { obj: 'Grain de sable', dim: '0,4 mm', a: 4, p: -4, og: '-4' },
+    { obj: 'Diamètre d\'ADN', dim: '2,2 nm', a: 2.2, p: -9, og: '-9' }
+  ];
+
+  const convTbody = document.getElementById('conv-tbody');
+  CONV_DATA.forEach((c, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${c.obj}</strong></td>
+      <td>${c.dim}</td>
+      <td>
+        <div class="flex-row" style="justify-content:center;">
+          <input type="text" inputmode="decimal" id="cv-a-${i}" placeholder="a" style="width:74px;">
+          <span>× 10^</span>
+          <input type="text" inputmode="numeric" id="cv-p-${i}" placeholder="n" style="width:62px;">
+        </div>
+      </td>
+      <td>
+        <select id="cv-og-${i}">
+          <option value="">--</option>
+          <option value="-10">10⁻¹⁰ m</option>
+          <option value="-9">10⁻⁹ m</option>
+          <option value="-6">10⁻⁶ m</option>
+          <option value="-4">10⁻⁴ m</option>
+          <option value="-3">10⁻³ m</option>
+        </select>
+      </td>
+    `;
+    convTbody.appendChild(tr);
+  });
+
+  function parseFrNum(str) {
+    return parseFloat(String(str).trim().replace(',', '.'));
+  }
+
+  document.getElementById('check-conv').addEventListener('click', () => {
+    let okCount = 0;
+    CONV_DATA.forEach((c, i) => {
+      const ia = document.getElementById(`cv-a-${i}`);
+      const ip = document.getElementById(`cv-p-${i}`);
+      const iog = document.getElementById(`cv-og-${i}`);
+      const oka = Math.abs(parseFrNum(ia.value) - c.a) < 0.01;
+      const okp = Number(ip.value.trim()) === c.p;
+      const okog = iog.value === c.og;
+      ia.className = oka ? 'ok' : 'err';
+      ip.className = okp ? 'ok' : 'err';
+      iog.className = okog ? 'ok' : 'err';
+      if (oka && okp && okog) okCount++;
+    });
+    const fb = document.getElementById('fb-conv');
+    fb.className = 'feedback show ' + (okCount === 4 ? 'ok' : 'err');
+    fb.textContent = okCount === 4
+      ? '✅ Parfait ! Tu maîtrises les conversions et ordres de grandeur (+3 pts).'
+      : `${okCount}/4 lignes entièrement justes. Rappel : en notation scientifique, 1 ≤ a < 10.`;
+    if (okCount === 4) addPoints('conv-4', 3);
+  });
+
+  // Exercice 3 : Calculs STM & Échelle
+  document.getElementById('check-stm').addEventListener('click', () => {
+    const na = document.getElementById('stm-n-a');
+    const np = document.getElementById('stm-n-p');
+    const ka = document.getElementById('stm-k-a');
+    const kp = document.getElementById('stm-k-p');
+    const sr = document.getElementById('scale-r');
+
+    const ok1 = Math.abs(parseFrNum(na.value) - 8) < 0.05 && Number(np.value.trim()) === 6;
+    const ok2 = Math.abs(parseFrNum(ka.value) - 2.5) < 0.05 && Number(kp.value.trim()) === -15;
+    const ok3 = Math.abs(parseFrNum(sr.value) - 100) < 0.1;
+
+    na.className = np.className = ok1 ? 'ok' : 'err';
+    ka.className = kp.className = ok2 ? 'ok' : 'err';
+    sr.className = ok3 ? 'ok' : 'err';
+
+    const fb = document.getElementById('fb-stm');
+    fb.className = 'feedback show ' + (ok1 && ok2 && ok3 ? 'ok' : 'info');
+    fb.innerHTML = (ok1 && ok2 && ok3 ? '✅ Bravo, tous tes calculs sont exacts (+4 pts) !<br>' : '<strong>Correction détaillée :</strong><br>') +
+      '• <strong>A.1)</strong> N = L ÷ d = (2 × 10<sup>−3</sup>) ÷ (2,5 × 10<sup>−10</sup>) = 0,8 × 10<sup>7</sup> = <strong>8 × 10<sup>6</sup> atomes</strong>.<br>' +
+      '• <strong>A.2)</strong> d<sub>noyau</sub> = (2,5 × 10<sup>−10</sup>) ÷ 10<sup>5</sup> = <strong>2,5 × 10<sup>−15</sup> m</strong>.<br>' +
+      '• <strong>B)</strong> R = 1 mm × 100 000 = 100 000 mm = <strong>100 m</strong>.';
+    if (ok1 && ok2 && ok3) addPoints('stm-scale', 4);
+  });
+
+  /* ========================================================================
+     7. ONGLET 5 : UNIVERS & MINI-DS BLANC ALÉATOIRE (/20)
+     ======================================================================== */
+  document.getElementById('check-uni').addEventListener('click', () => {
+    const ids = ['uni-q1', 'uni-q2', 'uni-q3'];
+    let okCount = 0;
+    ids.forEach(id => {
+      const sel = document.getElementById(id);
+      const ok = sel.value === 'ok';
+      sel.className = ok ? 'ok' : 'err';
+      if (ok) okCount++;
+    });
+    const fb = document.getElementById('fb-uni');
+    fb.className = 'feedback show ' + (okCount === 3 ? 'ok' : 'err');
+    fb.textContent = okCount === 3
+      ? '✅ Parfait ! Tu as bien exploité les graphiques (+2 pts).'
+      : `${okCount}/3 bonnes réponses. Relis le coup de pouce Big Bang vs Étoiles.`;
+    if (okCount === 3) addPoints('univers-3', 2);
+  });
+
+  // Banque de 20 questions originales pour le Mini-DS Blanc (/20)
+  const DS_BANK = [
+    { comp:'D5', q:'Quel scientifique a proposé en 1911 le modèle planétaire mettant en évidence le vide dans l\'atome ?', opts:['Démocrite','Thomson','Rutherford','Mendeleïev'], ans:2, exp:'Rutherford (1911) grâce à l\'expérience de la feuille d\'or.' },
+    { comp:'D5', q:'Dans quel modèle l\'atome est-il représenté comme une sphère pleine positive contenant des électrons ?', opts:['Modèle de Thomson (1902)','Modèle de Rutherford (1911)','Modèle probabiliste (1927)','Modèle de Démocrite'], ans:0, exp:'C\'est le modèle « boule pleine / pudding » de Thomson (1902).' },
+    { comp:'D4', q:'Que prouve le fait que la quasi-totalité des particules alpha traverse la feuille d\'or sans être déviée ?', opts:['Que l\'atome est plein','Que l\'atome est essentiellement constitué de vide','Que les électrons sont positifs','Que le noyau est immense'], ans:1, exp:'L\'atome a une structure lacunaire (99,999999 % de vide).' },
+    { comp:'D4', q:'Quelles particules constituent le noyau d\'un atome ?', opts:['Protons et électrons','Neutrons et électrons','Protons et neutrons (nucléons)','Uniquement des protons'], ans:2, exp:'Le noyau est formé de nucléons : protons (+) et neutrons (0).' },
+    { comp:'D4', q:'Quelle est la charge électrique d\'un neutron ?', opts:['Positive (+)','Négative (-)','Nulle (0)','Variable'], ans:2, exp:'Le neutron est électriquement neutre (charge 0).' },
+    { comp:'D4', q:'Pourquoi un atome est-il électriquement neutre ?', opts:['Il n\'a aucune charge','Il a autant de protons que de neutrons','Il a autant de protons (+) que d\'électrons (-)','Il ne contient que des neutrons'], ans:2, exp:'Les charges positives du noyau compensent exactement les charges négatives des électrons.' },
+    { comp:'D1.3', q:'Dans la notation ²³₁₁Na, combien y a-t-il de protons dans le noyau ?', opts:['23','11','12','34'], ans:1, exp:'Z = 11 (en bas à gauche) donne le nombre de protons.' },
+    { comp:'D1.3', q:'Dans la notation ²³₁₁Na, combien y a-t-il de neutrons dans le noyau ?', opts:['11','23','12','10'], ans:2, exp:'Nombre de neutrons = A − Z = 23 − 11 = 12.' },
+    { comp:'D1.3', q:'Un atome d\'oxygène a pour numéro atomique Z = 8. Combien possède-t-il d\'électrons ?', opts:['16','8','4','0'], ans:1, exp:'Un atome est neutre : nombre d\'électrons = Z = 8.' },
+    { comp:'D4', q:'Deux isotopes d\'un même élément chimique possèdent :', opts:['Le même nombre de protons mais un nombre différent de neutrons','Le même nombre de neutrons mais un nombre différent de protons','Des symboles chimiques différents','Un nombre différent d\'électrons'], ans:0, exp:'Même Z (même élément), mais nombre de neutrons (et donc A) différent.' },
+    { comp:'D1.3', q:'Combien d\'atomes composent une molécule de méthane (CH₄) ?', opts:['2 atomes','4 atomes','5 atomes','6 atomes'], ans:2, exp:'1 atome de carbone + 4 atomes d\'hydrogène = 5 atomes.' },
+    { comp:'D1.3', q:'Sachant que C (Z=6) et O (Z=8), combien d\'électrons contient une molécule de CO₂ ?', opts:['14 électrons','22 électrons','20 électrons','16 électrons'], ans:1, exp:'1 × 6 + 2 × 8 = 6 + 16 = 22 électrons.' },
+    { comp:'D5', q:'Quel est l\'ordre de grandeur du diamètre d\'un atome ?', opts:['10⁻¹⁵ m','10⁻¹⁰ m','10⁻⁶ m','10⁻³ m'], ans:1, exp:'Un atome mesure environ 10⁻¹⁰ m (0,1 nm).' },
+    { comp:'D5', q:'Quel est l\'ordre de grandeur du diamètre du noyau d\'un atome ?', opts:['10⁻¹⁵ m','10⁻¹⁰ m','10⁻⁹ m','10⁻⁶ m'], ans:0, exp:'Le noyau mesure environ 10⁻¹⁵ m (1 femtomètre).' },
+    { comp:'D1.3', q:'Combien de fois un atome est-il plus grand que son noyau ?', opts:['100 fois','1 000 fois','100 000 fois (10⁵)','10 fois'], ans:2, exp:'10⁻¹⁰ ÷ 10⁻¹⁵ = 10⁵ = 100 000 fois.' },
+    { comp:'D1.3', q:'À quoi correspond 1 nanomètre (1 nm) en mètres ?', opts:['10⁻³ m','10⁻⁶ m','10⁻⁹ m','10⁻¹² m'], ans:2, exp:'1 nm = 10⁻⁹ m.' },
+    { comp:'D1.3', q:'Quelle est la notation scientifique de 0,000 002 5 m ?', opts:['25 × 10⁻⁷ m','2,5 × 10⁻⁶ m','0,25 × 10⁻⁵ m','2,5 × 10⁶ m'], ans:1, exp:'En notation scientifique, 1 ≤ a < 10, donc 2,5 × 10⁻⁶ m.' },
+    { comp:'D1.3', q:'Quel est l\'ordre de grandeur de 7,8 × 10⁻¹⁰ m ?', opts:['10⁻¹⁰ m','10⁻⁹ m','10⁻¹¹ m','10⁻⁸ m'], ans:1, exp:'Comme 7,8 ≥ 5, on passe à la puissance de 10 supérieure : 10⁻⁹ m.' },
+    { comp:'D5', q:'Quels sont les deux éléments chimiques les plus abondants dans l\'Univers ?', opts:['Fer et Oxygène','Carbone et Azote','Hydrogène et Hélium','Silicium et Magnésium'], ans:2, exp:'Hydrogène (90 %) et Hélium (9 %), formés juste après le Big Bang.' },
+    { comp:'D5', q:'Comment se sont formés les éléments chimiques lourds (carbone, oxygène, fer…) ?', opts:['Lors du Big Bang','Au sein des étoiles','Dans l\'atmosphère terrestre','Dans les océans'], ans:1, exp:'Ils se sont formés au cœur des étoiles par fusion nucléaire.' }
+  ];
+
+  let currentDS = [];
+  const dsCont = document.getElementById('ds-container');
+  const dsRes = document.getElementById('ds-result');
+
+  function generateDS() {
+    const shuffled = [...DS_BANK].sort(() => Math.random() - 0.5);
+    currentDS = shuffled.slice(0, 10);
+    dsRes.style.display = 'none';
+    dsCont.innerHTML = '';
+    currentDS.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'ds-question';
+      div.id = `ds-q-${idx}`;
+      div.innerHTML = `
+        <div style="font-weight:800; margin-bottom:6px;">
+          Question ${idx + 1} / 10 <span class="badge">${item.comp}</span>
+        </div>
+        <div style="font-weight:700; font-size:0.95rem; margin-bottom:8px;">${item.q}</div>
+        ${item.opts.map((opt, oi) => `
+          <label class="ds-opt">
+            <input type="radio" name="ds-r-${idx}" value="${oi}">
+            <span>${opt}</span>
+          </label>
+        `).join('')}
+        <div class="feedback" id="ds-fb-${idx}"></div>
+      `;
+      dsCont.appendChild(div);
+    });
+  }
+
+  function masteryLabel(pct) {
+    if (pct >= 80) return { txt: 'Très bonne maîtrise', col: '#059669' };
+    if (pct >= 60) return { txt: 'Maîtrise satisfaisante', col: '#2563EB' };
+    if (pct >= 40) return { txt: 'Maîtrise fragile', col: '#D97706' };
+    return { txt: 'Maîtrise insuffisante', col: '#DC2626' };
+  }
+
+  document.getElementById('btn-new-ds').addEventListener('click', generateDS);
+  document.getElementById('btn-grade-ds').addEventListener('click', () => {
+    let score = 0;
+    const compStats = { 'D1.3': { ok:0, tot:0 }, 'D4': { ok:0, tot:0 }, 'D5': { ok:0, tot:0 } };
+
+    currentDS.forEach((item, idx) => {
+      compStats[item.comp].tot++;
+      const checked = document.querySelector(`input[name="ds-r-${idx}"]:checked`);
+      const fb = document.getElementById(`ds-fb-${idx}`);
+      const ok = checked && Number(checked.value) === item.ans;
+      if (ok) {
+        score += 2;
+        compStats[item.comp].ok++;
+        fb.className = 'feedback show ok';
+        fb.textContent = '✅ +2 pts — ' + item.exp;
+      } else {
+        fb.className = 'feedback show err';
+        fb.textContent = `❌ 0 pt — Réponse attendue : « ${item.opts[item.ans]} ». ${item.exp}`;
+      }
+    });
+
+    if (score >= 12) addPoints('ds-blanc', 5);
+
+    const compNames = {
+      'D1.3': 'D1.3 — Calculs & Langages',
+      'D4': 'D4 — Modèles scientifiques',
+      'D5': 'D5 — Histoire & Échelles'
+    };
+
+    let compHtml = '<div class="comp-grid">';
+    Object.keys(compStats).forEach(k => {
+      const s = compStats[k];
+      const pct = s.tot ? Math.round((s.ok / s.tot) * 100) : 100;
+      const m = masteryLabel(pct);
+      compHtml += `
+        <div class="comp-card">
+          <div style="font-weight:800; font-size:0.86rem; margin-bottom:4px;">${compNames[k]}</div>
+          <div style="font-size:0.82rem; font-weight:700; color:${m.col}; margin-bottom:6px;">${m.txt} (${s.ok}/${s.tot})</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${m.col};"></div></div>
+        </div>
+      `;
+    });
+    compHtml += '</div>';
+
+    dsRes.style.display = 'block';
+    dsRes.innerHTML = `
+      <div class="feedback show ${score >= 12 ? 'ok' : 'info'}" style="font-size:1.05rem;">
+        🎓 <strong>Note obtenue : ${score} / 20</strong>
+        ${score >= 16 ? '— Excellent, tu es prêt(e) pour le DS !' : score >= 12 ? '— Bon niveau, relis tes petites erreurs.' : '— Continue de t\'entraîner avec les onglets et les coups de pouce !'}
+      </div>
+      ${compHtml}
+    `;
+    dsRes.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  // Initialisation au chargement
+  window.addEventListener('load', () => {
+    resizeCanvas();
+    generateDS();
+  });
+})();
+</script>
+</body>
+</html>
