@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QCM 3ème — Liquide et électricité (Chapitre 4 - Activité 1)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .option-card {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-card:hover {
+      border-color: #38bdf8;
+      background-color: #f0f9ff;
+    }
+    .option-card.selected {
+      border-color: #0284c7;
+      background-color: #e0f2fe;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25);
+    }
+    .option-card.selected .option-letter {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    sub, sup {
+      font-size: 74%;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.22em; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- EN-TÊTE -->
+  <header class="bg-slate-900 text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-300">Physique-Chimie • Chapitre 4 — Activité 1</span>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight">QCM — Liquide et électricité (3ème)</h1>
+        </div>
+      </div>
+      <div id="header-student-pill" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="header-student-name"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- =================================================================== -->
+    <!-- ÉCRAN 1 : ACCUEIL & IDENTIFICATION ÉLÈVE                            -->
+    <!-- =================================================================== -->
+    <section id="screen-start" class="fade-in">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-xl mx-auto">
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-100 text-sky-700 mb-3">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <h2 class="text-2xl font-extrabold text-slate-900">QCM — Liquide et électricité (3ème)</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            10 questions tirées au hasard parmi une banque de 40 questions. Ta note sera automatiquement transmise à ton professeur.
+          </p>
+        </div>
+
+        <form id="student-form" class="space-y-4" novalidate>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="input-nom" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nom *</label>
+              <input type="text" id="input-nom" required autocomplete="family-name" placeholder="Ex : MARTIN"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" />
+            </div>
+            <div>
+              <label for="input-prenom" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Prénom *</label>
+              <input type="text" id="input-prenom" required autocomplete="given-name" placeholder="Ex : Léa"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="input-classe" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Classe *</label>
+            <select id="input-classe" required
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+              <option value="">-- Sélectionne ta classe --</option>
+              <option value="3e1">3e1</option>
+              <option value="3e2">3e2</option>
+              <option value="3e3">3e3</option>
+              <option value="3e4">3e4</option>
+              <option value="3e5">3e5</option>
+              <option value="3e6">3e6</option>
+              <option value="3e7">3e7</option>
+            </select>
+          </div>
+
+          <!-- Message d'erreur formulaire -->
+          <div id="form-error" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
+            Merci de renseigner ton nom, ton prénom et ta classe avant de commencer.
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
+            <span>Commencer le QCM</span>
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </form>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-xs text-slate-500">
+          <div class="bg-slate-50 rounded-xl p-2">
+            <div class="font-extrabold text-slate-800 text-sm">10</div>
+            <div>Questions</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2">
+            <div class="font-extrabold text-slate-800 text-sm">5 thèmes</div>
+            <div>Équilibrés</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-2">
+            <div class="font-extrabold text-slate-800 text-sm">Correction</div>
+            <div>À la fin</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ÉCRAN 2 : INTERFACE DU QCM                                          -->
+    <!-- =================================================================== -->
+    <section id="screen-quiz" class="hidden fade-in space-y-5">
+      <!-- Barre de progression -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span id="quiz-progress-text" class="text-sm font-extrabold text-slate-800">Question 1 / 10</span>
+          <span id="quiz-theme-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200"></span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-sky-600 transition-all duration-300 rounded-full" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- Carte Question -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5">
+        <h2 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug"></h2>
+
+        <!-- Conteneur Schéma SVG (affiché si présent) -->
+        <div id="quiz-svg-container" class="hidden bg-slate-50 rounded-2xl border border-slate-200 p-3 sm:p-4 flex items-center justify-center"></div>
+
+        <!-- 4 Propositions -->
+        <div id="quiz-options" class="grid grid-cols-1 gap-3"></div>
+
+        <!-- Bouton Valider -->
+        <div class="pt-2 flex justify-end">
+          <button id="btn-validate" onclick="validateAnswer()" disabled
+            class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm sm:text-base bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition flex items-center justify-center gap-2">
+            <span id="btn-validate-label">Valider et passer à la suite</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ÉCRAN 3 : RÉSULTATS & CORRECTION DÉTAILLÉE                          -->
+    <!-- =================================================================== -->
+    <section id="screen-results" class="hidden fade-in space-y-6">
+      <!-- Carte Score -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+          <span id="res-student-info"></span>
+        </div>
+
+        <div class="flex flex-col items-center justify-center">
+          <div id="res-score-big" class="text-5xl sm:text-6xl font-extrabold text-sky-600 tracking-tight">0 / 10</div>
+          <div id="res-percent" class="text-sm font-bold text-slate-500 mt-1">0 % de réussite</div>
+        </div>
+
+        <p id="res-feedback" class="text-base font-semibold text-slate-800 max-w-lg mx-auto"></p>
+
+        <!-- Bandeau de statut Google Sheets -->
+        <div id="sheets-status-banner" class="max-w-xl mx-auto rounded-xl p-3.5 text-sm font-semibold flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span id="sheets-status-text">Envoi de la note en cours...</span>
+          <button id="btn-resend-sheets" onclick="sendResultsToGoogleSheets()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-white/80 hover:bg-white border border-current transition">
+            Renvoyer la note
+          </button>
+        </div>
+
+        <div class="pt-2">
+          <button onclick="restartQuiz()"
+            class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-sm transition inline-flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Faire une nouvelle série de 10 questions
+          </button>
+        </div>
+      </div>
+
+      <!-- Correction détaillée -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-extrabold text-slate-900 px-1">Correction détaillée de tes 10 questions</h3>
+        <div id="results-review-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       CONFIGURATION GOOGLE SHEETS (APPS SCRIPT WEB APP)
+       URL de déploiement Google Apps Script pour l'envoi automatique des notes
+       ========================================================================= */
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyPRihiy-ZRYpa-n8VdkxbbRoAevnkIvhsn2o35aPyDj2LOM-NZ_2rWG7Wvf0uTYJm3Dw/exec";
+
+    /* =========================================================================
+       1. FONCTIONS GÉNÉRATRICES DE SCHÉMAS SVG VECTORIELS
+       ========================================================================= */
+
+    function svgCircuit(solutionName, isLit, liquidColor = "#bae6fd") {
+      const halo = isLit
+        ? `<circle cx="320" cy="72" r="44" fill="#fde047" opacity="0.45"/>
+           <circle cx="320" cy="72" r="28" fill="#fef08a" opacity="0.75"/>`
+        : "";
+      const bulbFill = isLit ? "#fef08a" : "#e2e8f0";
+      const filamentColor = isLit ? "#ea580c" : "#64748b";
+      const stateLabel = isLit ? "Lampe ALLUMÉE" : "Lampe ÉTEINTE";
+      const stateColor = isLit ? "#b45309" : "#475569";
+      const stateBg = isLit ? "#fef3c7" : "#f1f5f9";
+
+      return `
+        <svg viewBox="0 0 460 250" class="w-full max-w-[440px] h-auto select-none" aria-label="Circuit électrique de test de conductivité">
+          <!-- Fils -->
+          <path d="M 88 76 C 30 76, 30 175, 165 175" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 134 76 C 175 40, 240 40, 290 88" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 350 88 C 415 100, 415 175, 295 175" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+
+          <!-- Pile 4,5 V -->
+          <g transform="translate(72, 65)">
+            <rect x="12" y="0" width="8" height="22" fill="#eab308" stroke="#a16207"/>
+            <rect x="56" y="4" width="8" height="18" fill="#eab308" stroke="#a16207"/>
+            <rect x="4" y="20" width="68" height="20" rx="3" fill="#b45309"/>
+            <rect x="4" y="38" width="68" height="52" rx="4" fill="#1e293b"/>
+            <text x="16" y="34" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">−</text>
+            <text x="60" y="34" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">+</text>
+            <text x="38" y="64" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">4,5 V</text>
+            <text x="38" y="79" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="700">PILE</text>
+          </g>
+
+          <!-- Lampe -->
+          <g>
+            ${halo}
+            <rect x="282" y="88" width="76" height="24" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+            <rect x="310" y="78" width="20" height="12" rx="2" fill="#94a3b8" stroke="#475569"/>
+            <circle cx="320" cy="64" r="18" fill="${bulbFill}" stroke="#64748b" stroke-width="1.8"/>
+            <path d="M 314 78 L 314 64 Q 320 56 326 64 L 326 78" fill="none" stroke="${filamentColor}" stroke-width="2.2"/>
+            <rect x="266" y="118" width="108" height="20" rx="10" fill="${stateBg}" stroke="#cbd5e1"/>
+            <text x="320" y="132" text-anchor="middle" fill="${stateColor}" font-size="10.5" font-weight="800">${stateLabel}</text>
+          </g>
+
+          <!-- Bécher & Électrodes -->
+          <g transform="translate(165, 145)">
+            <path d="M 18 28 L 18 86 Q 18 94 26 94 L 104 94 Q 112 94 112 86 L 112 28 Z" fill="${liquidColor}" fill-opacity="0.78"/>
+            <rect x="34" y="14" width="10" height="68" rx="2" fill="#334155"/>
+            <rect x="86" y="14" width="10" height="68" rx="2" fill="#334155"/>
+            <rect x="6" y="20" width="118" height="9" rx="3" fill="#be123c"/>
+            <path d="M 15 16 L 18 86 Q 18 96 28 96 L 102 96 Q 112 96 112 86 L 115 16" fill="none" stroke="#475569" stroke-width="2.2"/>
+            <rect x="24" y="54" width="82" height="22" rx="5" fill="#ffffff" fill-opacity="0.92" stroke="#cbd5e1"/>
+            <text x="65" y="69" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">${solutionName}</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function svgLoupe(type) {
+      const h2oCoords = [
+        [75, 58, 20], [138, 48, -30], [192, 72, 45], [64, 118, 80],
+        [128, 108, -15], [185, 134, 110], [82, 168, -40], [148, 174, 30], [108, 142, 160]
+      ];
+      let h2oSvg = h2oCoords.map(([x, y, rot]) => `
+        <g transform="translate(${x},${y}) rotate(${rot})" opacity="0.82">
+          <circle cx="-6" cy="6" r="4" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+          <circle cx="6" cy="6" r="4" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+          <circle cx="0" cy="0" r="6.5" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+        </g>
+      `).join("");
+
+      let soluteSvg = "";
+      let legendHtml = `<g transform="translate(245, 45)">
+        <circle cx="8" cy="0" r="6" fill="#ef4444" stroke="#991b1b"/>
+        <circle cx="3" cy="5" r="3" fill="#fff" stroke="#64748b"/>
+        <circle cx="13" cy="5" r="3" fill="#fff" stroke="#64748b"/>
+        <text x="24" y="4" fill="#1e293b" font-size="11.5" font-weight="700">Molécule H₂O</text>`;
+
+      if (type === "sucre") {
+        const pts = [[102, 76], [162, 92], [115, 152], [168, 156], [82, 134]];
+        soluteSvg = pts.map(([x, y]) => `
+          <polygon points="${x},${y-11} ${x+11},${y+9} ${x-11},${y+9}" fill="#10b981" stroke="#065f46" stroke-width="1.5"/>
+        `).join("");
+        legendHtml += `
+          <polygon points="8,24 16,38 0,38" fill="#10b981" stroke="#065f46" stroke-width="1.2"/>
+          <text x="24" y="36" fill="#1e293b" font-size="11.5" font-weight="700">Molécule de sucre</text>
+          <text x="24" y="51" fill="#64748b" font-size="10" font-weight="600">(neutre)</text>
+        `;
+      } else if (type === "sel") {
+        const na = [[100, 74], [164, 96], [116, 158]];
+        const cl = [[154, 62], [88, 134], [166, 154]];
+        soluteSvg =
+          na.map(([x, y]) => `<g transform="translate(${x},${y})"><circle r="12" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text y="4" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">Na⁺</text></g>`).join("") +
+          cl.map(([x, y]) => `<g transform="translate(${x},${y})"><circle r="12.5" fill="#10b981" stroke="#047857" stroke-width="1.5"/><text y="4" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">Cl⁻</text></g>`).join("");
+        legendHtml += `
+          <circle cx="8" cy="34" r="8" fill="#f59e0b" stroke="#b45309"/><text x="24" y="38" fill="#1e293b" font-size="11.5" font-weight="700">Ion sodium Na⁺</text>
+          <circle cx="8" cy="62" r="8" fill="#10b981" stroke="#047857"/><text x="24" y="66" fill="#1e293b" font-size="11.5" font-weight="700">Ion chlorure Cl⁻</text>
+        `;
+      } else if (type === "cuivre") {
+        const cu = [[98, 76], [164, 96], [116, 156]];
+        const so4 = [[154, 62], [86, 134], [164, 154]];
+        soluteSvg =
+          cu.map(([x, y]) => `<g transform="translate(${x},${y})"><circle r="13" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.5"/><text y="4" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">Cu²⁺</text></g>`).join("") +
+          so4.map(([x, y]) => `<g transform="translate(${x},${y})"><circle r="15" fill="#8b5cf6" stroke="#5b21b6" stroke-width="1.5"/><text y="4" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">SO₄²⁻</text></g>`).join("");
+        legendHtml += `
+          <circle cx="8" cy="34" r="8" fill="#0ea5e9" stroke="#0369a1"/><text x="24" y="38" fill="#1e293b" font-size="11.5" font-weight="700">Ion cuivre Cu²⁺</text>
+          <circle cx="8" cy="62" r="8" fill="#8b5cf6" stroke="#5b21b6"/><text x="24" y="66" fill="#1e293b" font-size="11.5" font-weight="700">Ion sulfate SO₄²⁻</text>
+        `;
+      } else if (type === "piscine") {
+        const na = [[98, 76], [164, 98], [114, 156]];
+        const clo = [[154, 62], [86, 134], [164, 154]];
+        soluteSvg =
+          na.map(([x, y]) => `<g transform="translate(${x},${y})"><circle r="12" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text y="4" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="800">Na⁺</text></g>`).join("") +
+          clo.map(([x, y]) => `<g transform="translate(${x},${y})"><circle r="14" fill="#06b6d4" stroke="#0e7490" stroke-width="1.5"/><text y="4" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="800">ClO⁻</text></g>`).join("");
+        legendHtml += `
+          <circle cx="8" cy="34" r="8" fill="#f59e0b" stroke="#b45309"/><text x="24" y="38" fill="#1e293b" font-size="11.5" font-weight="700">Ion sodium Na⁺</text>
+          <circle cx="8" cy="62" r="8" fill="#06b6d4" stroke="#0e7490"/><text x="24" y="66" fill="#1e293b" font-size="11.5" font-weight="700">Ion ClO⁻</text>
+        `;
+      }
+      legendHtml += `</g>`;
+
+      const bgCircle = type === "cuivre" ? "#e0f2fe" : "#f8fafc";
+      return `
+        <svg viewBox="0 0 420 220" class="w-full max-w-[400px] h-auto select-none" aria-label="Vue microscopique de la solution">
+          <circle cx="128" cy="112" r="90" fill="${bgCircle}" stroke="#334155" stroke-width="4"/>
+          ${h2oSvg}
+          ${soluteSvg}
+          <text x="128" y="215" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">Vue microscopique (loupe)</text>
+          ${legendHtml}
+        </svg>
+      `;
+    }
+
+    function svgAtomeIon(symbol, protons, electrons, chargeLabel, color = "#f59e0b") {
+      // Répartition simplifiée sur couches (2, 8, reste)
+      const shells = [];
+      let rem = electrons;
+      const caps = [2, 8, 8, 18];
+      for (let i = 0; i < caps.length && rem > 0; i++) {
+        const n = Math.min(rem, caps[i]);
+        shells.push(n);
+        rem -= n;
+      }
+      const radii = [36, 62, 88, 108];
+      let orbitsSvg = "";
+      let eSvg = "";
+      shells.forEach((count, idx) => {
+        const r = radii[idx];
+        orbitsSvg += `<circle cx="130" cy="115" r="${r}" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+        for (let k = 0; k < count; k++) {
+          const angle = (2 * Math.PI * k) / count - Math.PI / 2;
+          const x = 130 + r * Math.cos(angle);
+          const y = 115 + r * Math.sin(angle);
+          eSvg += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})">
+            <circle r="6.5" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.2"/>
+            <text y="3" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="900">−</text>
+          </g>`;
+        }
+      });
+
+      return `
+        <svg viewBox="0 0 380 230" class="w-full max-w-[360px] h-auto select-none" aria-label="Modèle atomique ou ionique">
+          <rect x="8" y="8" width="244" height="214" rx="14" fill="#0f172a"/>
+          ${orbitsSvg}
+          <circle cx="130" cy="115" r="20" fill="${color}" stroke="#ffffff" stroke-width="1.8"/>
+          <text x="130" y="120" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">${protons}+</text>
+          ${eSvg}
+          <g transform="translate(268, 46)">
+            <text x="0" y="0" fill="#64748b" font-size="10.5" font-weight="700">ESPÈCE</text>
+            <text x="0" y="24" fill="#0f172a" font-size="20" font-weight="800">${symbol}</text>
+            <text x="0" y="56" fill="#64748b" font-size="10.5" font-weight="700">NOYAU</text>
+            <text x="0" y="74" fill="#b45309" font-size="13" font-weight="800">${protons} protons (+)</text>
+            <text x="0" y="102" fill="#64748b" font-size="10.5" font-weight="700">ÉLECTRONS</text>
+            <text x="0" y="120" fill="#0284c7" font-size="13" font-weight="800">${electrons} électrons (−)</text>
+            <rect x="0" y="134" width="100" height="26" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <text x="50" y="151" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="800">${chargeLabel}</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    function svgMigration(mode = "quiz") {
+      const labelA = mode === "quiz" ? "Sens A" : "Ions + vers (−)";
+      const labelB = mode === "quiz" ? "Sens B" : "Ions − vers (+)";
+      return `
+        <svg viewBox="0 0 420 200" class="w-full max-w-[400px] h-auto select-none" aria-label="Migration des ions entre deux électrodes">
+          <!-- Cuve -->
+          <rect x="40" y="34" width="340" height="145" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5"/>
+          <!-- Électrode gauche (-) -->
+          <rect x="52" y="22" width="18" height="140" rx="4" fill="#1e293b"/>
+          <circle cx="61" cy="18" r="13" fill="#1e293b"/>
+          <text x="61" y="23" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="900">−</text>
+          <!-- Électrode droite (+) -->
+          <rect x="350" y="22" width="18" height="140" rx="4" fill="#dc2626"/>
+          <circle cx="359" cy="18" r="13" fill="#dc2626"/>
+          <text x="359" y="23" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="900">+</text>
+
+          <!-- Flèche vers la gauche (-) -->
+          <line x1="285" y1="76" x2="135" y2="76" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="135,69 120,76 135,83" fill="#d97706"/>
+          <circle cx="295" cy="76" r="14" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+          <text x="295" y="80" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">Na⁺</text>
+          <text x="205" y="66" text-anchor="middle" fill="#92400e" font-size="11" font-weight="800">${labelA}</text>
+
+          <!-- Flèche vers la droite (+) -->
+          <line x1="135" y1="132" x2="285" y2="132" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="285,125 300,132 285,139" fill="#059669"/>
+          <circle cx="125" cy="132" r="14" fill="#10b981" stroke="#047857" stroke-width="1.5"/>
+          <text x="125" y="136" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">Cl⁻</text>
+          <text x="215" y="152" text-anchor="middle" fill="#065f46" font-size="11" font-weight="800">${labelB}</text>
+        </svg>
+      `;
+    }
+
+    function svgFormulePoly(formulaMain, sub, sup, color = "#4f46e5") {
+      return `
+        <svg viewBox="0 0 340 130" class="w-full max-w-[320px] h-auto select-none" aria-label="Zoom sur une formule d'ion polyatomique">
+          <rect x="10" y="10" width="320" height="110" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="145" y="82" text-anchor="end" fill="#0f172a" font-size="52" font-weight="800">${formulaMain}</text>
+          ${sub ? `<text x="148" y="96" fill="#0284c7" font-size="30" font-weight="800">${sub}</text>` : ""}
+          <text x="${sub ? 172 : 150}" y="48" fill="${color}" font-size="28" font-weight="900">${sup}</text>
+          <text x="248" y="42" fill="${color}" font-size="11" font-weight="700">← Charge globale</text>
+          ${sub ? `<text x="242" y="94" fill="#0284c7" font-size="11" font-weight="700">← Nombre d'atomes</text>` : ""}
+        </svg>
+      `;
+    }
+
+    function svgEtiquetteEau() {
+      return `
+        <svg viewBox="0 0 380 175" class="w-full max-w-[360px] h-auto select-none" aria-label="Étiquette d'eau minérale">
+          <rect x="10" y="10" width="360" height="155" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+          <rect x="10" y="10" width="360" height="32" rx="10" fill="#0284c7"/>
+          <text x="190" y="31" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">ÉTIQUETTE D'EAU MINÉRALE (en mg/L)</text>
+          <g font-size="12" fill="#0f172a" font-weight="700">
+            <text x="28" y="68">Calcium (Ca²⁺)</text><text x="165" y="68" text-anchor="end" fill="#0369a1">549</text>
+            <text x="28" y="96">Magnésium (Mg²⁺)</text><text x="165" y="96" text-anchor="end" fill="#0369a1">119</text>
+            <text x="28" y="124">Sodium (Na⁺)</text><text x="165" y="124" text-anchor="end" fill="#0369a1">14,2</text>
+            <line x1="190" y1="50" x2="190" y2="148" stroke="#bae6fd" stroke-width="2"/>
+            <text x="206" y="68">Sulfates (SO₄²⁻)</text><text x="352" y="68" text-anchor="end" fill="#0369a1">1530</text>
+            <text x="206" y="96">Bicarbonates (HCO₃⁻)</text><text x="352" y="96" text-anchor="end" fill="#0369a1">384</text>
+            <text x="206" y="124">Nitrates (NO₃⁻)</text><text x="352" y="124" text-anchor="end" fill="#0369a1">4,3</text>
+          </g>
+          <text x="190" y="152" text-anchor="middle" fill="#475569" font-size="10" font-weight="600">Eau riche en sels minéraux dissous</text>
+        </svg>
+      `;
+    }
+
+    function svgPiscine() {
+      return `
+        <svg viewBox="0 0 420 185" class="w-full max-w-[400px] h-auto select-none" aria-label="Situation-problème de la piscine">
+          <rect width="420" height="185" rx="12" fill="#f0f9ff"/>
+          <rect x="0" y="88" width="420" height="18" fill="#cbd5e1"/>
+          <rect x="0" y="106" width="420" height="79" fill="#38bdf8"/>
+          <path d="M 0 124 Q 35 118 70 124 T 140 124 T 210 124 T 280 124 T 350 124 T 420 124" fill="none" stroke="#bae6fd" stroke-width="2.5"/>
+          <!-- Radio -->
+          <g transform="translate(42, 46)">
+            <rect x="0" y="10" width="56" height="32" rx="4" fill="#334155"/>
+            <circle cx="17" cy="26" r="9" fill="#475569" stroke="#94a3b8"/>
+            <rect x="31" y="18" width="18" height="9" rx="2" fill="#bae6fd"/>
+            <polygon points="66,0 59,14 66,14 61,26 74,10 66,10" fill="#f59e0b"/>
+            <text x="28" y="54" text-anchor="middle" fill="#1e293b" font-size="9.5" font-weight="800">Radio 230 V</text>
+          </g>
+          <!-- Bidon -->
+          <g transform="translate(278, 16)">
+            <rect x="24" y="0" width="24" height="9" rx="2" fill="#0284c7"/>
+            <rect x="6" y="9" width="90" height="72" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+            <text x="51" y="30" text-anchor="middle" fill="#0369a1" font-size="8" font-weight="800">HYPOCHLORITE</text>
+            <text x="51" y="42" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="700">DE SODIUM</text>
+            <rect x="16" y="49" width="70" height="18" rx="4" fill="#0284c7"/>
+            <text x="51" y="61" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800">Na⁺ + ClO⁻</text>
+          </g>
+          <text x="210" y="156" text-anchor="middle" fill="#0c4a6e" font-size="12" font-weight="800">Eau traitée du bassin</text>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       2. BANQUE DE 40 QUESTIONS (5 THÈMES × 8 QUESTIONS)
+       ========================================================================= */
+    const QUESTION_BANK = [
+      // ===================== THÈME 1 : EXPÉRIENCE & CIRCUIT (8) =====================
+      {
+        id: 1, theme: 1, themeName: "Expérience & circuit",
+        question: "Dans le circuit de test de conductivité ci-dessous, quel composant permet de savoir si le courant électrique circule dans le liquide ?",
+        svg: () => svgCircuit("Eau salée", true, "#bae6fd"),
+        options: ["La lampe", "La pile 4,5 V", "Le bécher en verre", "Les pinces crocodiles"],
+        correct: 0,
+        explanation: "La lampe joue le rôle de témoin : elle brille uniquement lorsque le courant électrique circule dans le circuit."
+      },
+      {
+        id: 2, theme: 1, themeName: "Expérience & circuit",
+        question: "On réalise l'expérience ci-dessous avec de l'eau déminéralisée. Que peut-on conclure ?",
+        svg: () => svgCircuit("Eau démin.", false, "#e0f2fe"),
+        options: [
+          "L'eau déminéralisée ne conduit pas le courant électrique.",
+          "L'eau déminéralisée est un excellent conducteur.",
+          "La pile est forcément déchargée.",
+          "L'eau déminéralisée contient beaucoup d'ions."
+        ],
+        correct: 0,
+        explanation: "La lampe reste éteinte : l'eau déminéralisée (eau pure) est isolante, elle ne conduit pas le courant."
+      },
+      {
+        id: 3, theme: 1, themeName: "Expérience & circuit",
+        question: "On teste une solution de sulfate de cuivre. La lampe brille. Qu'en déduit-on ?",
+        svg: () => svgCircuit("Sulfate Cu", true, "#38bdf8"),
+        options: [
+          "La solution de sulfate de cuivre conduit le courant électrique.",
+          "La solution de sulfate de cuivre est isolante.",
+          "Seules les solutions bleues conduisent le courant.",
+          "Le circuit est ouvert."
+        ],
+        correct: 0,
+        explanation: "Puisque la lampe brille, le courant électrique traverse la solution : elle est conductrice."
+      },
+      {
+        id: 4, theme: 1, themeName: "Expérience & circuit",
+        question: "Quel est le rôle de la pile 4,5 V dans le montage de test de conductivité ?",
+        svg: null,
+        options: [
+          "Elle fournit le courant électrique (c'est le générateur).",
+          "Elle sert uniquement à éclairer le bécher.",
+          "Elle permet de dissoudre le sel dans l'eau.",
+          "Elle empêche le courant de circuler."
+        ],
+        correct: 0,
+        explanation: "La pile est le générateur du circuit : elle fournit la tension nécessaire pour faire circuler le courant."
+      },
+      {
+        id: 5, theme: 1, themeName: "Expérience & circuit",
+        question: "On teste de l'eau sucrée (solution de saccharose) avec le circuit de conductivité. Qu'observe-t-on ?",
+        svg: () => svgCircuit("Eau sucrée", false, "#fef9c3"),
+        options: [
+          "La lampe reste éteinte : l'eau sucrée ne conduit pas le courant.",
+          "La lampe brille vivement : l'eau sucrée est conductrice.",
+          "La solution devient bleue.",
+          "La lampe clignote."
+        ],
+        correct: 0,
+        explanation: "L'eau sucrée ne contient que des molécules neutres (eau et saccharose) : elle ne conduit pas le courant et la lampe reste éteinte."
+      },
+      {
+        id: 6, theme: 1, themeName: "Expérience & circuit",
+        question: "Parmi ces deux solutions, lesquelles font briller la lampe lors du test de conductivité ?",
+        svg: null,
+        options: [
+          "L'eau salée et la solution de sulfate de cuivre.",
+          "L'eau déminéralisée et l'eau sucrée.",
+          "L'eau sucrée et la solution de glucose.",
+          "L'eau déminéralisée et la solution de glucose."
+        ],
+        correct: 0,
+        explanation: "Seules les solutions contenant des ions (eau salée et sulfate de cuivre) conduisent le courant et font briller la lampe."
+      },
+      {
+        id: 7, theme: 1, themeName: "Expérience & circuit",
+        question: "Lorsqu'on plonge les deux électrodes dans une solution de glucose, la lampe reste éteinte. Pourquoi ?",
+        svg: null,
+        options: [
+          "La solution de glucose ne conduit pas le courant électrique.",
+          "Les électrodes sont en plastique.",
+          "Le glucose est un métal.",
+          "La pile 4,5 V est branchée à l'envers."
+        ],
+        correct: 0,
+        explanation: "La solution de glucose ne contient que des molécules (H₂O et C₆H₁₂O₆) : elle est isolante."
+      },
+      {
+        id: 8, theme: 1, themeName: "Expérience & circuit",
+        question: "Dans le circuit de test, que faut-il faire pour éviter que les deux électrodes ne se touchent directement dans le bécher ?",
+        svg: null,
+        options: [
+          "Les maintenir séparées afin que le courant soit obligé de traverser le liquide.",
+          "Les coller ensemble pour que la lampe brille plus fort.",
+          "Les sortir complètement du liquide.",
+          "Retirer la lampe du circuit."
+        ],
+        correct: 0,
+        explanation: "Si les électrodes se touchaient, le courant passerait directement d'une électrode à l'autre sans tester le liquide."
+      },
+
+      // ===================== THÈME 2 : IONS VS MOLÉCULES (8) =====================
+      {
+        id: 9, theme: 2, themeName: "Ions vs molécules",
+        question: "Observe cette loupe microscopique. Quelle solution est représentée ?",
+        svg: () => svgLoupe("sel"),
+        options: [
+          "Une solution d'eau salée (chlorure de sodium).",
+          "De l'eau déminéralisée.",
+          "De l'eau sucrée.",
+          "Une solution de glucose."
+        ],
+        correct: 0,
+        explanation: "On observe des molécules d'eau H₂O ainsi que des ions sodium Na⁺ et chlorure Cl⁻ : c'est de l'eau salée."
+      },
+      {
+        id: 10, theme: 2, themeName: "Ions vs molécules",
+        question: "Cette loupe microscopique représente de l'eau sucrée. Pourquoi cette solution ne conduit-elle pas le courant ?",
+        svg: () => svgLoupe("sucre"),
+        options: [
+          "Elle ne contient que des molécules électriquement neutres, aucun ion.",
+          "Elle contient trop d'ions positifs.",
+          "Les molécules de sucre bloquent la pile.",
+          "Il n'y a pas assez d'eau."
+        ],
+        correct: 0,
+        explanation: "Une solution aqueuse n'est conductrice que si elle contient des ions. Ici, il n'y a que des molécules neutres."
+      },
+      {
+        id: 11, theme: 2, themeName: "Ions vs molécules",
+        question: "Quelle est la charge électrique globale d'une molécule (comme H<sub>2</sub>O ou C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>) ?",
+        svg: null,
+        options: [
+          "Elle est électriquement neutre (charge nulle).",
+          "Elle est toujours positive.",
+          "Elle est toujours négative.",
+          "Elle change de charge selon la température."
+        ],
+        correct: 0,
+        explanation: "Une molécule est un assemblage d'atomes électriquement neutres : elle est donc toujours électriquement neutre."
+      },
+      {
+        id: 12, theme: 2, themeName: "Ions vs molécules",
+        question: "Qu'est-ce qu'un ion ?",
+        svg: null,
+        options: [
+          "Un atome ou un groupement d'atomes électriquement chargé.",
+          "Une molécule électriquement neutre.",
+          "Uniquement un électron libre.",
+          "Un morceau de fil électrique."
+        ],
+        correct: 0,
+        explanation: "Un ion est une espèce chimique qui porte une charge électrique (positive ou négative) suite à une perte ou un gain d'électrons."
+      },
+      {
+        id: 13, theme: 2, themeName: "Ions vs molécules",
+        question: "Observe cette loupe microscopique. Cette solution conduit-elle le courant électrique ?",
+        svg: () => svgLoupe("cuivre"),
+        options: [
+          "Oui, car elle contient des ions (Cu<sup>2+</sup> et SO<sub>4</sub><sup>2−</sup>).",
+          "Non, car elle contient des molécules d'eau H<sub>2</sub>O.",
+          "Non, car les charges positives et négatives s'annulent et empêchent le courant.",
+          "On ne peut pas le savoir."
+        ],
+        correct: 0,
+        explanation: "La présence d'ions mobiles (Cu²⁺ et SO₄²⁻) rend la solution de sulfate de cuivre conductrice du courant électrique."
+      },
+      {
+        id: 14, theme: 2, themeName: "Ions vs molécules",
+        question: "D'après sa composition chimique, laquelle de ces solutions conduit le courant électrique ?",
+        svg: null,
+        options: [
+          "H<sub>2</sub>O, Na<sup>+</sup>, Cl<sup>−</sup>",
+          "H<sub>2</sub>O uniquement",
+          "H<sub>2</sub>O, C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>",
+          "H<sub>2</sub>O, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>"
+        ],
+        correct: 0,
+        explanation: "Seule la solution contenant des ions (Na⁺ et Cl⁻) conduit le courant électrique."
+      },
+      {
+        id: 15, theme: 2, themeName: "Ions vs molécules",
+        question: "Observe cette vue microscopique. De quelle solution s'agit-il ?",
+        svg: () => svgLoupe("eau"),
+        options: [
+          "De l'eau pure (eau déminéralisée).",
+          "De l'eau salée.",
+          "Une solution de sulfate de cuivre.",
+          "De l'eau de piscine traitée."
+        ],
+        correct: 0,
+        explanation: "La loupe ne montre que des molécules d'eau H₂O : c'est de l'eau pure (déminéralisée)."
+      },
+      {
+        id: 16, theme: 2, themeName: "Ions vs molécules",
+        question: "Quelle est la condition indispensable pour qu'une solution aqueuse conduise le courant électrique ?",
+        svg: null,
+        options: [
+          "Elle doit contenir des ions.",
+          "Elle doit contenir du sucre.",
+          "Elle doit être colorée.",
+          "Elle doit être très chaude."
+        ],
+        correct: 0,
+        explanation: "Dans une solution aqueuse, le passage du courant électrique est assuré par la présence d'ions."
+      },
+
+      // ===================== THÈME 3 : FORMATION DES IONS (8) =====================
+      {
+        id: 17, theme: 3, themeName: "Formation des ions",
+        question: "Lorsqu'un atome se transforme en ion, quelles particules sont gagnées ou perdues ?",
+        svg: null,
+        options: [
+          "Uniquement des électrons.",
+          "Uniquement des protons.",
+          "Des neutrons du noyau.",
+          "Des protons et des neutrons."
+        ],
+        correct: 0,
+        explanation: "Le noyau (protons et neutrons) ne change pas : un ion se forme toujours par perte ou gain d'un ou plusieurs électrons."
+      },
+      {
+        id: 18, theme: 3, themeName: "Formation des ions",
+        question: "Observe le modèle ci-dessous de l'ion sodium Na<sup>+</sup>. Comment s'est-il formé à partir de l'atome de sodium (11 protons, 11 électrons) ?",
+        svg: () => svgAtomeIon("Na⁺", 11, 10, "Charge : 1+", "#f59e0b"),
+        options: [
+          "L'atome de sodium a perdu 1 électron.",
+          "L'atome de sodium a gagné 1 électron.",
+          "L'atome de sodium a gagné 1 proton.",
+          "L'atome de sodium a perdu 1 proton."
+        ],
+        correct: 0,
+        explanation: "L'atome Na avait 11 électrons ; l'ion Na⁺ n'en a plus que 10. Il a donc perdu 1 électron."
+      },
+      {
+        id: 19, theme: 3, themeName: "Formation des ions",
+        question: "Observe le modèle ci-dessous de l'ion chlorure Cl<sup>−</sup>. Comment s'est-il formé à partir de l'atome de chlore (17 protons, 17 électrons) ?",
+        svg: () => svgAtomeIon("Cl⁻", 17, 18, "Charge : 1−", "#10b981"),
+        options: [
+          "L'atome de chlore a gagné 1 électron.",
+          "L'atome de chlore a perdu 1 électron.",
+          "L'atome de chlore a perdu 1 proton.",
+          "L'atome de chlore a gagné 1 proton."
+        ],
+        correct: 0,
+        explanation: "L'atome Cl avait 17 électrons ; l'ion Cl⁻ en possède 18. Il a donc gagné 1 électron."
+      },
+      {
+        id: 20, theme: 3, themeName: "Formation des ions",
+        question: "Que signifie le signe « + » dans la formule chimique de l'ion sodium Na<sup>+</sup> ?",
+        svg: null,
+        options: [
+          "L'ion possède 1 charge positive en excès (il a 1 électron en moins que de protons).",
+          "L'ion a gagné 1 électron supplémentaire.",
+          "L'ion est électriquement neutre.",
+          "L'ion est composé de 2 atomes."
+        ],
+        correct: 0,
+        explanation: "Comme les électrons sont négatifs, perdre 1 électron laisse 1 charge positive (+) en excès."
+      },
+      {
+        id: 21, theme: 3, themeName: "Formation des ions",
+        question: "Que signifie le signe « − » dans la formule chimique de l'ion chlorure Cl<sup>−</sup> ?",
+        svg: null,
+        options: [
+          "L'ion possède 1 charge négative en excès (il a 1 électron en plus que de protons).",
+          "L'ion a perdu 1 électron.",
+          "L'ion n'a plus aucun proton.",
+          "L'ion est neutre."
+        ],
+        correct: 0,
+        explanation: "En gagnant 1 électron (chargé négativement), l'ion chlorure possède 1 charge négative en excès."
+      },
+      {
+        id: 22, theme: 3, themeName: "Formation des ions",
+        question: "L'ion cuivre II a pour formule Cu<sup>2+</sup>. Comment se forme-t-il à partir de l'atome de cuivre Cu ?",
+        svg: null,
+        options: [
+          "L'atome de cuivre perd 2 électrons.",
+          "L'atome de cuivre gagne 2 électrons.",
+          "L'atome de cuivre gagne 2 protons.",
+          "Deux atomes de cuivre s'assemblent."
+        ],
+        correct: 0,
+        explanation: "La charge « 2+ » indique que l'atome de cuivre a perdu 2 électrons."
+      },
+      {
+        id: 23, theme: 3, themeName: "Formation des ions",
+        question: "L'atome d'oxygène O gagne 2 électrons pour devenir l'ion oxyde. Quelle est la formule de cet ion ?",
+        svg: null,
+        options: [
+          "O<sup>2−</sup>",
+          "O<sup>2+</sup>",
+          "O<sub>2</sub>",
+          "O<sup>−</sup>"
+        ],
+        correct: 0,
+        explanation: "Un gain de 2 électrons apporte 2 charges négatives en excès : la formule est donc O²⁻."
+      },
+      {
+        id: 24, theme: 3, themeName: "Formation des ions",
+        question: "L'atome d'aluminium Al perd 3 électrons. Quelle est la formule de l'ion aluminium formé ?",
+        svg: null,
+        options: [
+          "Al<sup>3+</sup>",
+          "Al<sup>3−</sup>",
+          "Al<sub>3</sub>",
+          "Al<sup>+</sup>"
+        ],
+        correct: 0,
+        explanation: "Une perte de 3 électrons laisse 3 charges positives en excès : la formule est Al³⁺."
+      },
+
+      // ===================== THÈME 4 : MONO/POLYATOMIQUES & FORMULES (8) =====================
+      {
+        id: 25, theme: 4, themeName: "Formules des ions",
+        question: "Observe la formule de l'ion sulfate ci-dessous. De quels atomes est-il constitué ?",
+        svg: () => svgFormulePoly("SO", "4", "2−", "#7c3aed"),
+        options: [
+          "1 atome de soufre et 4 atomes d'oxygène.",
+          "4 atomes de soufre et 1 atome d'oxygène.",
+          "2 atomes de soufre et 4 atomes d'oxygène.",
+          "1 atome de sodium et 4 atomes d'oxygène."
+        ],
+        correct: 0,
+        explanation: "Dans SO₄²⁻, S représente 1 atome de soufre et O₄ représente 4 atomes d'oxygène."
+      },
+      {
+        id: 26, theme: 4, themeName: "Formules des ions",
+        question: "Toujours pour l'ion sulfate SO<sub>4</sub><sup>2−</sup>, que signifie l'exposant « 2− » ?",
+        svg: () => svgFormulePoly("SO", "4", "2−", "#7c3aed"),
+        options: [
+          "Le groupement d'atomes a gagné globalement 2 électrons.",
+          "Le groupement d'atomes a perdu globalement 2 électrons.",
+          "Il y a 2 atomes de soufre.",
+          "Il y a 2 molécules d'eau."
+        ],
+        correct: 0,
+        explanation: "L'exposant « 2− » indique un excès de 2 charges négatives, donc 2 électrons gagnés globalement."
+      },
+      {
+        id: 27, theme: 4, themeName: "Formules des ions",
+        question: "Lequel de ces ions est un ion polyatomique (formé à partir de plusieurs atomes) ?",
+        svg: null,
+        options: [
+          "NO<sub>3</sub><sup>−</sup>",
+          "Na<sup>+</sup>",
+          "Cl<sup>−</sup>",
+          "Cu<sup>2+</sup>"
+        ],
+        correct: 0,
+        explanation: "NO₃⁻ est formé d'un atome d'azote et de 3 atomes d'oxygène : c'est un ion polyatomique."
+      },
+      {
+        id: 28, theme: 4, themeName: "Formules des ions",
+        question: "Lequel de ces ions est un ion monoatomique (formé à partir d'un seul atome) ?",
+        svg: null,
+        options: [
+          "Ca<sup>2+</sup>",
+          "SO<sub>4</sub><sup>2−</sup>",
+          "ClO<sup>−</sup>",
+          "HCO<sub>3</sub><sup>−</sup>"
+        ],
+        correct: 0,
+        explanation: "Ca²⁺ est formé à partir d'un seul atome de calcium (Ca) ayant perdu 2 électrons."
+      },
+      {
+        id: 29, theme: 4, themeName: "Formules des ions",
+        question: "Observe l'étiquette d'eau minérale ci-dessous. Quel ion est présent en plus grande quantité (en mg/L) ?",
+        svg: () => svgEtiquetteEau(),
+        options: [
+          "L'ion sulfate SO<sub>4</sub><sup>2−</sup> (1530 mg/L).",
+          "L'ion calcium Ca<sup>2+</sup> (549 mg/L).",
+          "L'ion sodium Na<sup>+</sup> (14,2 mg/L).",
+          "L'ion nitrate NO<sub>3</sub><sup>−</sup> (4,3 mg/L)."
+        ],
+        correct: 0,
+        explanation: "Sur l'étiquette, la concentration la plus élevée est celle des ions sulfates SO₄²⁻ avec 1530 mg/L."
+      },
+      {
+        id: 30, theme: 4, themeName: "Formules des ions",
+        question: "D'après l'étiquette d'eau minérale ci-dessous, l'eau minérale est-elle conductrice du courant électrique ?",
+        svg: () => svgEtiquetteEau(),
+        options: [
+          "Oui, car elle contient de nombreux ions dissous (Ca<sup>2+</sup>, Mg<sup>2+</sup>, SO<sub>4</sub><sup>2−</sup>...).",
+          "Non, car c'est de l'eau pure.",
+          "Non, car elle ne contient que des molécules neutres.",
+          "Seulement si on ajoute du sucre."
+        ],
+        correct: 0,
+        explanation: "Contrairement à l'eau déminéralisée, l'eau minérale contient de nombreux ions dissous : elle conduit donc le courant."
+      },
+      {
+        id: 31, theme: 4, themeName: "Formules des ions",
+        question: "Observe la formule de l'ion hypochlorite présent dans l'eau de Javel et les piscines : ClO<sup>−</sup>. De quoi est-il composé ?",
+        svg: () => svgFormulePoly("ClO", "", "−", "#0284c7"),
+        options: [
+          "1 atome de chlore et 1 atome d'oxygène ayant gagné globalement 1 électron.",
+          "1 atome de carbone et 1 atome d'oxygène.",
+          "1 atome de chlore ayant perdu 1 électron.",
+          "10 atomes de chlore."
+        ],
+        correct: 0,
+        explanation: "ClO⁻ associe 1 atome de chlore (Cl) et 1 atome d'oxygène (O) avec 1 charge négative globale (1 électron gagné)."
+      },
+      {
+        id: 32, theme: 4, themeName: "Formules des ions",
+        question: "Parmi ces formules chimiques, laquelle correspond à une molécule (neutre) et non à un ion ?",
+        svg: null,
+        options: [
+          "C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> (glucose)",
+          "HO<sup>−</sup> (ion hydroxyde)",
+          "SO<sub>4</sub><sup>2−</sup> (ion sulfate)",
+          "Mg<sup>2+</sup> (ion magnésium)"
+        ],
+        correct: 0,
+        explanation: "C₆H₁₂O₆ ne porte aucune charge en exposant : c'est la molécule de glucose, électriquement neutre."
+      },
+
+      // ===================== THÈME 5 : MOUVEMENT DES IONS & SÉCURITÉ (8) =====================
+      {
+        id: 33, theme: 5, themeName: "Mouvement & sécurité",
+        question: "Pour traiter une piscine, on utilise de l'hypochlorite de sodium (Na<sup>+</sup> + ClO<sup>−</sup>). Si un poste radio branché tombe dans le bassin, y a-t-il un risque d'électrocution ?",
+        svg: () => svgPiscine(),
+        options: [
+          "Oui, car l'eau de la piscine contient des ions (Na<sup>+</sup> et ClO<sup>−</sup>) et conduit donc le courant.",
+          "Non, car l'eau ne conduit jamais le courant électrique.",
+          "Non, car l'hypochlorite de sodium est une molécule neutre.",
+          "Oui, mais uniquement si l'eau est sucrée."
+        ],
+        correct: 0,
+        explanation: "L'hypochlorite de sodium apporte des ions Na⁺ et ClO⁻ : l'eau de la piscine est conductrice, le risque d'électrocution est réel."
+      },
+      {
+        id: 34, theme: 5, themeName: "Mouvement & sécurité",
+        question: "Dans une solution conductrice soumise à une tension (circuit fermé), vers quelle borne se déplacent les ions positifs (comme Na<sup>+</sup>) ?",
+        svg: () => svgMigration("quiz"),
+        options: [
+          "Vers la borne négative (−), c'est le sens A.",
+          "Vers la borne positive (+), c'est le sens B.",
+          "Ils restent totalement immobiles.",
+          "Ils sortent du bécher."
+        ],
+        correct: 0,
+        explanation: "Deux charges de signes contraires s'attirent : les ions positifs (cations) migrent vers la borne négative (−)."
+      },
+      {
+        id: 35, theme: 5, themeName: "Mouvement & sécurité",
+        question: "Dans une solution conductrice soumise à une tension (circuit fermé), vers quelle borne se déplacent les ions négatifs (comme Cl<sup>−</sup>) ?",
+        svg: () => svgMigration("quiz"),
+        options: [
+          "Vers la borne positive (+), c'est le sens B.",
+          "Vers la borne négative (−), c'est le sens A.",
+          "Ils ne se déplacent pas.",
+          "Ils se transforment en molécules d'eau."
+        ],
+        correct: 0,
+        explanation: "Les ions négatifs (anions) sont attirés par la borne positive (+) du générateur."
+      },
+      {
+        id: 36, theme: 5, themeName: "Mouvement & sécurité",
+        question: "Observe cette loupe microscopique de l'eau d'une piscine traitée. Quelle conclusion scientifique est exacte ?",
+        svg: () => svgLoupe("piscine"),
+        options: [
+          "Cette eau contient des ions mobiles (Na<sup>+</sup> et ClO<sup>−</sup>) : elle conduit le courant électrique.",
+          "Cette eau est parfaitement pure.",
+          "Les molécules H<sub>2</sub>O empêchent les ions de bouger.",
+          "Il n'y a aucun danger électrique dans cette eau."
+        ],
+        correct: 0,
+        explanation: "La présence d'ions Na⁺ et ClO⁻ rend l'eau de piscine conductrice."
+      },
+      {
+        id: 37, theme: 5, themeName: "Mouvement & sécurité",
+        question: "À quoi est dû le passage du courant électrique dans une solution aqueuse conductrice ?",
+        svg: null,
+        options: [
+          "Au déplacement ordonné des ions (positifs vers la borne −, négatifs vers la borne +).",
+          "Au déplacement des molécules d'eau H<sub>2</sub>O.",
+          "Au déplacement des molécules de sucre.",
+          "À l'évaporation du liquide."
+        ],
+        correct: 0,
+        explanation: "Dans une solution ionique, le courant électrique est un double déplacement ordonné d'ions en sens inverses."
+      },
+      {
+        id: 38, theme: 5, themeName: "Mouvement & sécurité",
+        question: "Pourquoi du sel solide sec (cristaux de chlorure de sodium) ne conduit-il pas le courant, alors que l'eau salée le conduit ?",
+        svg: null,
+        options: [
+          "Dans le solide, les ions sont figés ; dissous dans l'eau, ils sont libérés et mobiles.",
+          "Le sel solide ne contient pas d'ions.",
+          "L'eau pure conduit le courant toute seule.",
+          "Le sel se transforme en métal dans l'eau."
+        ],
+        correct: 0,
+        explanation: "Pour conduire le courant, les ions doivent pouvoir se déplacer : ils sont fixes dans le cristal solide mais mobiles en solution."
+      },
+      {
+        id: 39, theme: 5, themeName: "Mouvement & sécurité",
+        question: "Pourquoi est-il dangereux d'utiliser un sèche-cheveux branché près d'une baignoire remplie d'eau du robinet ?",
+        svg: null,
+        options: [
+          "L'eau du robinet contient des sels minéraux (ions) : elle conduit le courant et présente un risque d'électrocution.",
+          "L'eau du robinet est de l'eau déminéralisée.",
+          "Le sèche-cheveux ne fonctionne pas avec une pile.",
+          "L'eau chaude ne contient pas de molécules."
+        ],
+        correct: 0,
+        explanation: "L'eau du robinet n'est pas pure : elle contient des ions dissous, ce qui la rend conductrice."
+      },
+      {
+        id: 40, theme: 5, themeName: "Mouvement & sécurité",
+        question: "Lorsque l'interrupteur est OUVERT dans un circuit contenant de l'eau salée, comment se comportent les ions Na<sup>+</sup> et Cl<sup>−</sup> ?",
+        svg: null,
+        options: [
+          "Ils se déplacent de façon désordonnée dans toutes les directions (agitation thermique).",
+          "Ils migrent tous vers la borne positive.",
+          "Ils disparaissent de la solution.",
+          "Ils se collent aux électrodes."
+        ],
+        correct: 0,
+        explanation: "Sans tension appliquée (circuit ouvert), les ions sont animés d'un mouvement désordonné dû à l'agitation thermique."
+      }
+    ];
+
+    /* =========================================================================
+       3. ÉTAT DU QCM & FONCTIONS UTILITAIRES
+       ========================================================================= */
+    let student = { nom: "", prenom: "", classe: "" };
+    let currentQuiz = [];     // 10 questions tirées
+    let currentIndex = 0;
+    let selectedOptionIndex = null;
+    let userAnswers = [];     // { question, chosenIndex, isCorrect }
+    let lastPayload = null;
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateBalancedQuiz() {
+      let picked = [];
+      for (let t = 1; t <= 5; t++) {
+        const pool = QUESTION_BANK.filter(q => q.theme === t);
+        const two = shuffleArray(pool).slice(0, 2);
+        picked.push(...two);
+      }
+      picked = shuffleArray(picked);
+
+      // Mélanger les 4 options de chaque question
+      return picked.map(q => {
+        const indexedOptions = q.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === q.correct
+        }));
+        const shuffledOptions = shuffleArray(indexedOptions);
+        const newCorrectIdx = shuffledOptions.findIndex(o => o.isCorrect);
+        return {
+          ...q,
+          shuffledOptions: shuffledOptions.map(o => o.text),
+          shuffledCorrect: newCorrectIdx
+        };
+      });
+    }
+
+    /* =========================================================================
+       4. GESTION DES ÉCRANS & DÉROULEMENT DU QCM
+       ========================================================================= */
+    document.getElementById("student-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const nom = document.getElementById("input-nom").value.trim();
+      const prenom = document.getElementById("input-prenom").value.trim();
+      const classe = document.getElementById("input-classe").value.trim();
+      const errBox = document.getElementById("form-error");
+
+      if (!nom || !prenom || !classe) {
+        errBox.classList.remove("hidden");
+        return;
+      }
+      errBox.classList.add("hidden");
+
+      student = { nom: nom.toUpperCase(), prenom, classe };
+      document.getElementById("header-student-name").textContent = `${student.prenom} ${student.nom} (${student.classe})`;
+      document.getElementById("header-student-pill").classList.remove("hidden");
+
+      startNewQuiz();
+    });
+
+    function startNewQuiz() {
+      currentQuiz = generateBalancedQuiz();
+      currentIndex = 0;
+      userAnswers = [];
+      selectedOptionIndex = null;
+
+      document.getElementById("screen-start").classList.add("hidden");
+      document.getElementById("screen-results").classList.add("hidden");
+      document.getElementById("screen-quiz").classList.remove("hidden");
+
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function restartQuiz() {
+      startNewQuiz();
+    }
+
+    function renderCurrentQuestion() {
+      const q = currentQuiz[currentIndex];
+      selectedOptionIndex = null;
+
+      document.getElementById("quiz-progress-text").textContent = `Question ${currentIndex + 1} / 10`;
+      document.getElementById("quiz-theme-badge").textContent = q.themeName;
+      document.getElementById("quiz-progress-bar").style.width = `${((currentIndex + 1) / 10) * 100}%`;
+      document.getElementById("quiz-question-text").innerHTML = q.question;
+
+      // Schéma SVG
+      const svgBox = document.getElementById("quiz-svg-container");
+      if (typeof q.svg === "function") {
+        svgBox.innerHTML = q.svg();
+        svgBox.classList.remove("hidden");
+      } else {
+        svgBox.innerHTML = "";
+        svgBox.classList.add("hidden");
+      }
+
+      // Options A, B, C, D
+      const letters = ["A", "B", "C", "D"];
+      const optionsContainer = document.getElementById("quiz-options");
+      optionsContainer.innerHTML = q.shuffledOptions.map((optText, idx) => `
+        <button type="button" onclick="selectOption(${idx})" data-opt-idx="${idx}"
+          class="option-card w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-slate-200 bg-white flex items-center gap-3.5">
+          <span class="option-letter w-8 h-8 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-base font-medium text-slate-800 leading-snug">${optText}</span>
+        </button>
+      `).join("");
+
+      const btnVal = document.getElementById("btn-validate");
+      btnVal.disabled = true;
+      document.getElementById("btn-validate-label").textContent =
+        currentIndex === 9 ? "Terminer et voir ma note" : "Valider et passer à la suite";
+    }
+
+    function selectOption(idx) {
+      selectedOptionIndex = idx;
+      document.querySelectorAll("#quiz-options .option-card").forEach(btn => {
+        btn.classList.toggle("selected", Number(btn.dataset.optIdx) === idx);
+      });
+      document.getElementById("btn-validate").disabled = false;
+    }
+
+    function validateAnswer() {
+      if (selectedOptionIndex === null) return;
+      const q = currentQuiz[currentIndex];
+      const isCorrect = selectedOptionIndex === q.shuffledCorrect;
+
+      userAnswers.push({
+        question: q,
+        chosenIndex: selectedOptionIndex,
+        isCorrect
+      });
+
+      currentIndex++;
+      if (currentIndex < 10) {
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showResults();
+      }
+    }
+
+    /* =========================================================================
+       5. ÉCRAN DE RÉSULTATS & ENVOI VERS GOOGLE SHEETS
+       ========================================================================= */
+    function showResults() {
+      document.getElementById("screen-quiz").classList.add("hidden");
+      document.getElementById("screen-results").classList.remove("hidden");
+
+      const score = userAnswers.filter(a => a.isCorrect).length;
+      const percent = Math.round((score / 10) * 100);
+
+      document.getElementById("res-student-info").textContent = `${student.prenom} ${student.nom} • ${student.classe}`;
+      const scoreEl = document.getElementById("res-score-big");
+      scoreEl.textContent = `${score} / 10`;
+      scoreEl.className = score >= 8
+        ? "text-5xl sm:text-6xl font-extrabold text-emerald-600 tracking-tight"
+        : score >= 5
+          ? "text-5xl sm:text-6xl font-extrabold text-sky-600 tracking-tight"
+          : "text-5xl sm:text-6xl font-extrabold text-amber-600 tracking-tight";
+
+      document.getElementById("res-percent").textContent = `${percent} % de réussite`;
+
+      let feedback = "";
+      if (score === 10) feedback = "Excellent travail ! Tu maîtrises parfaitement la conductivité des liquides et les ions.";
+      else if (score >= 8) feedback = "Très bon résultat ! Les notions essentielles sur les ions et la conductivité sont bien acquises.";
+      else if (score >= 5) feedback = "C'est un bon début ! Relis la correction ci-dessous pour consolider les points manqués.";
+      else feedback = "Courage ! Prends le temps de lire chaque explication ci-dessous puis tente une nouvelle série.";
+      document.getElementById("res-feedback").textContent = feedback;
+
+      // Correction détaillée
+      const reviewList = document.getElementById("results-review-list");
+      reviewList.innerHTML = userAnswers.map((item, i) => {
+        const q = item.question;
+        const chosenText = q.shuffledOptions[item.chosenIndex];
+        const correctText = q.shuffledOptions[q.shuffledCorrect];
+        const borderClass = item.isCorrect ? "border-emerald-200 bg-emerald-50/30" : "border-red-200 bg-red-50/30";
+        const badgeHtml = item.isCorrect
+          ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✓ Correct</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800">✗ Incorrect</span>`;
+
+        return `
+          <div class="bg-white rounded-2xl border ${borderClass} shadow-sm p-4 sm:p-5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Question ${i + 1} • ${q.themeName}</span>
+              ${badgeHtml}
+            </div>
+            <p class="text-sm sm:text-base font-bold text-slate-900">${q.question}</p>
+            <div class="text-xs sm:text-sm space-y-1">
+              <p class="${item.isCorrect ? "text-emerald-800" : "text-red-700"} font-semibold">
+                Ta réponse : ${chosenText}
+              </p>
+              ${!item.isCorrect ? `<p class="text-emerald-800 font-semibold">Bonne réponse : ${correctText}</p>` : ""}
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 bg-slate-50 rounded-xl p-2.5 border border-slate-200/80">
+              <strong>Explication :</strong> ${q.explanation}
+            </p>
+          </div>
+        `;
+      }).join("");
+
+      // Préparer les données pour Google Sheets
+      const detailsSummary = userAnswers
+        .map((a, i) => `Q${i + 1}(#${a.question.id}):${a.isCorrect ? "OK" : "FAUX"}`)
+        .join(" | ");
+
+      lastPayload = {
+        date: new Date().toLocaleString("fr-FR"),
+        classe: student.classe,
+        nom: student.nom,
+        prenom: student.prenom,
+        note: score,
+        total: 10,
+        pourcentage: `${percent}%`,
+        details: detailsSummary
+      };
+
+      sendResultsToGoogleSheets();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function sendResultsToGoogleSheets() {
+      const banner = document.getElementById("sheets-status-banner");
+      const text = document.getElementById("sheets-status-text");
+      const btnResend = document.getElementById("btn-resend-sheets");
+
+      if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("COLLEZ_ICI")) {
+        banner.className = "max-w-xl mx-auto rounded-xl p-3.5 text-xs sm:text-sm font-semibold bg-amber-50 text-amber-900 border border-amber-200 flex items-center justify-center";
+        text.textContent = "Mode aperçu : la note n'est pas encore reliée à Google Sheets (pensez à coller l'URL Apps Script dans le code).";
+        btnResend.classList.add("hidden");
+        return;
+      }
+
+      banner.className = "max-w-xl mx-auto rounded-xl p-3.5 text-xs sm:text-sm font-semibold bg-sky-50 text-sky-900 border border-sky-200 flex items-center justify-center";
+      text.textContent = "Envoi de la note au professeur en cours...";
+      btnResend.classList.add("hidden");
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(lastPayload)
+        });
+        banner.className = "max-w-xl mx-auto rounded-xl p-3.5 text-xs sm:text-sm font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-2";
+        text.textContent = "✅ Note envoyée au professeur !";
+        btnResend.classList.remove("hidden");
+      } catch (err) {
+        banner.className = "max-w-xl mx-auto rounded-xl p-3.5 text-xs sm:text-sm font-semibold bg-red-50 text-red-900 border border-red-200 flex flex-col sm:flex-row items-center justify-between gap-2";
+        text.textContent = "⚠️ Erreur réseau lors de l'envoi. Clique sur « Renvoyer la note ».";
+        btnResend.classList.remove("hidden");
+      }
+    }
+  </script>
+</body>
+</html>
