@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activité 1 : Liquide et électricité — Physique-Chimie 3ème</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Animation douce pour le halo de la lampe */
+    @keyframes bulbPulse {
+      0%, 100% { opacity: 0.88; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .bulb-glow-active {
+      transform-origin: center;
+      animation: bulbPulse 2s ease-in-out infinite;
+    }
+
+    /* Animation des électrons en orbite (Étape 2) */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .orbit-spin-1 {
+      transform-origin: 150px 150px;
+      animation: spinSlow 14s linear infinite;
+    }
+    .orbit-spin-2 {
+      transform-origin: 150px 150px;
+      animation: spinReverse 22s linear infinite;
+    }
+
+    /* Transition fluide pour l'électron transféré */
+    .electron-transition {
+      transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.7s ease;
+    }
+
+    /* Styles des flacons sélecteurs */
+    .flask-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .flask-btn:hover {
+      transform: translateY(-2px);
+    }
+    .flask-btn.active {
+      border-color: #0284c7;
+      background-color: #f0f9ff;
+      box-shadow: 0 4px 14px -2px rgba(2, 132, 199, 0.22);
+    }
+
+    /* Ligne sélectionnée dans le tableau Doc. 5 */
+    .doc5-row {
+      cursor: pointer;
+      transition: background-color 0.18s ease;
+    }
+    .doc5-row.active-row {
+      background-color: #e0f2fe !important;
+      box-shadow: inset 4px 0 0 #0284c7;
+    }
+
+    /* Canvas responsive */
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- EN-TÊTE + BARRE DE PROGRESSION EN 4 ÉTAPES                            -->
+  <!-- ===================================================================== -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Titre -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">Physique-Chimie • 3ème</span>
+            </div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Activité 1 : Liquide et électricité</h1>
+          </div>
+        </div>
+
+        <!-- Barre de progression cliquable (4 étapes) -->
+        <nav class="grid grid-cols-4 gap-1.5 sm:gap-2 bg-slate-800/90 p-1.5 rounded-xl border border-slate-700" aria-label="Étapes de l'activité">
+          <button id="step-nav-1" onclick="goToStep(1)" class="step-nav-btn px-2.5 py-2 rounded-lg text-left transition-all bg-sky-600 text-white shadow">
+            <div class="text-[10px] font-bold uppercase tracking-wider opacity-85">Étape 1</div>
+            <div class="text-xs font-bold leading-tight truncate">Expérience (Q1-3)</div>
+          </button>
+          <button id="step-nav-2" onclick="goToStep(2)" class="step-nav-btn px-2.5 py-2 rounded-lg text-left transition-all text-slate-300 hover:text-white hover:bg-slate-700/70">
+            <div class="text-[10px] font-bold uppercase tracking-wider opacity-80">Étape 2</div>
+            <div class="text-xs font-bold leading-tight truncate">Ions &amp; Molécules (Q4)</div>
+          </button>
+          <button id="step-nav-3" onclick="goToStep(3)" class="step-nav-btn px-2.5 py-2 rounded-lg text-left transition-all text-slate-300 hover:text-white hover:bg-slate-700/70">
+            <div class="text-[10px] font-bold uppercase tracking-wider opacity-80">Étape 3</div>
+            <div class="text-xs font-bold leading-tight truncate">Microscopique (Q5)</div>
+          </button>
+          <button id="step-nav-4" onclick="goToStep(4)" class="step-nav-btn px-2.5 py-2 rounded-lg text-left transition-all text-slate-300 hover:text-white hover:bg-slate-700/70">
+            <div class="text-[10px] font-bold uppercase tracking-wider opacity-80">Étape 4</div>
+            <div class="text-xs font-bold leading-tight truncate">Piscine (Q6)</div>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENU PRINCIPAL                                                     -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+
+    <!-- =================================================================== -->
+    <!-- ÉTAPE 1 : EXPÉRIENCE — TESTER LES 5 SOLUTIONS (Questions 1, 2 et 3) -->
+    <!-- =================================================================== -->
+    <section id="step-panel-1" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- GUIDE ÉLÈVE (4 colonnes sur grand écran) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-extrabold flex items-center justify-center text-sm">1</span>
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Guide élève — J'observe</h2>
+              <p class="text-xs text-slate-500">Tester la conductivité de 5 solutions</p>
+            </div>
+          </div>
+
+          <!-- Actions numérotées -->
+          <div class="space-y-2.5 text-sm text-slate-700">
+            <div class="flex gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <p>Sélectionne une des <strong>5 solutions</strong> en cliquant sur un flacon.</p>
+            </div>
+            <div class="flex gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <p>Clique sur l'<strong>interrupteur</strong> pour fermer le circuit et observe la lampe.</p>
+            </div>
+            <div class="flex gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <p>Répète l'opération pour les 5 solutions afin de toutes les tester.</p>
+            </div>
+          </div>
+
+          <!-- Compteur de progression des tests -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-700 mb-1.5">
+              <span>Solutions testées (circuit fermé)</span>
+              <span id="tested-counter" class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">0 / 5</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="tested-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Encadré Fiche Papier -->
+          <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-3.5 text-sm text-amber-950">
+            <div class="font-extrabold text-amber-900 mb-1">📝 Sur ta fiche papier :</div>
+            <ul class="space-y-1 text-xs sm:text-sm list-disc list-inside">
+              <li><strong>Question 1 :</strong> Complète le tableau d'observations (la lampe brille-t-elle ?).</li>
+              <li><strong>Question 2 :</strong> Coche le composant qui permet de savoir si le courant circule.</li>
+              <li><strong>Question 3 :</strong> Coche les solutions qui conduisent le courant électrique.</li>
+            </ul>
+          </div>
+
+          <!-- Coup de pouce dépliable -->
+          <div>
+            <button onclick="toggleHint('hint-1')" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              <span>💡 Besoin d'un coup de pouce ?</span>
+              <span id="hint-1-icon">+</span>
+            </button>
+            <div id="hint-1" class="hidden mt-2 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 leading-relaxed">
+              Lorsque l'interrupteur est fermé, si le courant électrique traverse le liquide, la lampe s'allume : on dit alors que la solution est <strong>conductrice</strong>. Si la lampe reste éteinte, la solution est <strong>isolante</strong>.
+            </div>
+          </div>
+        </aside>
+
+        <!-- CIRCUIT INTERACTIF + 5 FLACONS (8 colonnes) -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">Doc. 2 — Circuit de test de conductivité</h3>
+              <p class="text-xs text-slate-500">Solution dans le bécher : <strong id="current-solution-name" class="text-sky-700">Eau déminéralisée</strong></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="circuit-status-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                Circuit ouvert
+              </span>
+              <button id="btn-toggle-switch-top" onclick="toggleSwitch()"
+                class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700">
+                <span id="switch-label-top">Fermer le circuit</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- SCHÉMA SVG RÉALISTE DU CIRCUIT -->
+          <div class="relative min-h-[290px] sm:min-h-[340px] bg-gradient-to-b from-slate-50 to-slate-100/80 rounded-xl border border-slate-200/80 flex items-center justify-center p-2 overflow-hidden">
+            <svg id="circuit-svg" viewBox="0 0 640 400" class="w-full h-full max-h-[370px] select-none" aria-label="Circuit électrique de test de conductivité">
+              <defs>
+                <radialGradient id="lampHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+                  <stop offset="45%" stop-color="#facc15" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#facc15" stop-opacity="0" />
+                </radialGradient>
+                <radialGradient id="bulbGlassOff" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+                  <stop offset="60%" stop-color="#e2e8f0" stop-opacity="0.5" />
+                  <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.4" />
+                </radialGradient>
+                <radialGradient id="bulbGlassOn" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+                  <stop offset="45%" stop-color="#fef08a" stop-opacity="0.95" />
+                  <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.7" />
+                </radialGradient>
+                <linearGradient id="batteryBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#1e293b" />
+                  <stop offset="50%" stop-color="#334155" />
+                  <stop offset="100%" stop-color="#0f172a" />
+                </linearGradient>
+                <linearGradient id="batteryTop" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#b45309" />
+                  <stop offset="50%" stop-color="#d97706" />
+                  <stop offset="100%" stop-color="#92400e" />
+                </linearGradient>
+                <linearGradient id="beakerGlass" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65" />
+                  <stop offset="20%" stop-color="#ffffff" stop-opacity="0.15" />
+                  <stop offset="85%" stop-color="#ffffff" stop-opacity="0.08" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0.45" />
+                </linearGradient>
+              </defs>
+
+              <!-- FILS ÉLECTRIQUES -->
+              <path d="M 105 92 C 35 70, 35 280, 232 278" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M 162 92 C 195 55, 235 55, 275 88" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M 355 88 C 390 60, 425 75, 445 128" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" />
+              <path d="M 545 128 C 605 150, 600 285, 408 278" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" />
+
+              <!-- PILE PLATE 4,5 V -->
+              <g transform="translate(80, 90)">
+                <path d="M 22 25 L 16 -8 L 26 -8 L 30 25 Z" fill="#eab308" stroke="#a16207" stroke-width="1" />
+                <path d="M 80 25 L 86 0 L 76 0 L 72 25 Z" fill="#eab308" stroke="#a16207" stroke-width="1" />
+                <rect x="8" y="24" width="90" height="28" rx="4" fill="url(#batteryTop)" />
+                <rect x="8" y="48" width="90" height="72" rx="5" fill="url(#batteryBody)" />
+                <rect x="18" y="60" width="70" height="46" rx="3" fill="#0f172a" stroke="#475569" stroke-width="1" />
+                <text x="53" y="80" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800">4,5 V</text>
+                <text x="53" y="96" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="600">PILE PLATE</text>
+                <text x="23" y="42" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">−</text>
+                <text x="81" y="42" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">+</text>
+                <g transform="translate(13, -3) rotate(-25)">
+                  <rect x="-6" y="-4" width="16" height="9" rx="2" fill="#1e293b" />
+                  <polygon points="10,-3 18,0 10,4" fill="#94a3b8" />
+                </g>
+                <g transform="translate(82, 2) rotate(25)">
+                  <rect x="-8" y="-4" width="16" height="9" rx="2" fill="#dc2626" />
+                  <polygon points="-8,-3 -16,0 -8,4" fill="#94a3b8" />
+                </g>
+              </g>
+
+              <!-- INTERRUPTEUR CLIQUABLE -->
+              <g id="svg-switch" transform="translate(265, 68)" class="cursor-pointer" onclick="toggleSwitch()" role="button" tabindex="0" aria-label="Interrupteur du circuit">
+                <rect x="0" y="14" width="100" height="32" rx="6" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
+                <rect x="5" y="18" width="90" height="24" rx="4" fill="#e2e8f0" />
+                <circle cx="15" cy="22" r="5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5" />
+                <circle cx="85" cy="22" r="5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5" />
+                <g id="switch-blade" style="transform-origin: 15px 22px; transition: transform 0.25s ease;" transform="rotate(-32)">
+                  <line x1="15" y1="22" x2="83" y2="22" stroke="#334155" stroke-width="5" stroke-linecap="round" />
+                  <circle cx="52" cy="14" r="6" fill="#0284c7" stroke="#0369a1" stroke-width="1.5" />
+                </g>
+                <text x="50" y="61" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">Interrupteur (cliquer)</text>
+              </g>
+
+              <!-- LAMPE SUR SUPPORT -->
+              <g transform="translate(430, 62)">
+                <circle id="lamp-halo" cx="65" cy="40" r="62" fill="url(#lampHalo)" opacity="0" style="transition: opacity 0.3s ease;" />
+                <rect x="10" y="68" width="110" height="34" rx="5" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
+                <rect x="15" y="72" width="100" height="26" rx="3" fill="#e2e8f0" />
+                <rect x="51" y="56" width="28" height="14" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1.2" />
+                <circle cx="20" cy="68" r="5.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5" />
+                <circle cx="110" cy="68" r="5.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+                <circle id="lamp-glass" cx="65" cy="36" r="24" fill="url(#bulbGlassOff)" stroke="#64748b" stroke-width="1.5" />
+                <path id="lamp-filament" d="M 58 56 L 58 38 Q 61 30 65 36 Q 69 30 72 38 L 72 56" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+                <path d="M 50 28 A 16 16 0 0 1 60 18" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.8" />
+                <text x="65" y="117" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">Lampe</text>
+              </g>
+
+              <!-- BÉCHER & ÉLECTRODES -->
+              <g transform="translate(230, 232)">
+                <path id="beaker-liquid" d="M 32 45 L 32 138 Q 32 146 42 146 L 138 146 Q 148 146 148 138 L 148 45 Z"
+                  fill="#e0f2fe" fill-opacity="0.7" style="transition: fill 0.45s ease, fill-opacity 0.45s ease;" />
+                <ellipse id="beaker-liquid-top" cx="90" cy="45" rx="58" ry="6" fill="#bae6fd" fill-opacity="0.8" style="transition: fill 0.45s ease;" />
+
+                <rect x="52" y="24" width="12" height="106" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.2" />
+                <rect x="116" y="24" width="12" height="106" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.2" />
+
+                <rect x="20" y="30" width="140" height="11" rx="4" fill="#be123c" stroke="#881337" stroke-width="1.2" />
+                <circle cx="58" cy="35" r="4" fill="#1e293b" />
+                <circle cx="122" cy="35" r="4" fill="#1e293b" />
+                <rect x="2" y="31" width="18" height="9" rx="2" fill="#1e293b" />
+                <rect x="160" y="31" width="18" height="9" rx="2" fill="#1e293b" />
+
+                <g id="electrode-signs" opacity="0.35" style="transition: opacity 0.3s ease;">
+                  <circle cx="58" cy="14" r="10" fill="#1e293b" />
+                  <text x="58" y="18" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">−</text>
+                  <circle cx="122" cy="14" r="10" fill="#dc2626" />
+                  <text x="122" y="18" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">+</text>
+                </g>
+
+                <path d="M 28 24 L 32 138 Q 32 148 44 148 L 136 148 Q 148 148 148 138 L 152 24"
+                  fill="url(#beakerGlass)" stroke="#64748b" stroke-width="2.2" stroke-linejoin="round" />
+                <line x1="36" y1="70" x2="46" y2="70" stroke="#64748b" stroke-width="1.2" />
+                <line x1="36" y1="95" x2="44" y2="95" stroke="#64748b" stroke-width="1.2" />
+                <line x1="36" y1="120" x2="46" y2="120" stroke="#64748b" stroke-width="1.2" />
+
+                <rect x="50" y="84" width="80" height="28" rx="6" fill="#ffffff" fill-opacity="0.9" stroke="#cbd5e1" stroke-width="1" />
+                <text id="beaker-label" x="90" y="102" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">Eau démin.</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- SÉLECTEUR DES 5 SOLUTIONS AVEC COCHE AUTOMATIQUE -->
+          <div class="mt-4">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Choisir une solution à tester :</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="solution-selector">
+              <button onclick="selectSolution('eau_demin')" data-sol="eau_demin" class="flask-btn active relative flex flex-col items-center p-2.5 rounded-xl border-2 border-slate-200 bg-white text-center">
+                <span id="check-eau_demin" class="hidden absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">✓</span>
+                <svg class="w-8 h-9 mb-1.5" viewBox="0 0 36 42">
+                  <path d="M13 4 h10 v8 l7 20 a4 4 0 0 1 -3.8 5.5 H9.8 A4 4 0 0 1 6 32 l7-20 Z" fill="#e0f2fe" stroke="#64748b" stroke-width="1.8"/>
+                  <rect x="11" y="2" width="14" height="3" rx="1" fill="#475569"/>
+                </svg>
+                <span class="text-xs font-bold text-slate-800 leading-tight">Eau déminéralisée</span>
+              </button>
+
+              <button onclick="selectSolution('eau_salee')" data-sol="eau_salee" class="flask-btn relative flex flex-col items-center p-2.5 rounded-xl border-2 border-slate-200 bg-white text-center">
+                <span id="check-eau_salee" class="hidden absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">✓</span>
+                <svg class="w-8 h-9 mb-1.5" viewBox="0 0 36 42">
+                  <path d="M13 4 h10 v8 l7 20 a4 4 0 0 1 -3.8 5.5 H9.8 A4 4 0 0 1 6 32 l7-20 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+                  <rect x="11" y="2" width="14" height="3" rx="1" fill="#f59e0b"/>
+                </svg>
+                <span class="text-xs font-bold text-slate-800 leading-tight">Eau salée</span>
+                <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Chlorure de sodium</span>
+              </button>
+
+              <button onclick="selectSolution('eau_sucree')" data-sol="eau_sucree" class="flask-btn relative flex flex-col items-center p-2.5 rounded-xl border-2 border-slate-200 bg-white text-center">
+                <span id="check-eau_sucree" class="hidden absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">✓</span>
+                <svg class="w-8 h-9 mb-1.5" viewBox="0 0 36 42">
+                  <path d="M13 4 h10 v8 l7 20 a4 4 0 0 1 -3.8 5.5 H9.8 A4 4 0 0 1 6 32 l7-20 Z" fill="#fefce8" stroke="#64748b" stroke-width="1.8"/>
+                  <rect x="11" y="2" width="14" height="3" rx="1" fill="#10b981"/>
+                </svg>
+                <span class="text-xs font-bold text-slate-800 leading-tight">Eau sucrée</span>
+                <span class="text-[10px] text-slate-500 leading-tight mt-0.5">Saccharose</span>
+              </button>
+
+              <button onclick="selectSolution('sulfate_cuivre')" data-sol="sulfate_cuivre" class="flask-btn relative flex flex-col items-center p-2.5 rounded-xl border-2 border-slate-200 bg-white text-center">
+                <span id="check-sulfate_cuivre" class="hidden absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">✓</span>
+                <svg class="w-8 h-9 mb-1.5" viewBox="0 0 36 42">
+                  <path d="M13 4 h10 v8 l7 20 a4 4 0 0 1 -3.8 5.5 H9.8 A4 4 0 0 1 6 32 l7-20 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8"/>
+                  <rect x="11" y="2" width="14" height="3" rx="1" fill="#0284c7"/>
+                </svg>
+                <span class="text-xs font-bold text-slate-800 leading-tight">Sulfate de cuivre</span>
+              </button>
+
+              <button onclick="selectSolution('glucose')" data-sol="glucose" class="flask-btn relative col-span-2 sm:col-span-1 flex flex-col items-center p-2.5 rounded-xl border-2 border-slate-200 bg-white text-center">
+                <span id="check-glucose" class="hidden absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center shadow-sm">✓</span>
+                <svg class="w-8 h-9 mb-1.5" viewBox="0 0 36 42">
+                  <path d="M13 4 h10 v8 l7 20 a4 4 0 0 1 -3.8 5.5 H9.8 A4 4 0 0 1 6 32 l7-20 Z" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+                  <rect x="11" y="2" width="14" height="3" rx="1" fill="#8b5cf6"/>
+                </svg>
+                <span class="text-xs font-bold text-slate-800 leading-tight">Solution de glucose</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ÉTAPE 2 : COMPRENDRE LES IONS ET LES MOLÉCULES (Questions 4a, 4b, 4c) -->
+    <!-- =================================================================== -->
+    <section id="step-panel-2" class="hidden space-y-5">
+
+      <!-- BANDEAU GUIDE ÉLÈVE ÉTAPE 2 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-7 space-y-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-extrabold flex items-center justify-center text-sm">2</span>
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">Guide élève — Comprendre les ions et les molécules (Doc. 3 &amp; 4)</h2>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:flex-wrap gap-x-5 gap-y-1.5 text-sm text-slate-700 pt-1">
+              <span><strong>1.</strong> Clique sur « Retirer 1 électron » pour l'atome de sodium.</span>
+              <span><strong>2.</strong> Clique sur « Ajouter 1 électron » pour l'atome de chlore.</span>
+              <span><strong>3.</strong> Compare avec les molécules du Doc. 4 en bas.</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-2">
+            <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-3 text-xs sm:text-sm text-amber-950">
+              <div class="font-extrabold text-amber-900">📝 Sur ta fiche papier : réponds aux questions 4a, 4b et 4c</div>
+              <p class="mt-0.5 text-amber-900/90">Formation de Na<sup>+</sup> et Cl<sup>−</sup> (4a), signification des signes + et − (4b), charge des ions vs molécules (4c).</p>
+            </div>
+            <button onclick="toggleHint('hint-2')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              <span>💡 Besoin d'un coup de pouce ?</span>
+              <span id="hint-2-icon">+</span>
+            </button>
+            <div id="hint-2" class="hidden p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
+              Attention au signe des électrons : un électron porte une charge <strong>négative (−)</strong> ! Perdre un électron laisse donc une charge positive (+) en excès ; gagner un électron ajoute une charge négative (−) en excès.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOC. 3 INTERACTIF : SODIUM & CHLORE -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        <!-- CARTE 1 : SODIUM (Na -> Na+) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Doc. 3 — Ion monoatomique positif</span>
+              <h3 id="na-title" class="text-lg font-extrabold text-slate-900">Atome de sodium (Na)</h3>
+            </div>
+            <span id="na-formula-badge" class="px-3 py-1 rounded-xl text-base font-extrabold bg-slate-100 text-slate-800 border border-slate-200">Na</span>
+          </div>
+
+          <div class="bg-slate-900 rounded-xl p-3 flex items-center justify-center">
+            <svg viewBox="0 0 340 300" class="w-full max-w-[310px] h-auto select-none" aria-label="Modèle de l'atome de sodium">
+              <circle cx="150" cy="150" r="42" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4" />
+              <circle cx="150" cy="150" r="78" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4" />
+              <circle id="na-outer-shell" cx="150" cy="150" r="114" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 4" style="transition: opacity 0.6s ease;" />
+
+              <circle cx="150" cy="150" r="22" fill="#f59e0b" stroke="#fef3c7" stroke-width="2" />
+              <text x="150" y="155" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">11+</text>
+
+              <g class="orbit-spin-1">
+                <g transform="translate(150, 108)"><circle r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">−</text></g>
+                <g transform="translate(150, 192)"><circle r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">−</text></g>
+              </g>
+
+              <g class="orbit-spin-2">
+                <g transform="translate(150, 72)"><circle r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">−</text></g>
+                <g transform="translate(228, 150)"><circle r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">−</text></g>
+                <g transform="translate(150, 228)"><circle r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">−</text></g>
+                <g transform="translate(72, 150)"><circle r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">−</text></g>
+                <g transform="translate(205, 95)"><circle r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">−</text></g>
+                <g transform="translate(205, 205)"><circle r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">−</text></g>
+                <g transform="translate(95, 205)"><circle r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">−</text></g>
+                <g transform="translate(95, 95)"><circle r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">−</text></g>
+              </g>
+
+              <g id="na-valence-e" class="electron-transition" transform="translate(264, 150)">
+                <circle r="9.5" fill="#fbbf24" stroke="#ffffff" stroke-width="2" />
+                <text y="4" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="900">−</text>
+              </g>
+
+              <g id="na-arrow" opacity="0" style="transition: opacity 0.5s ease;">
+                <line x1="274" y1="150" x2="305" y2="150" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="4 3" />
+                <polygon points="305,145 315,150 305,155" fill="#fbbf24" />
+                <text x="296" y="138" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">1 e⁻ perdu</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Bouton d'action -->
+          <div class="mt-3.5">
+            <button id="btn-na-action" onclick="toggleSodiumIon()"
+              class="w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition">
+              Retirer 1 électron
+            </button>
+          </div>
+
+          <!-- Bilan dynamique -->
+          <div class="mt-3.5 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Protons (+)</div>
+              <div class="text-base font-extrabold text-amber-600">11 +</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Électrons (−)</div>
+              <div id="na-e-count" class="text-base font-extrabold text-sky-600">11 −</div>
+            </div>
+            <div id="na-charge-box" class="bg-slate-50 rounded-xl p-2 border border-slate-200 transition-colors">
+              <div class="text-[11px] font-semibold text-slate-500">Bilan</div>
+              <div id="na-charge" class="text-base font-extrabold text-slate-800">Neutre (0)</div>
+            </div>
+          </div>
+
+          <!-- Légende dynamique exacte -->
+          <div id="na-caption" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 font-medium text-center">
+            L'atome de sodium possède 11 protons (+) et 11 électrons (−) : il est électriquement neutre.
+          </div>
+        </div>
+
+        <!-- CARTE 2 : CHLORE (Cl -> Cl-) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Doc. 3 — Ion monoatomique négatif</span>
+              <h3 id="cl-title" class="text-lg font-extrabold text-slate-900">Atome de chlore (Cl)</h3>
+            </div>
+            <span id="cl-formula-badge" class="px-3 py-1 rounded-xl text-base font-extrabold bg-slate-100 text-slate-800 border border-slate-200">Cl</span>
+          </div>
+
+          <div class="bg-slate-900 rounded-xl p-3 flex items-center justify-center">
+            <svg viewBox="0 0 340 300" class="w-full max-w-[310px] h-auto select-none" aria-label="Modèle de l'atome de chlore">
+              <circle cx="150" cy="150" r="40" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4" />
+              <circle cx="150" cy="150" r="76" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4" />
+              <circle cx="150" cy="150" r="112" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 4" />
+
+              <circle cx="150" cy="150" r="22" fill="#10b981" stroke="#d1fae5" stroke-width="2" />
+              <text x="150" y="155" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">17+</text>
+
+              <g class="orbit-spin-1">
+                <g transform="translate(150, 110)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(150, 190)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+              </g>
+
+              <g class="orbit-spin-2">
+                <g transform="translate(150, 74)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(226, 150)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(150, 226)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(74, 150)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(204, 96)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(204, 204)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(96, 204)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(96, 96)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+              </g>
+
+              <g>
+                <g transform="translate(150, 38)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(229, 71)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(229, 229)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(150, 262)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(71, 229)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(38, 150)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <g transform="translate(71, 71)"><circle r="7.5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.2"/><text y="3.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">−</text></g>
+                <circle cx="262" cy="150" r="9" fill="none" stroke="#6ee7b7" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.6" />
+              </g>
+
+              <g id="cl-added-e" class="electron-transition" transform="translate(322, 150)" opacity="0.35">
+                <circle r="9.5" fill="#34d399" stroke="#ffffff" stroke-width="2" />
+                <text y="4" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="900">−</text>
+              </g>
+
+              <g id="cl-arrow" opacity="0" style="transition: opacity 0.5s ease;">
+                <text x="300" y="132" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">1 e⁻ gagné</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Bouton d'action -->
+          <div class="mt-3.5">
+            <button id="btn-cl-action" onclick="toggleChlorideIon()"
+              class="w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+              Ajouter 1 électron
+            </button>
+          </div>
+
+          <!-- Bilan dynamique -->
+          <div class="mt-3.5 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Protons (+)</div>
+              <div class="text-base font-extrabold text-emerald-600">17 +</div>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-500">Électrons (−)</div>
+              <div id="cl-e-count" class="text-base font-extrabold text-sky-600">17 −</div>
+            </div>
+            <div id="cl-charge-box" class="bg-slate-50 rounded-xl p-2 border border-slate-200 transition-colors">
+              <div class="text-[11px] font-semibold text-slate-500">Bilan</div>
+              <div id="cl-charge" class="text-base font-extrabold text-slate-800">Neutre (0)</div>
+            </div>
+          </div>
+
+          <!-- Légende dynamique exacte -->
+          <div id="cl-caption" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 font-medium text-center">
+            L'atome de chlore possède 17 protons (+) et 17 électrons (−) : il est électriquement neutre.
+          </div>
+        </div>
+      </div>
+
+      <!-- ION POLYATOMIQUE + DOC. 4 (MOLÉCULES) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Ion polyatomique -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Ion polyatomique</span>
+          <h3 class="text-base font-bold text-slate-900 mt-0.5">Exemple : l'ion sulfate SO<sub>4</sub><sup>2−</sup></h3>
+          <div class="mt-3 bg-slate-50 rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row items-center gap-4">
+            <svg viewBox="0 0 180 140" class="w-36 h-28 shrink-0" aria-label="Modèle de l'ion sulfate SO4 2-">
+              <circle cx="90" cy="30" r="18" fill="#ef4444" stroke="#991b1b" stroke-width="1.5" />
+              <text x="90" y="35" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">O</text>
+              <circle cx="48" cy="86" r="18" fill="#ef4444" stroke="#991b1b" stroke-width="1.5" />
+              <text x="48" y="91" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">O</text>
+              <circle cx="132" cy="86" r="18" fill="#ef4444" stroke="#991b1b" stroke-width="1.5" />
+              <text x="132" y="91" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">O</text>
+              <circle cx="90" cy="70" r="24" fill="#eab308" stroke="#854d0e" stroke-width="1.8" />
+              <text x="90" y="75" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="900">S</text>
+              <circle cx="90" cy="108" r="18" fill="#ef4444" stroke="#991b1b" stroke-width="1.5" />
+              <text x="90" y="113" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">O</text>
+              <path d="M 22 18 L 12 18 L 12 126 L 22 126" fill="none" stroke="#475569" stroke-width="2.5" />
+              <path d="M 152 18 L 162 18 L 162 126 L 152 126" fill="none" stroke="#475569" stroke-width="2.5" />
+              <text x="167" y="28" fill="#4f46e5" font-size="16" font-weight="900">2−</text>
+            </svg>
+            <div class="text-xs sm:text-sm text-slate-700 space-y-1">
+              <div class="font-extrabold text-indigo-700 text-base">SO<sub>4</sub><sup>2−</sup></div>
+              <p>Un ion peut être formé d'un groupement de plusieurs atomes : ici <strong>1 atome de soufre</strong> et <strong>4 atomes d'oxygène</strong> ayant gagné globalement <strong>2 électrons</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doc. 4 Molécules -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Doc. 4 — Les molécules</span>
+          <h3 class="text-base font-bold text-slate-900 mt-0.5">Des espèces électriquement neutres</h3>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            Une molécule est formée d'atomes électriquement neutres : <strong>une molécule est toujours électriquement neutre</strong>.
+          </p>
+          <div class="mt-3 grid grid-cols-3 gap-2.5">
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 flex flex-col items-center text-center">
+              <svg viewBox="0 0 80 60" class="w-14 h-11 mb-1">
+                <circle cx="40" cy="30" r="14" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>
+                <circle cx="24" cy="40" r="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+                <circle cx="56" cy="40" r="8" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+              </svg>
+              <span class="text-xs font-bold text-slate-800">Eau</span>
+              <span class="text-xs font-semibold text-sky-700">H<sub>2</sub>O</span>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 flex flex-col items-center text-center">
+              <svg viewBox="0 0 80 60" class="w-14 h-11 mb-1">
+                <polygon points="40,10 60,22 60,42 40,52 20,42 20,22" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.2"/>
+                <circle cx="40" cy="10" r="4.5" fill="#ef4444"/>
+                <circle cx="60" cy="22" r="4" fill="#1e293b"/>
+                <circle cx="60" cy="42" r="4" fill="#1e293b"/>
+                <circle cx="40" cy="52" r="4" fill="#1e293b"/>
+                <circle cx="20" cy="42" r="4" fill="#1e293b"/>
+                <circle cx="20" cy="22" r="4" fill="#1e293b"/>
+              </svg>
+              <span class="text-xs font-bold text-slate-800">Glucose</span>
+              <span class="text-xs font-semibold text-violet-700">C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></span>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-2.5 flex flex-col items-center text-center">
+              <svg viewBox="0 0 90 60" class="w-14 h-11 mb-1">
+                <polygon points="24,14 38,22 38,38 24,46 10,38 10,22" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                <line x1="38" y1="30" x2="50" y2="30" stroke="#ef4444" stroke-width="2.5"/>
+                <circle cx="44" cy="30" r="3.5" fill="#ef4444"/>
+                <polygon points="62,16 78,26 72,44 54,44 50,26" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+              </svg>
+              <span class="text-xs font-bold text-slate-800">Saccharose</span>
+              <span class="text-xs font-semibold text-emerald-700">C<sub>12</sub>H<sub>22</sub>O<sub>11</sub></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ÉTAPE 3 : EXPLIQUER LA CONDUCTION À L'ÉCHELLE MICROSCOPIQUE (Q5)    -->
+    <!-- =================================================================== -->
+    <section id="step-panel-3" class="hidden space-y-5">
+
+      <!-- BANDEAU GUIDE ÉLÈVE ÉTAPE 3 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-7 space-y-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-extrabold flex items-center justify-center text-sm">3</span>
+              <h2 class="text-base font-extrabold text-slate-900">Guide élève — Expliquer à l'échelle microscopique (Doc. 5)</h2>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:flex-wrap gap-x-5 gap-y-1.5 text-sm text-slate-700 pt-1">
+              <span><strong>1.</strong> Clique sur chaque ligne du tableau Doc. 5 pour observer son contenu dans la loupe.</span>
+              <span><strong>2.</strong> Ferme le circuit et compare le comportement des <strong>ions</strong> et des <strong>molécules</strong>.</span>
+            </div>
+          </div>
+          <div class="lg:col-span-5 space-y-2">
+            <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-3 text-xs sm:text-sm text-amber-950">
+              <div class="font-extrabold text-amber-900">📝 Sur ta fiche papier : réponds à la question 5</div>
+              <p class="mt-0.5 text-amber-900/90">Explique pourquoi certaines solutions conduisent le courant électrique et d'autres pas.</p>
+            </div>
+            <button onclick="toggleHint('hint-3')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              <span>💡 Besoin d'un coup de pouce ?</span>
+              <span id="hint-3-icon">+</span>
+            </button>
+            <div id="hint-3" class="hidden p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
+              Compare la colonne « Composition de la solution » pour les solutions où la lampe brille et celles où elle reste éteinte : quelle espèce chimique (ion ou molécule) est présente uniquement dans les solutions conductrices ?
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CÔTE À CÔTE : TABLEAU DOC. 5 (GAUCHE) + LOUPE MICROSCOPIQUE (DROITE) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- TABLEAU INTERACTIF DOC. 5 (6 colonnes) -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+            <h3 class="text-base font-bold text-slate-800">Doc. 5 — Composition chimique des solutions</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Clique sur une ligne pour l'observer dans la loupe à droite.</p>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100/90 text-slate-700 text-xs uppercase tracking-wider">
+                  <th class="py-3 px-4 font-bold border-b border-slate-200">Solution</th>
+                  <th class="py-3 px-4 font-bold border-b border-slate-200">Nom chimique</th>
+                  <th class="py-3 px-4 font-bold border-b border-slate-200">Composition</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-xs sm:text-sm text-slate-800">
+                <tr onclick="selectMicroSolution('eau_demin')" data-micro-sol="eau_demin" class="doc5-row active-row hover:bg-sky-50">
+                  <td class="py-3.5 px-4 font-bold">Eau déminéralisée</td>
+                  <td class="py-3.5 px-4 text-slate-600">Eau</td>
+                  <td class="py-3.5 px-4 font-mono font-bold text-slate-900">H<sub>2</sub>O</td>
+                </tr>
+                <tr onclick="selectMicroSolution('eau_salee')" data-micro-sol="eau_salee" class="doc5-row hover:bg-sky-50">
+                  <td class="py-3.5 px-4 font-bold">Eau salée</td>
+                  <td class="py-3.5 px-4 text-slate-600">Solution de chlorure de sodium</td>
+                  <td class="py-3.5 px-4 font-mono font-bold text-slate-900">H<sub>2</sub>O, Na<sup>+</sup>, Cl<sup>−</sup></td>
+                </tr>
+                <tr onclick="selectMicroSolution('eau_sucree')" data-micro-sol="eau_sucree" class="doc5-row hover:bg-sky-50">
+                  <td class="py-3.5 px-4 font-bold">Eau sucrée</td>
+                  <td class="py-3.5 px-4 text-slate-600">Solution de saccharose</td>
+                  <td class="py-3.5 px-4 font-mono font-bold text-slate-900">H<sub>2</sub>O, C<sub>12</sub>H<sub>22</sub>O<sub>11</sub></td>
+                </tr>
+                <tr onclick="selectMicroSolution('sulfate_cuivre')" data-micro-sol="sulfate_cuivre" class="doc5-row hover:bg-sky-50">
+                  <td class="py-3.5 px-4 font-bold">Sulfate de cuivre</td>
+                  <td class="py-3.5 px-4 text-slate-600">Solution de sulfate de cuivre</td>
+                  <td class="py-3.5 px-4 font-mono font-bold text-slate-900">H<sub>2</sub>O, Cu<sup>2+</sup>, SO<sub>4</sub><sup>2−</sup></td>
+                </tr>
+                <tr onclick="selectMicroSolution('glucose')" data-micro-sol="glucose" class="doc5-row hover:bg-sky-50">
+                  <td class="py-3.5 px-4 font-bold">Solution de glucose</td>
+                  <td class="py-3.5 px-4 text-slate-600">Solution de glucose</td>
+                  <td class="py-3.5 px-4 font-mono font-bold text-slate-900">H<sub>2</sub>O, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- LOUPE MICROSCOPIQUE CANVAS 60 FPS (6 colonnes) -->
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">Loupe microscopique : <span id="micro-sol-title" class="text-sky-700">Eau déminéralisée</span></h3>
+              <p class="text-xs text-slate-500">Modèle des espèces chimiques entre les deux électrodes</p>
+            </div>
+            <!-- Voyant Lampe + Bouton Interrupteur -->
+            <div class="flex items-center gap-2">
+              <div id="micro-lamp-indicator" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                <span id="micro-lamp-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                <span id="micro-lamp-text">Lampe éteinte</span>
+              </div>
+              <button id="btn-micro-switch" onclick="toggleMicroSwitch()"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+                Fermer le circuit
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas Wrapper -->
+          <div id="canvas-wrapper" class="relative flex-1 min-h-[260px] sm:min-h-[290px] rounded-xl overflow-hidden border-2 border-slate-300 bg-slate-900 shadow-inner">
+            <canvas id="microCanvas"></canvas>
+            <div class="pointer-events-none absolute top-2 left-2 px-2 py-0.5 rounded bg-slate-900/85 text-white text-[11px] font-bold border border-slate-600">
+              Borne (−)
+            </div>
+            <div class="pointer-events-none absolute top-2 right-2 px-2 py-0.5 rounded bg-red-700/85 text-white text-[11px] font-bold border border-red-400">
+              Borne (+)
+            </div>
+          </div>
+
+          <!-- Contrôle H2O + État du mouvement -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="toggle-water-cb" checked onchange="toggleWaterMolecules()"
+                class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 border-slate-300" />
+              Afficher les molécules d'eau (H<sub>2</sub>O)
+            </label>
+            <span id="micro-state-hint" class="text-[11px] font-semibold text-slate-500">Circuit ouvert : agitation thermique</span>
+          </div>
+
+          <!-- Légende des particules -->
+          <div id="micro-legend" class="mt-2.5 flex flex-wrap gap-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- ÉTAPE 4 : CONCLUSION — SITUATION-PROBLÈME DE LA PISCINE (Question 6)-->
+    <!-- =================================================================== -->
+    <section id="step-panel-4" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- GUIDE ÉLÈVE ÉTAPE 4 (4 colonnes) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 font-extrabold flex items-center justify-center text-sm">4</span>
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Guide élève — Je conclus</h2>
+              <p class="text-xs text-slate-500">Résoudre la situation-problème</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 text-sm text-slate-700">
+            <div class="flex gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <p>Observe la formule du désinfectant utilisé dans la piscine : <strong>Na<sup>+</sup> + ClO<sup>−</sup></strong>.</p>
+            </div>
+            <div class="flex gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <p>Clique sur <strong>« Zoomer dans l'eau de la piscine »</strong> pour observer ce qu'elle contient.</p>
+            </div>
+            <div class="flex gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <p>Déduis-en si l'eau de la piscine conduit le courant électrique.</p>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-xl p-3.5 text-sm text-amber-950">
+            <div class="font-extrabold text-amber-900 mb-1">📝 Sur ta fiche papier :</div>
+            <p class="text-xs sm:text-sm"><strong>Question 6 :</strong> Déduis s'il y a un risque d'électrocution pour un baigneur si le poste radio tombe dans la piscine, et <strong>justifie ta réponse</strong>.</p>
+          </div>
+
+          <div>
+            <button onclick="toggleHint('hint-4')" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              <span>💡 Besoin d'un coup de pouce ?</span>
+              <span id="hint-4-icon">+</span>
+            </button>
+            <div id="hint-4" class="hidden mt-2 p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 leading-relaxed">
+              Rappelle-toi de ce que tu as découvert à l'étape 3 : que faut-il dans une solution aqueuse pour qu'elle conduise le courant électrique ? L'eau de la piscine en contient-elle ?
+            </div>
+          </div>
+        </aside>
+
+        <!-- ILLUSTRATION PISCINE + LOUPE INTERACTIVE (8 colonnes) -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Situation-problème</span>
+              <h3 class="text-lg font-extrabold text-slate-900">Un poste radio au bord d'une piscine traitée</h3>
+            </div>
+            <button id="btn-pool-zoom" onclick="togglePoolZoom()"
+              class="px-4 py-2 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+              </svg>
+              <span id="pool-zoom-label">Zoomer dans l'eau de la piscine</span>
+            </button>
+          </div>
+
+          <p class="text-sm text-slate-700 bg-sky-50 border border-sky-200 rounded-xl p-3.5">
+            Pour traiter l'eau d'une piscine, l'<strong>hypochlorite de sodium</strong> (<span class="font-mono font-bold text-sky-900">Na<sup>+</sup> + ClO<sup>−</sup></span>) est le désinfectant le plus utilisé. Si un poste radio branché sur le secteur venait à tomber dans le bassin, y aurait-il un risque d'électrocution pour un baigneur ?
+          </p>
+
+          <!-- Illustration SVG Piscine + Loupe conditionnelle -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+            <!-- SVG Piscine -->
+            <div id="pool-svg-col" class="md:col-span-12 transition-all">
+              <svg viewBox="0 0 520 230" class="w-full h-auto max-h-[280px] rounded-xl border border-sky-200 bg-sky-50 shadow-inner" aria-label="Illustration de la piscine avec poste radio et bidon d'hypochlorite de sodium">
+                <!-- Fond ciel -->
+                <rect width="520" height="230" fill="#f0f9ff" />
+                <!-- Margelle -->
+                <rect x="0" y="105" width="520" height="24" fill="#e2e8f0" stroke="#cbd5e1" />
+                <!-- Bassin d'eau -->
+                <rect x="0" y="129" width="520" height="101" fill="#38bdf8" />
+                <path d="M 0 148 Q 45 140 90 148 T 180 148 T 270 148 T 360 148 T 450 148 T 520 148" fill="none" stroke="#bae6fd" stroke-width="2.5" opacity="0.85" />
+                <path d="M 0 182 Q 45 174 90 182 T 180 182 T 270 182 T 360 182 T 450 182 T 520 182" fill="none" stroke="#7dd3fc" stroke-width="2.5" opacity="0.75" />
+
+                <!-- Poste radio branché sur le secteur -->
+                <g transform="translate(55, 62)">
+                  <rect x="0" y="14" width="66" height="36" rx="5" fill="#334155" stroke="#0f172a" stroke-width="1.5" />
+                  <circle cx="20" cy="32" r="11" fill="#475569" stroke="#94a3b8" stroke-width="1.5" />
+                  <rect x="37" y="22" width="22" height="10" rx="2" fill="#bae6fd" />
+                  <line x1="12" y1="14" x2="36" y2="-6" stroke="#64748b" stroke-width="2.2" />
+                  <!-- Câble secteur vers prise -->
+                  <path d="M 0 38 C -22 38, -26 54, -46 54" fill="none" stroke="#0f172a" stroke-width="2.5" />
+                  <!-- Symbole danger électrique -->
+                  <polygon points="78,0 69,16 77,16 71,30 87,12 78,12" fill="#f59e0b" stroke="#b45309" stroke-width="0.8" />
+                  <text x="33" y="64" text-anchor="middle" fill="#334155" font-size="10" font-weight="700">Poste radio (230 V)</text>
+                </g>
+
+                <!-- Bidon d'hypochlorite de sodium -->
+                <g transform="translate(345, 22)">
+                  <rect x="24" y="0" width="28" height="11" rx="2.5" fill="#0284c7" />
+                  <rect x="8" y="11" width="98" height="86" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="2.2" />
+                  <rect x="15" y="23" width="84" height="62" rx="5" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1" />
+                  <text x="57" y="38" text-anchor="middle" fill="#0369a1" font-size="8.5" font-weight="800">DÉSINFECTANT</text>
+                  <text x="57" y="50" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="700">Hypochlorite</text>
+                  <text x="57" y="61" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="700">de sodium</text>
+                  <rect x="22" y="66" width="70" height="15" rx="3.5" fill="#0284c7" />
+                  <text x="57" y="77" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">Na⁺ + ClO⁻</text>
+                </g>
+
+                <!-- Cercle de loupe indicatif dans l'eau -->
+                <circle cx="245" cy="175" r="24" fill="#ffffff" fill-opacity="0.2" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3" />
+                <text x="245" y="214" text-anchor="middle" fill="#0c4a6e" font-size="11" font-weight="800">Eau du bassin</text>
+              </svg>
+            </div>
+
+            <!-- Loupe animée de la piscine (affichée au clic) -->
+            <div id="pool-loupe-col" class="hidden md:col-span-6 flex flex-col">
+              <div id="pool-canvas-wrapper" class="relative flex-1 min-h-[210px] rounded-xl overflow-hidden border-2 border-sky-400 bg-slate-900 shadow-inner">
+                <canvas id="poolCanvas"></canvas>
+                <div class="pointer-events-none absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-sky-900/85 text-sky-100 text-[11px] font-bold border border-sky-500/40">
+                  Zoom microscopique : Eau de piscine
+                </div>
+              </div>
+              <div class="mt-2 flex flex-wrap gap-2 text-xs">
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 font-medium">
+                  <span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> Eau (H<sub>2</sub>O)
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 font-bold text-amber-900">
+                  <span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Ion Na<sup>+</sup>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-cyan-50 border border-cyan-200 font-bold text-cyan-900">
+                  <span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> Ion ClO<sup>−</sup>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BARRE DE NAVIGATION BASSE (ÉTAPE PRÉCÉDENTE / ÉTAPE SUIVANTE)       -->
+    <!-- =================================================================== -->
+    <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between gap-3">
+      <button id="btn-prev-step" onclick="prevStep()" disabled
+        class="px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition flex items-center gap-2">
+        <span>←</span> Étape précédente
+      </button>
+
+      <span id="step-footer-indicator" class="text-xs sm:text-sm font-bold text-slate-500">
+        Étape 1 sur 4
+      </span>
+
+      <button id="btn-next-step" onclick="nextStep()"
+        class="px-4 py-2.5 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition flex items-center gap-2">
+        Étape suivante <span>→</span>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT : LOGIQUE COMPLÈTE DES 4 ÉTAPES & SIMULATIONS CANVAS       -->
+  <!-- ===================================================================== -->
+  <script>
+    /* =====================================================================
+       1. DONNÉES DES 5 SOLUTIONS
+       ===================================================================== */
+    const SOLUTIONS = {
+      eau_demin: {
+        name: "Eau déminéralisée",
+        shortLabel: "Eau démin.",
+        conductive: false,
+        liquidColor: "#e0f2fe",
+        liquidTopColor: "#bae6fd",
+        liquidOpacity: 0.65,
+        canvasBg: "#0f172a",
+        particles: [],
+        legend: [
+          { label: "Molécule d'eau (H₂O)", color: "#ef4444", type: "h2o" }
+        ]
+      },
+      eau_salee: {
+        name: "Eau salée (chlorure de sodium)",
+        shortLabel: "Eau salée",
+        conductive: true,
+        liquidColor: "#e0f2fe",
+        liquidTopColor: "#bae6fd",
+        liquidOpacity: 0.72,
+        canvasBg: "#0f172a",
+        particles: [
+          { kind: "ion", symbol: "Na⁺", charge: +1, color: "#f59e0b", textColor: "#0f172a", radius: 13, count: 9 },
+          { kind: "ion", symbol: "Cl⁻", charge: -1, color: "#10b981", textColor: "#ffffff", radius: 14, count: 9 }
+        ],
+        legend: [
+          { label: "Molécule d'eau (H₂O)", color: "#ef4444", type: "h2o" },
+          { label: "Ion sodium (Na⁺)", color: "#f59e0b", type: "circle" },
+          { label: "Ion chlorure (Cl⁻)", color: "#10b981", type: "circle" }
+        ]
+      },
+      eau_sucree: {
+        name: "Eau sucrée (saccharose)",
+        shortLabel: "Eau sucrée",
+        conductive: false,
+        liquidColor: "#fefce8",
+        liquidTopColor: "#fef08a",
+        liquidOpacity: 0.65,
+        canvasBg: "#0f172a",
+        particles: [
+          { kind: "molecule", symbol: "C₁₂H₂₂O₁₁", short: "Sucre", charge: 0, color: "#10b981", textColor: "#ffffff", radius: 16, count: 10 }
+        ],
+        legend: [
+          { label: "Molécule d'eau (H₂O)", color: "#ef4444", type: "h2o" },
+          { label: "Molécule de saccharose (neutre)", color: "#10b981", type: "hex" }
+        ]
+      },
+      sulfate_cuivre: {
+        name: "Solution de sulfate de cuivre",
+        shortLabel: "Sulfate Cu",
+        conductive: true,
+        liquidColor: "#0ea5e9",
+        liquidTopColor: "#38bdf8",
+        liquidOpacity: 0.78,
+        canvasBg: "#082f49",
+        particles: [
+          { kind: "ion", symbol: "Cu²⁺", charge: +2, color: "#38bdf8", textColor: "#0f172a", radius: 14, count: 8 },
+          { kind: "ion", symbol: "SO₄²⁻", charge: -2, color: "#a855f7", textColor: "#ffffff", radius: 16, count: 8 }
+        ],
+        legend: [
+          { label: "Molécule d'eau (H₂O)", color: "#ef4444", type: "h2o" },
+          { label: "Ion cuivre II (Cu²⁺)", color: "#38bdf8", type: "circle" },
+          { label: "Ion sulfate (SO₄²⁻)", color: "#a855f7", type: "circle" }
+        ]
+      },
+      glucose: {
+        name: "Solution de glucose",
+        shortLabel: "Glucose",
+        conductive: false,
+        liquidColor: "#f1f5f9",
+        liquidTopColor: "#e2e8f0",
+        liquidOpacity: 0.7,
+        canvasBg: "#0f172a",
+        particles: [
+          { kind: "molecule", symbol: "C₆H₁₂O₆", short: "Gluc.", charge: 0, color: "#8b5cf6", textColor: "#ffffff", radius: 15, count: 10 }
+        ],
+        legend: [
+          { label: "Molécule d'eau (H₂O)", color: "#ef4444", type: "h2o" },
+          { label: "Molécule de glucose (neutre)", color: "#8b5cf6", type: "hex" }
+        ]
+      }
+    };
+
+    /* =====================================================================
+       2. ÉTAT GLOBAL
+       ===================================================================== */
+    let currentStep = 1;
+
+    // Étape 1
+    let currentSolutionKey = "eau_demin";
+    let isSwitchClosed = false;
+    const testedSolutions = new Set();
+
+    // Étape 2
+    let isSodiumIon = false;
+    let isChlorideIon = false;
+
+    // Étape 3 (Loupe microscopique)
+    let microSolutionKey = "eau_demin";
+    let isMicroSwitchClosed = false;
+    let showWater = true;
+    let microCanvas, microCtx;
+    let microW = 400, microH = 280;
+    let waterParticles = [];
+    let soluteParticles = [];
+
+    // Étape 4 (Loupe piscine)
+    let isPoolZoomed = false;
+    let poolCanvas, poolCtx;
+    let poolW = 300, poolH = 220;
+    let poolParticles = [];
+
+    /* =====================================================================
+       3. NAVIGATION ENTRE LES 4 ÉTAPES & COUPS DE POUCE
+       ===================================================================== */
+    function goToStep(step) {
+      if (step < 1 || step > 4) return;
+      currentStep = step;
+
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById(`step-panel-${i}`);
+        const navBtn = document.getElementById(`step-nav-${i}`);
+        if (i === step) {
+          panel.classList.remove("hidden");
+          navBtn.classList.add("bg-sky-600", "text-white", "shadow");
+          navBtn.classList.remove("text-slate-300", "hover:text-white", "hover:bg-slate-700/70");
+        } else {
+          panel.classList.add("hidden");
+          navBtn.classList.remove("bg-sky-600", "text-white", "shadow");
+          navBtn.classList.add("text-slate-300", "hover:text-white", "hover:bg-slate-700/70");
+        }
+      }
+
+      document.getElementById("btn-prev-step").disabled = (step === 1);
+      document.getElementById("btn-next-step").disabled = (step === 4);
+      document.getElementById("step-footer-indicator").textContent = `Étape ${step} sur 4`;
+
+      if (step === 3) {
+        resizeMicroCanvas();
+      } else if (step === 4 && isPoolZoomed) {
+        resizePoolCanvas();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function nextStep() { goToStep(currentStep + 1); }
+    function prevStep() { goToStep(currentStep - 1); }
+
+    function toggleHint(id) {
+      const el = document.getElementById(id);
+      const icon = document.getElementById(`${id}-icon`);
+      const isHidden = el.classList.contains("hidden");
+      if (isHidden) {
+        el.classList.remove("hidden");
+        icon.textContent = "−";
+      } else {
+        el.classList.add("hidden");
+        icon.textContent = "+";
+      }
+    }
+
+    /* =====================================================================
+       4. ÉTAPE 1 : CIRCUIT ÉLECTRIQUE & COMPTEUR DE TESTS
+       ===================================================================== */
+    function selectSolution(key) {
+      if (!SOLUTIONS[key]) return;
+      currentSolutionKey = key;
+
+      document.querySelectorAll("#solution-selector .flask-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.sol === key);
+      });
+
+      const sol = SOLUTIONS[key];
+      document.getElementById("current-solution-name").textContent = sol.name;
+      document.getElementById("beaker-label").textContent = sol.shortLabel;
+      const liquid = document.getElementById("beaker-liquid");
+      const liquidTop = document.getElementById("beaker-liquid-top");
+      liquid.setAttribute("fill", sol.liquidColor);
+      liquid.setAttribute("fill-opacity", sol.liquidOpacity);
+      liquidTop.setAttribute("fill", sol.liquidTopColor);
+
+      if (isSwitchClosed) {
+        markSolutionTested(key);
+      }
+      updateCircuitVisuals();
+    }
+
+    function toggleSwitch() {
+      isSwitchClosed = !isSwitchClosed;
+      if (isSwitchClosed) {
+        markSolutionTested(currentSolutionKey);
+      }
+      updateCircuitVisuals();
+    }
+
+    function markSolutionTested(key) {
+      if (!testedSolutions.has(key)) {
+        testedSolutions.add(key);
+        const checkBadge = document.getElementById(`check-${key}`);
+        if (checkBadge) checkBadge.classList.remove("hidden");
+
+        const count = testedSolutions.size;
+        document.getElementById("tested-counter").textContent = `${count} / 5`;
+        document.getElementById("tested-progress-bar").style.width = `${(count / 5) * 100}%`;
+      }
+    }
+
+    function updateCircuitVisuals() {
+      const sol = SOLUTIONS[currentSolutionKey];
+      const lampOn = isSwitchClosed && sol.conductive;
+
+      document.getElementById("switch-blade").setAttribute("transform", isSwitchClosed ? "rotate(0)" : "rotate(-32)");
+
+      const btnTop = document.getElementById("btn-toggle-switch-top");
+      const labelTop = document.getElementById("switch-label-top");
+      const badge = document.getElementById("circuit-status-badge");
+
+      if (isSwitchClosed) {
+        labelTop.textContent = "Ouvrir le circuit";
+        btnTop.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border shadow-sm bg-slate-700 hover:bg-slate-800 text-white border-slate-800";
+        badge.textContent = "Circuit fermé";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200";
+      } else {
+        labelTop.textContent = "Fermer le circuit";
+        btnTop.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700";
+        badge.textContent = "Circuit ouvert";
+        badge.className = "px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200";
+      }
+
+      document.getElementById("electrode-signs").setAttribute("opacity", isSwitchClosed ? "1" : "0.35");
+
+      const halo = document.getElementById("lamp-halo");
+      const glass = document.getElementById("lamp-glass");
+      const filament = document.getElementById("lamp-filament");
+
+      if (lampOn) {
+        halo.setAttribute("opacity", "1");
+        halo.classList.add("bulb-glow-active");
+        glass.setAttribute("fill", "url(#bulbGlassOn)");
+        filament.setAttribute("stroke", "#ffffff");
+        filament.setAttribute("stroke-width", "2.8");
+      } else {
+        halo.setAttribute("opacity", "0");
+        halo.classList.remove("bulb-glow-active");
+        glass.setAttribute("fill", "url(#bulbGlassOff)");
+        filament.setAttribute("stroke", "#475569");
+        filament.setAttribute("stroke-width", "2");
+      }
+    }
+
+    /* =====================================================================
+       5. ÉTAPE 2 : FORMATION DES IONS Na+ ET Cl-
+       ===================================================================== */
+    function toggleSodiumIon() {
+      isSodiumIon = !isSodiumIon;
+      const valenceE = document.getElementById("na-valence-e");
+      const outerShell = document.getElementById("na-outer-shell");
+      const arrow = document.getElementById("na-arrow");
+      const btn = document.getElementById("btn-na-action");
+      const title = document.getElementById("na-title");
+      const badge = document.getElementById("na-formula-badge");
+      const eCount = document.getElementById("na-e-count");
+      const charge = document.getElementById("na-charge");
+      const chargeBox = document.getElementById("na-charge-box");
+      const caption = document.getElementById("na-caption");
+
+      if (isSodiumIon) {
+        valenceE.setAttribute("transform", "translate(322, 150)");
+        valenceE.setAttribute("opacity", "0.25");
+        outerShell.setAttribute("opacity", "0.2");
+        arrow.setAttribute("opacity", "1");
+
+        btn.textContent = "Réinitialiser (Atome Na)";
+        btn.className = "w-full py-2.5 px-4 rounded-xl font-bold text-sm text-slate-700 bg-slate-200 hover:bg-slate-300 shadow-sm transition";
+
+        title.textContent = "Ion sodium (Na⁺)";
+        badge.innerHTML = "Na<sup>+</sup>";
+        badge.className = "px-3 py-1 rounded-xl text-base font-extrabold bg-amber-100 text-amber-800 border border-amber-300";
+
+        eCount.textContent = "10 −";
+        charge.textContent = "1 +";
+        charge.className = "text-base font-extrabold text-amber-700";
+        chargeBox.className = "bg-amber-50 rounded-xl p-2 border border-amber-300 transition-colors";
+
+        caption.innerHTML = "<strong>L'atome de sodium perd 1 électron → ion sodium Na<sup>+</sup> (1 charge positive en excès).</strong>";
+        caption.className = "mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 text-center";
+      } else {
+        valenceE.setAttribute("transform", "translate(264, 150)");
+        valenceE.setAttribute("opacity", "1");
+        outerShell.setAttribute("opacity", "1");
+        arrow.setAttribute("opacity", "0");
+
+        btn.textContent = "Retirer 1 électron";
+        btn.className = "w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-amber-600 hover:bg-amber-700 shadow-sm transition";
+
+        title.textContent = "Atome de sodium (Na)";
+        badge.textContent = "Na";
+        badge.className = "px-3 py-1 rounded-xl text-base font-extrabold bg-slate-100 text-slate-800 border border-slate-200";
+
+        eCount.textContent = "11 −";
+        charge.textContent = "Neutre (0)";
+        charge.className = "text-base font-extrabold text-slate-800";
+        chargeBox.className = "bg-slate-50 rounded-xl p-2 border border-slate-200 transition-colors";
+
+        caption.innerHTML = "L'atome de sodium possède 11 protons (+) et 11 électrons (−) : il est électriquement neutre.";
+        caption.className = "mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 font-medium text-center";
+      }
+    }
+
+    function toggleChlorideIon() {
+      isChlorideIon = !isChlorideIon;
+      const addedE = document.getElementById("cl-added-e");
+      const arrow = document.getElementById("cl-arrow");
+      const btn = document.getElementById("btn-cl-action");
+      const title = document.getElementById("cl-title");
+      const badge = document.getElementById("cl-formula-badge");
+      const eCount = document.getElementById("cl-e-count");
+      const charge = document.getElementById("cl-charge");
+      const chargeBox = document.getElementById("cl-charge-box");
+      const caption = document.getElementById("cl-caption");
+
+      if (isChlorideIon) {
+        addedE.setAttribute("transform", "translate(262, 150)");
+        addedE.setAttribute("opacity", "1");
+        arrow.setAttribute("opacity", "1");
+
+        btn.textContent = "Réinitialiser (Atome Cl)";
+        btn.className = "w-full py-2.5 px-4 rounded-xl font-bold text-sm text-slate-700 bg-slate-200 hover:bg-slate-300 shadow-sm transition";
+
+        title.textContent = "Ion chlorure (Cl⁻)";
+        badge.innerHTML = "Cl<sup>−</sup>";
+        badge.className = "px-3 py-1 rounded-xl text-base font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300";
+
+        eCount.textContent = "18 −";
+        charge.textContent = "1 −";
+        charge.className = "text-base font-extrabold text-emerald-700";
+        chargeBox.className = "bg-emerald-50 rounded-xl p-2 border border-emerald-300 transition-colors";
+
+        caption.innerHTML = "<strong>L'atome de chlore gagne 1 électron → ion chlorure Cl<sup>−</sup> (1 charge négative en excès).</strong>";
+        caption.className = "mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-950 text-center";
+      } else {
+        addedE.setAttribute("transform", "translate(322, 150)");
+        addedE.setAttribute("opacity", "0.35");
+        arrow.setAttribute("opacity", "0");
+
+        btn.textContent = "Ajouter 1 électron";
+        btn.className = "w-full py-2.5 px-4 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition";
+
+        title.textContent = "Atome de chlore (Cl)";
+        badge.textContent = "Cl";
+        badge.className = "px-3 py-1 rounded-xl text-base font-extrabold bg-slate-100 text-slate-800 border border-slate-200";
+
+        eCount.textContent = "17 −";
+        charge.textContent = "Neutre (0)";
+        charge.className = "text-base font-extrabold text-slate-800";
+        chargeBox.className = "bg-slate-50 rounded-xl p-2 border border-slate-200 transition-colors";
+
+        caption.innerHTML = "L'atome de chlore possède 17 protons (+) et 17 électrons (−) : il est électriquement neutre.";
+        caption.className = "mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 font-medium text-center";
+      }
+    }
+
+    /* =====================================================================
+       6. ÉTAPE 3 : TABLEAU DOC. 5 & LOUPE MICROSCOPIQUE (60 FPS)
+       ===================================================================== */
+    function selectMicroSolution(key) {
+      if (!SOLUTIONS[key]) return;
+      microSolutionKey = key;
+
+      document.querySelectorAll(".doc5-row").forEach(row => {
+        row.classList.toggle("active-row", row.dataset.microSol === key);
+      });
+
+      const sol = SOLUTIONS[key];
+      document.getElementById("micro-sol-title").textContent = sol.name;
+      renderLegend(sol.legend);
+      initSoluteParticles();
+      updateMicroUI();
+    }
+
+    function toggleMicroSwitch() {
+      isMicroSwitchClosed = !isMicroSwitchClosed;
+      updateMicroUI();
+    }
+
+    function updateMicroUI() {
+      const sol = SOLUTIONS[microSolutionKey];
+      const lampOn = isMicroSwitchClosed && sol.conductive;
+
+      const btn = document.getElementById("btn-micro-switch");
+      const lampBox = document.getElementById("micro-lamp-indicator");
+      const lampDot = document.getElementById("micro-lamp-dot");
+      const lampText = document.getElementById("micro-lamp-text");
+      const hint = document.getElementById("micro-state-hint");
+
+      if (isMicroSwitchClosed) {
+        btn.textContent = "Ouvrir le circuit";
+        btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-800 text-white shadow-sm transition";
+      } else {
+        btn.textContent = "Fermer le circuit";
+        btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition";
+      }
+
+      if (lampOn) {
+        lampBox.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300";
+        lampDot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_#f59e0b]";
+        lampText.textContent = "Lampe allumée";
+      } else {
+        lampBox.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200";
+        lampDot.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
+        lampText.textContent = "Lampe éteinte";
+      }
+
+      if (!isMicroSwitchClosed) {
+        hint.textContent = "Circuit ouvert : agitation thermique désordonnée";
+        hint.className = "text-[11px] font-semibold text-slate-500";
+      } else if (sol.conductive) {
+        hint.textContent = "Circuit fermé : migration ordonnée des ions → courant électrique !";
+        hint.className = "text-[11px] font-bold text-emerald-700";
+      } else {
+        hint.textContent = "Circuit fermé : molécules neutres → aucun déplacement ordonné";
+        hint.className = "text-[11px] font-semibold text-amber-700";
+      }
+    }
+
+    function toggleWaterMolecules() {
+      showWater = document.getElementById("toggle-water-cb").checked;
+    }
+
+    function renderLegend(items) {
+      const container = document.getElementById("micro-legend");
+      container.innerHTML = items.map(item => {
+        let iconHtml = "";
+        if (item.type === "h2o") {
+          iconHtml = `<span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-red-500 border border-red-700 relative"><span class="w-1.5 h-1.5 rounded-full bg-white absolute -bottom-0.5 -left-0.5 border border-slate-400"></span><span class="w-1.5 h-1.5 rounded-full bg-white absolute -bottom-0.5 -right-0.5 border border-slate-400"></span></span>`;
+        } else if (item.type === "hex") {
+          iconHtml = `<span class="inline-block w-3.5 h-3.5 rotate-45 rounded-sm" style="background:${item.color}"></span>`;
+        } else {
+          iconHtml = `<span class="inline-block w-3.5 h-3.5 rounded-full" style="background:${item.color}"></span>`;
+        }
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-medium">${iconHtml}${item.label}</span>`;
+      }).join("");
+    }
+
+    function resizeMicroCanvas() {
+      if (!microCanvas) return;
+      const wrapper = document.getElementById("canvas-wrapper");
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      microW = rect.width;
+      microH = rect.height;
+      microCanvas.width = Math.floor(microW * dpr);
+      microCanvas.height = Math.floor(microH * dpr);
+      microCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initWaterParticles() {
+      waterParticles = [];
+      for (let i = 0; i < 24; i++) {
+        waterParticles.push({
+          x: 34 + Math.random() * (microW - 68),
+          y: 28 + Math.random() * (microH - 56),
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: (Math.random() - 0.5) * 0.7,
+          angle: Math.random() * Math.PI * 2,
+          vAngle: (Math.random() - 0.5) * 0.03
+        });
+      }
+    }
+
+    function initSoluteParticles() {
+      soluteParticles = [];
+      const sol = SOLUTIONS[microSolutionKey];
+      sol.particles.forEach(group => {
+        for (let i = 0; i < group.count; i++) {
+          soluteParticles.push({
+            kind: group.kind,
+            symbol: group.symbol,
+            short: group.short || group.symbol,
+            charge: group.charge,
+            color: group.color,
+            textColor: group.textColor,
+            radius: group.radius,
+            x: 42 + Math.random() * (microW - 84),
+            y: 34 + Math.random() * (microH - 68),
+            vx: (Math.random() - 0.5) * 1.1,
+            vy: (Math.random() - 0.5) * 1.1
+          });
+        }
+      });
+    }
+
+    function drawWaterMolecule(ctx, p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.arc(-6, 5, 3.5, 0, Math.PI * 2);
+      ctx.arc(6, 5, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSoluteParticle(ctx, p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if (p.kind === "ion") {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.radius + 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = 0.22;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.beginPath();
+        ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(255,255,255,0.75)";
+        ctx.stroke();
+
+        ctx.fillStyle = p.textColor;
+        ctx.font = "800 10.5px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(p.symbol, 0, 0.5);
+      } else {
+        ctx.beginPath();
+        const r = p.radius;
+        for (let i = 0; i < 6; i++) {
+          const a = (Math.PI / 3) * i - Math.PI / 6;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "rgba(255,255,255,0.7)";
+        ctx.stroke();
+
+        ctx.fillStyle = p.textColor;
+        ctx.font = "700 8.5px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(p.short, 0, 0.5);
+      }
+      ctx.restore();
+    }
+
+    function drawSmallArrow(ctx, x1, y1, x2, y2, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.75;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      const dir = x2 > x1 ? 1 : -1;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - dir * 7, y2 - 4);
+      ctx.lineTo(x2 - dir * 7, y2 + 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* =====================================================================
+       7. ÉTAPE 4 : ZOOM MICROSCOPIQUE DE L'EAU DE PISCINE
+       ===================================================================== */
+    function togglePoolZoom() {
+      isPoolZoomed = !isPoolZoomed;
+      const svgCol = document.getElementById("pool-svg-col");
+      const loupeCol = document.getElementById("pool-loupe-col");
+      const label = document.getElementById("pool-zoom-label");
+
+      if (isPoolZoomed) {
+        svgCol.classList.remove("md:col-span-12");
+        svgCol.classList.add("md:col-span-6");
+        loupeCol.classList.remove("hidden");
+        label.textContent = "Masquer le zoom";
+        resizePoolCanvas();
+        initPoolParticles();
+      } else {
+        svgCol.classList.remove("md:col-span-6");
+        svgCol.classList.add("md:col-span-12");
+        loupeCol.classList.add("hidden");
+        label.textContent = "Zoomer dans l'eau de la piscine";
+      }
+    }
+
+    function resizePoolCanvas() {
+      if (!poolCanvas) return;
+      const wrapper = document.getElementById("pool-canvas-wrapper");
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      poolW = rect.width;
+      poolH = rect.height;
+      poolCanvas.width = Math.floor(poolW * dpr);
+      poolCanvas.height = Math.floor(poolH * dpr);
+      poolCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initPoolParticles() {
+      poolParticles = [];
+      // Molécules d'eau H2O
+      for (let i = 0; i < 16; i++) {
+        poolParticles.push({
+          isWater: true,
+          x: 24 + Math.random() * (poolW - 48),
+          y: 28 + Math.random() * (poolH - 52),
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: (Math.random() - 0.5) * 0.7,
+          angle: Math.random() * Math.PI * 2,
+          vAngle: (Math.random() - 0.5) * 0.03
+        });
+      }
+      // Ions Na+
+      for (let i = 0; i < 7; i++) {
+        poolParticles.push({
+          kind: "ion",
+          symbol: "Na⁺",
+          color: "#f59e0b",
+          textColor: "#0f172a",
+          radius: 13,
+          x: 28 + Math.random() * (poolW - 56),
+          y: 34 + Math.random() * (poolH - 60),
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: (Math.random() - 0.5) * 1.1
+        });
+      }
+      // Ions ClO-
+      for (let i = 0; i < 7; i++) {
+        poolParticles.push({
+          kind: "ion",
+          symbol: "ClO⁻",
+          color: "#06b6d4",
+          textColor: "#ffffff",
+          radius: 15,
+          x: 28 + Math.random() * (poolW - 56),
+          y: 34 + Math.random() * (poolH - 60),
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: (Math.random() - 0.5) * 1.1
+        });
+      }
+    }
+
+    /* =====================================================================
+       8. BOUCLE D'ANIMATION 60 FPS (ÉTAPE 3 + ÉTAPE 4)
+       ===================================================================== */
+    function animateLoop() {
+      // Rendu Étape 3
+      if (currentStep === 3 && microCtx && microW > 0 && microH > 0) {
+        const sol = SOLUTIONS[microSolutionKey];
+        const minX = 24, maxX = microW - 24;
+        const minY = 24, maxY = microH - 24;
+
+        microCtx.fillStyle = sol.canvasBg;
+        microCtx.fillRect(0, 0, microW, microH);
+
+        if (showWater) {
+          for (const w of waterParticles) {
+            w.x += w.vx; w.y += w.vy; w.angle += w.vAngle;
+            w.vx = Math.max(-0.8, Math.min(0.8, w.vx + (Math.random() - 0.5) * 0.06));
+            w.vy = Math.max(-0.8, Math.min(0.8, w.vy + (Math.random() - 0.5) * 0.06));
+            if (w.x < minX) { w.x = minX; w.vx *= -1; }
+            if (w.x > maxX) { w.x = maxX; w.vx *= -1; }
+            if (w.y < minY) { w.y = minY; w.vy *= -1; }
+            if (w.y > maxY) { w.y = maxY; w.vy *= -1; }
+            drawWaterMolecule(microCtx, w);
+          }
+        }
+
+        for (const p of soluteParticles) {
+          if (isMicroSwitchClosed && p.charge !== 0) {
+            const driftSpeed = p.charge > 0 ? -1.45 : 1.45;
+            p.x += driftSpeed;
+            p.y += (Math.random() - 0.5) * 0.9;
+            if (p.x < minX) p.x = maxX - 4;
+            if (p.x > maxX) p.x = minX + 4;
+            if (p.y < minY + 8) p.y = minY + 8;
+            if (p.y > maxY - 14) p.y = maxY - 14;
+          } else {
+            p.x += p.vx; p.y += p.vy;
+            p.vx = Math.max(-1.1, Math.min(1.1, p.vx + (Math.random() - 0.5) * 0.12));
+            p.vy = Math.max(-1.1, Math.min(1.1, p.vy + (Math.random() - 0.5) * 0.12));
+            if (p.x < minX + p.radius) { p.x = minX + p.radius; p.vx *= -1; }
+            if (p.x > maxX - p.radius) { p.x = maxX - p.radius; p.vx *= -1; }
+            if (p.y < minY + p.radius) { p.y = minY + p.radius; p.vy *= -1; }
+            if (p.y > maxY - p.radius) { p.y = maxY - p.radius; p.vy *= -1; }
+          }
+          drawSoluteParticle(microCtx, p);
+        }
+
+        // Électrodes
+        const ew = 16;
+        microCtx.fillStyle = "#334155";
+        microCtx.fillRect(0, 0, ew, microH);
+        microCtx.fillRect(microW - ew, 0, ew, microH);
+        microCtx.fillStyle = isMicroSwitchClosed ? "#64748b" : "#475569";
+        microCtx.fillRect(ew - 3, 0, 3, microH);
+        microCtx.fillStyle = isMicroSwitchClosed ? "#ef4444" : "#475569";
+        microCtx.fillRect(microW - ew, 0, 3, microH);
+
+        if (isMicroSwitchClosed && sol.conductive) {
+          drawSmallArrow(microCtx, microW * 0.62, microH - 22, microW * 0.38, microH - 22, "#fbbf24");
+          drawSmallArrow(microCtx, microW * 0.38, microH - 10, microW * 0.62, microH - 10, "#34d399");
+        }
+      }
+
+      // Rendu Étape 4 (Loupe piscine)
+      if (currentStep === 4 && isPoolZoomed && poolCtx && poolW > 0 && poolH > 0) {
+        poolCtx.fillStyle = "#082f49";
+        poolCtx.fillRect(0, 0, poolW, poolH);
+
+        for (const p of poolParticles) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.isWater) p.angle += p.vAngle;
+          const r = p.isWater ? 8 : p.radius;
+          if (p.x < r + 4) { p.x = r + 4; p.vx *= -1; }
+          if (p.x > poolW - r - 4) { p.x = poolW - r - 4; p.vx *= -1; }
+          if (p.y < r + 24) { p.y = r + 24; p.vy *= -1; }
+          if (p.y > poolH - r - 4) { p.y = poolH - r - 4; p.vy *= -1; }
+
+          if (p.isWater) drawWaterMolecule(poolCtx, p);
+          else drawSoluteParticle(poolCtx, p);
+        }
+      }
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    /* =====================================================================
+       9. INITIALISATION
+       ===================================================================== */
+    window.onload = function () {
+      microCanvas = document.getElementById("microCanvas");
+      microCtx = microCanvas.getContext("2d");
+      poolCanvas = document.getElementById("poolCanvas");
+      poolCtx = poolCanvas.getContext("2d");
+
+      selectSolution("eau_demin");
+      initWaterParticles();
+      selectMicroSolution("eau_demin");
+
+      window.addEventListener("resize", () => {
+        if (currentStep === 3) resizeMicroCanvas();
+        if (currentStep === 4 && isPoolZoomed) resizePoolCanvas();
+      });
+
+      animateLoop();
+    };
+  </script>
+</body>
+</html>
