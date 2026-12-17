@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entraînement guidé — Préparer l'évaluation sur l'atome (3ème)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+        .font-sci { font-family: 'Space Grotesk', monospace; }
+        .tab-active { background-color: #1e3a5f; color: white; border-color: #0f172a; box-shadow: 0 4px 12px rgba(30,58,95,0.28); }
+        .tab-inactive { background-color: white; color: #475569; border-color: #cbd5e1; }
+        .tab-done { border-color: #10b981 !important; }
+        .retiens-box {
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+            border: 2px solid #0d9488;
+            border-radius: 1rem;
+        }
+        .paper-box {
+            background: #fffbeb;
+            border: 2.5px dashed #f59e0b;
+            border-radius: 1rem;
+        }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen pb-14">
+
+    <!-- EN-TÊTE FIXE -->
+    <header class="bg-slate-900 text-white py-3.5 px-4 shadow-lg sticky top-0 z-30">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Physique-Chimie • 3ème • Chapitre 3</span>
+                <h1 class="text-lg sm:text-xl font-extrabold leading-tight">Entraînement guidé : Préparer l'évaluation sur l'atome</h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="bg-slate-800 px-3.5 py-1.5 rounded-xl border border-slate-700 text-xs sm:text-sm font-bold flex items-center gap-2">
+                    <span class="text-slate-300">Étapes validées :</span>
+                    <span id="progressText" class="text-emerald-400 font-sci text-base">0 / 4</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-3 sm:px-4 mt-5">
+
+        <!-- BARRE DE PROGRESSION VISUELLE -->
+        <div class="w-full bg-slate-200 rounded-full h-2.5 mb-4 overflow-hidden">
+            <div id="progressBar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- NAVIGATION DES 4 ÉTAPES -->
+        <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+            <button onclick="showStep(1)" id="btn-step-1" class="tab-active py-3 px-2 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex flex-col items-center">
+                <span class="text-[11px] opacity-80">Étape 1</span>
+                <span>⚛️ Structure & Taille</span>
+            </button>
+            <button onclick="showStep(2)" id="btn-step-2" class="tab-inactive py-3 px-2 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex flex-col items-center">
+                <span class="text-[11px] opacity-80">Étape 2</span>
+                <span>🔬 Mesurer un atome</span>
+            </button>
+            <button onclick="showStep(3)" id="btn-step-3" class="tab-inactive py-3 px-2 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex flex-col items-center">
+                <span class="text-[11px] opacity-80">Étape 3</span>
+                <span>🧪 Composition & Schéma</span>
+            </button>
+            <button onclick="showStep(4)" id="btn-step-4" class="tab-inactive py-3 px-2 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex flex-col items-center">
+                <span class="text-[11px] opacity-80">Étape 4</span>
+                <span>🏆 Défi & Envoi</span>
+            </button>
+        </nav>
+
+        <!-- ===================================================================== -->
+        <!-- ÉTAPE 1 : STRUCTURE ET TAILLE DE L'ATOME                              -->
+        <!-- ===================================================================== -->
+        <section id="step-1" class="fade-in space-y-5">
+
+            <div class="retiens-box p-5 shadow-sm">
+                <div class="flex items-center gap-2 text-teal-800 font-extrabold text-base sm:text-lg mb-3">
+                    <span class="text-2xl">🧠</span>
+                    <span>RETIENS BIEN — Étape 1 : La structure et la taille de l'atome</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+                    <div class="bg-white rounded-xl p-3.5 border border-teal-200 shadow-sm">
+                        <div class="font-extrabold text-teal-800 mb-1">1. Les 3 éléments du schéma</div>
+                        <p class="text-slate-700">Un atome est formé d'un <strong>noyau positif (+)</strong> au centre et d'<strong>électrons négatifs (−)</strong> qui bougent autour, séparés par du <strong>vide</strong>.</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-3.5 border border-teal-200 shadow-sm">
+                        <div class="font-extrabold text-teal-800 mb-1">2. Expérience de Rutherford</div>
+                        <p class="text-slate-700">Presque toutes les particules traversent la feuille d'or tout droit : l'atome est <strong>essentiellement constitué de vide</strong>.</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-3.5 border border-teal-200 shadow-sm">
+                        <div class="font-extrabold text-teal-800 mb-1">3. Les chiffres à connaître</div>
+                        <p class="text-slate-700">• Taille d'un atome ≈ <strong class="font-sci text-blue-700">10⁻¹⁰ m</strong> (0,1 nm)<br>• L'atome est <strong class="text-blue-700">100 000 fois</strong> plus grand que son noyau !</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800 mb-1">🎯 Entraînement 1A : Légende le schéma de l'atome</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">Choisis le bon mot pour chaque flèche (A, B et C) en observant le schéma.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-7 bg-slate-950 rounded-2xl p-3 border border-slate-800">
+                        <svg viewBox="0 0 460 250" class="w-full h-auto">
+                            <defs>
+                                <radialGradient id="g1" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+                                    <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                            <circle cx="220" cy="118" r="88" fill="url(#g1)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 5"/>
+                            <ellipse cx="220" cy="118" rx="80" ry="32" fill="none" stroke="#7dd3fc" stroke-width="1.3" opacity="0.55" transform="rotate(28 220 118)"/>
+                            <ellipse cx="220" cy="118" rx="80" ry="32" fill="none" stroke="#7dd3fc" stroke-width="1.3" opacity="0.55" transform="rotate(-28 220 118)"/>
+
+                            <circle cx="155" cy="82" r="9" fill="#2563eb" stroke="#e0f2fe" stroke-width="2"/>
+                            <text x="155" y="86" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">−</text>
+                            <circle cx="285" cy="82" r="9" fill="#2563eb" stroke="#e0f2fe" stroke-width="2"/>
+                            <text x="285" y="86" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">−</text>
+                            <circle cx="268" cy="162" r="9" fill="#2563eb" stroke="#e0f2fe" stroke-width="2"/>
+                            <text x="268" y="166" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">−</text>
+
+                            <circle cx="220" cy="118" r="14" fill="#ef4444" stroke="#fecaca" stroke-width="2.5"/>
+                            <text x="220" y="123" text-anchor="middle" fill="#fff" font-size="15" font-weight="bold">+</text>
+
+                            <line x1="296" y1="78" x2="365" y2="52" stroke="#38bdf8" stroke-width="2.2"/>
+                            <rect x="365" y="34" width="76" height="34" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                            <text id="svg-lbl-A" x="403" y="56" text-anchor="middle" fill="#7dd3fc" font-size="14" font-weight="bold">A</text>
+
+                            <line x1="236" y1="118" x2="365" y2="118" stroke="#f87171" stroke-width="2.2"/>
+                            <rect x="365" y="101" width="76" height="34" rx="8" fill="#1e293b" stroke="#f87171" stroke-width="2"/>
+                            <text id="svg-lbl-B" x="403" y="123" text-anchor="middle" fill="#fca5a5" font-size="14" font-weight="bold">B</text>
+
+                            <line x1="178" y1="152" x2="96" y2="165" stroke="#cbd5e1" stroke-width="2.2"/>
+                            <rect x="18" y="148" width="78" height="34" rx="8" fill="#1e293b" stroke="#cbd5e1" stroke-width="2"/>
+                            <text id="svg-lbl-C" x="57" y="170" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="bold">C</text>
+
+                            <line x1="132" y1="226" x2="308" y2="226" stroke="#38bdf8" stroke-width="2"/>
+                            <polygon points="132,226 140,222 140,230" fill="#38bdf8"/>
+                            <polygon points="308,226 300,222 300,230" fill="#38bdf8"/>
+                            <text x="220" y="244" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold">Taille de l'atome ≈ 10⁻¹⁰ m</text>
+                        </svg>
+                    </div>
+
+                    <div class="md:col-span-5 space-y-3">
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-extrabold text-sky-700 mb-1">Flèche A (en haut à droite) :</label>
+                            <select id="s1-A" onchange="updateSvgPreview()" class="w-full border-2 border-slate-300 rounded-lg p-2 bg-white font-bold text-sm">
+                                <option value="">-- Choisir --</option>
+                                <option value="noyau">Noyau (+)</option>
+                                <option value="electrons">Électrons (−)</option>
+                                <option value="vide">Vide</option>
+                            </select>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-extrabold text-rose-700 mb-1">Flèche B (au centre) :</label>
+                            <select id="s1-B" onchange="updateSvgPreview()" class="w-full border-2 border-slate-300 rounded-lg p-2 bg-white font-bold text-sm">
+                                <option value="">-- Choisir --</option>
+                                <option value="noyau">Noyau (+)</option>
+                                <option value="electrons">Électrons (−)</option>
+                                <option value="vide">Vide</option>
+                            </select>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Flèche C (espace entre noyau et électrons) :</label>
+                            <select id="s1-C" onchange="updateSvgPreview()" class="w-full border-2 border-slate-300 rounded-lg p-2 bg-white font-bold text-sm">
+                                <option value="">-- Choisir --</option>
+                                <option value="noyau">Noyau (+)</option>
+                                <option value="electrons">Électrons (−)</option>
+                                <option value="vide">Vide</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800">🎯 Entraînement 1B : 3 questions flash</h2>
+
+                <div class="space-y-3 text-sm">
+                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                        <p class="font-bold mb-2">a) Que montre l'expérience de Rutherford ?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border cursor-pointer hover:border-blue-400">
+                                <input type="radio" name="q1a" value="plein"> L'atome est plein et dur
+                            </label>
+                            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border cursor-pointer hover:border-blue-400">
+                                <input type="radio" name="q1a" value="vide"> L'atome est surtout vide
+                            </label>
+                            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border cursor-pointer hover:border-blue-400">
+                                <input type="radio" name="q1a" value="petit"> Il est plus petit que son noyau
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                        <p class="font-bold mb-2">b) L'atome est environ combien de fois plus grand que son noyau ?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border cursor-pointer hover:border-blue-400">
+                                <input type="radio" name="q1b" value="10"> 10 fois
+                            </label>
+                            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border cursor-pointer hover:border-blue-400">
+                                <input type="radio" name="q1b" value="1000"> 1 000 fois
+                            </label>
+                            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border cursor-pointer hover:border-blue-400">
+                                <input type="radio" name="q1b" value="100000"> 100 000 fois
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                        <p class="font-bold mb-2">c) Quel est l'ordre de grandeur de la taille d'un atome ?</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border cursor-pointer hover:border-blue-400">
+                                <input type="radio" name="q1c" value="10-10"> <span class="font-sci font-bold">10⁻¹⁰ m</span> (0,1 nm)
+                            </label>
+                            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border cursor-pointer hover:border-blue-400">
+                                <input type="radio" name="q1c" value="10-3"> <span class="font-sci font-bold">10⁻³ m</span> (1 mm)
+                            </label>
+                            <label class="flex items-center gap-2 bg-white p-2.5 rounded-lg border cursor-pointer hover:border-blue-400">
+                                <input type="radio" name="q1c" value="10-15"> <span class="font-sci font-bold">10⁻¹⁵ m</span> (1 fm)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button onclick="checkStep1()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl shadow transition">
+                        ✅ Vérifier l'Étape 1
+                    </button>
+                    <span id="fb-step1" class="text-sm font-bold"></span>
+                </div>
+            </div>
+
+            <div id="paper-1" class="paper-box p-5 hidden fade-in">
+                <div class="flex items-center gap-2 text-amber-800 font-extrabold mb-2">
+                    <span class="text-xl">✍️</span>
+                    <span>À RECOPIER SUR TA FICHE RÉPONSE (Étape 1)</span>
+                </div>
+                <ul class="text-sm text-slate-800 space-y-1.5 bg-white/90 p-3.5 rounded-xl border border-amber-200">
+                    <li>• <strong>Schéma :</strong> A = <strong>Électrons (−)</strong> • B = <strong>Noyau (+)</strong> • C = <strong>Vide</strong>.</li>
+                    <li>• <strong>Rutherford :</strong> L'atome est <strong>essentiellement constitué de vide</strong>.</li>
+                    <li>• <strong>Tailles :</strong> L'atome mesure environ <strong>10⁻¹⁰ m</strong> (0,1 nm) et est <strong>100 000 fois</strong> plus grand que son noyau.</li>
+                </ul>
+                <div class="mt-3 text-right">
+                    <button onclick="showStep(2)" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-4 py-2 rounded-xl transition">
+                        Passer à l'Étape 2 →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ÉTAPE 2 : MESURER UN ATOME (MICROSCOPE À EFFET TUNNEL)                -->
+        <!-- ===================================================================== -->
+        <section id="step-2" class="hidden fade-in space-y-5">
+
+            <div class="retiens-box p-5 shadow-sm">
+                <div class="flex items-center gap-2 text-teal-800 font-extrabold text-base sm:text-lg mb-3">
+                    <span class="text-2xl">🧠</span>
+                    <span>RETIENS BIEN — Étape 2 : Calculer le diamètre d'un atome</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                    <div class="bg-white rounded-xl p-3.5 border border-teal-200 shadow-sm">
+                        <div class="font-extrabold text-teal-800 mb-1">La méthode en 2 étapes</div>
+                        <p class="text-slate-700">Quand <strong>n atomes</strong> sont alignés sur une longueur totale <strong>L</strong>, on <strong>divise</strong> la longueur totale par le nombre d'atomes :</p>
+                        <div class="mt-2 bg-teal-50 border border-teal-300 rounded-lg py-2 text-center font-sci font-extrabold text-lg text-teal-900">
+                            d = L ÷ n
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-3.5 border border-teal-200 shadow-sm">
+                        <div class="font-extrabold text-teal-800 mb-1">Ne pas oublier l'unité !</div>
+                        <p class="text-slate-700">Si la longueur totale <strong>L</strong> est en <strong>nanomètres (nm)</strong>, alors le diamètre <strong>d</strong> trouvé est aussi en <strong>nm</strong>.</p>
+                        <p class="text-xs text-slate-500 mt-2">Astuce : vérifie que ton résultat pour UN atome est bien plus petit que la longueur totale L !</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-800">🔬 Animation : Compte les atomes alignés</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Lance le balayage du microscope à effet tunnel pour compter le nombre d'atomes <strong>n</strong>.</p>
+                    </div>
+                    <button onclick="startScan()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-sm shadow transition">
+                        ▶️ Lancer le balayage
+                    </button>
+                </div>
+
+                <div class="bg-slate-950 rounded-2xl p-4 border border-slate-800">
+                    <svg viewBox="0 0 440 165" class="w-full max-w-xl h-auto mx-auto">
+                        <g id="stmTip" transform="translate(65, 0)">
+                            <polygon points="-13,5 13,5 3,42 -3,42" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/>
+                            <line x1="0" y1="42" x2="0" y2="66" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="3 3"/>
+                            <text x="0" y="18" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="bold">STM</text>
+                        </g>
+                        <g id="stmAtoms"></g>
+                        <line x1="45" y1="128" x2="395" y2="128" stroke="#38bdf8" stroke-width="2.5"/>
+                        <polygon points="45,128 53,123 53,133" fill="#38bdf8"/>
+                        <polygon points="395,128 387,123 387,133" fill="#38bdf8"/>
+                        <text x="220" y="150" text-anchor="middle" fill="#7dd3fc" font-size="14" font-weight="bold">
+                            Longueur totale L = 2,4 nm  •  Atomes comptés : n = <tspan id="stmCount" fill="#fde047">0</tspan>
+                        </text>
+                    </svg>
+                </div>
+
+                <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
+                    <p class="text-sm font-extrabold text-blue-900 mb-2">1. Clique sur la bonne formule pour calculer le diamètre d'un seul atome :</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <button onclick="pickFormula('mul', this)" class="f-btn bg-white hover:bg-blue-100 border-2 border-slate-300 rounded-xl py-2.5 font-sci font-bold">d = L × n</button>
+                        <button onclick="pickFormula('div', this)" class="f-btn bg-white hover:bg-blue-100 border-2 border-slate-300 rounded-xl py-2.5 font-sci font-bold">d = L ÷ n</button>
+                        <button onclick="pickFormula('rev', this)" class="f-btn bg-white hover:bg-blue-100 border-2 border-slate-300 rounded-xl py-2.5 font-sci font-bold">d = n ÷ L</button>
+                        <button onclick="pickFormula('add', this)" class="f-btn bg-white hover:bg-blue-100 border-2 border-slate-300 rounded-xl py-2.5 font-sci font-bold">d = L + n</button>
+                    </div>
+                    <p id="fb-formula" class="text-sm font-bold mt-2.5"></p>
+                </div>
+
+                <div id="calc-box" class="bg-slate-50 border-2 border-slate-200 rounded-xl p-4 hidden fade-in space-y-3">
+                    <p class="text-sm font-extrabold text-slate-800">2. Remplace par les valeurs (L = 2,4 nm et n = 8 atomes) et calcule :</p>
+                    <div class="flex flex-wrap items-center gap-2 text-sm sm:text-base font-bold">
+                        <span class="font-sci">d =</span>
+                        <input id="in-L" type="text" placeholder="L ?" class="w-20 border-2 border-slate-300 rounded-lg px-2 py-1.5 text-center bg-white font-sci">
+                        <span class="font-sci">÷</span>
+                        <input id="in-n" type="text" placeholder="n ?" class="w-16 border-2 border-slate-300 rounded-lg px-2 py-1.5 text-center bg-white font-sci">
+                        <span class="font-sci">=</span>
+                        <input id="in-d" type="text" placeholder="Résultat" class="w-24 border-2 border-blue-400 rounded-lg px-2 py-1.5 text-center bg-white font-sci">
+                        <span>nm</span>
+                        <button onclick="checkStep2()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded-xl transition text-sm">
+                            ✅ Vérifier
+                        </button>
+                    </div>
+                    <p id="fb-step2" class="text-sm font-bold"></p>
+                </div>
+            </div>
+
+            <div id="paper-2" class="paper-box p-5 hidden fade-in">
+                <div class="flex items-center gap-2 text-amber-800 font-extrabold mb-2">
+                    <span class="text-xl">✍️</span>
+                    <span>À RECOPIER SUR TA FICHE RÉPONSE (Étape 2)</span>
+                </div>
+                <ul class="text-sm text-slate-800 space-y-1.5 bg-white/90 p-3.5 rounded-xl border border-amber-200">
+                    <li>• <strong>Formule à entourer :</strong> <span class="font-sci font-bold">d = L ÷ n</span></li>
+                    <li>• <strong>Calcul :</strong> <span class="font-sci font-bold">d = 2,4 ÷ 8 = 0,3 nm</span></li>
+                </ul>
+                <div class="mt-3 text-right">
+                    <button onclick="showStep(3)" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-4 py-2 rounded-xl transition">
+                        Passer à l'Étape 3 →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ÉTAPE 3 : COMPOSITION D'UN ATOME, NEUTRALITÉ & SCHÉMA SIMPLIFIÉ       -->
+        <!-- ===================================================================== -->
+        <section id="step-3" class="hidden fade-in space-y-5">
+
+            <div class="retiens-box p-5 shadow-sm">
+                <div class="flex items-center gap-2 text-teal-800 font-extrabold text-base sm:text-lg mb-3">
+                    <span class="text-2xl">🧠</span>
+                    <span>RETIENS BIEN — Étape 3 : Lire le symbole d'un atome</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center bg-white rounded-xl p-4 border border-teal-200">
+                    <div class="md:col-span-5 flex items-center justify-center gap-3">
+                        <div class="flex flex-col items-end font-sci font-extrabold leading-none">
+                            <span class="text-2xl text-teal-600">14</span>
+                            <span class="text-2xl text-purple-600 mt-1">7</span>
+                        </div>
+                        <div class="font-sci text-5xl font-extrabold text-slate-900">N</div>
+                        <div class="text-xs space-y-2 border-l-2 border-slate-200 pl-3">
+                            <div><span class="font-extrabold text-teal-700">Nombre de masse A = 14</span><br><span class="text-slate-500">(protons + neutrons)</span></div>
+                            <div><span class="font-extrabold text-purple-700">Numéro atomique Z = 7</span><br><span class="text-slate-500">(nombre de protons)</span></div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                        <div class="bg-purple-50 border border-purple-200 rounded-xl p-2.5">
+                            <div class="font-extrabold text-purple-800">Protons (+) = Z</div>
+                            <div class="text-slate-600">Le nombre du <strong>bas</strong>.</div>
+                        </div>
+                        <div class="bg-teal-50 border border-teal-200 rounded-xl p-2.5">
+                            <div class="font-extrabold text-teal-800">Neutrons = A − Z</div>
+                            <div class="text-slate-600">Le <strong>haut</strong> moins le <strong>bas</strong>.</div>
+                        </div>
+                        <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5">
+                            <div class="font-extrabold text-sky-800">Électrons (−) = Z</div>
+                            <div class="text-slate-600">Autant que de protons !</div>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                            <div class="font-extrabold text-emerald-800">Charge globale = 0</div>
+                            <div class="text-slate-600">L'atome est <strong>électriquement neutre</strong>.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800">🎯 Entraînement 3A : Complète le tableau de deux atomes</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Aide-toi de la méthode ci-dessus pour trouver la composition de l'<strong>Azote</strong> et du <strong>Magnésium</strong>.</p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm border-collapse text-center">
+                        <thead>
+                            <tr class="bg-slate-900 text-white">
+                                <th class="p-2.5 rounded-tl-xl">Atome</th>
+                                <th class="p-2.5">Protons (Z)</th>
+                                <th class="p-2.5">Neutrons (A − Z)</th>
+                                <th class="p-2.5">Électrons</th>
+                                <th class="p-2.5 rounded-tr-xl">Charge globale</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-slate-50">
+                            <tr>
+                                <td class="p-3 font-extrabold text-slate-800">Azote <span class="font-sci ml-1"><sup>14</sup><sub>7</sub>N</span></td>
+                                <td class="p-2"><input id="t-n-p" type="number" class="w-16 border-2 border-slate-300 rounded-lg py-1 text-center font-bold bg-white"></td>
+                                <td class="p-2"><input id="t-n-n" type="number" class="w-16 border-2 border-slate-300 rounded-lg py-1 text-center font-bold bg-white"></td>
+                                <td class="p-2"><input id="t-n-e" type="number" class="w-16 border-2 border-slate-300 rounded-lg py-1 text-center font-bold bg-white"></td>
+                                <td class="p-2"><input id="t-n-c" type="number" class="w-16 border-2 border-slate-300 rounded-lg py-1 text-center font-bold bg-white"></td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-extrabold text-slate-800">Magnésium <span class="font-sci ml-1"><sup>24</sup><sub>12</sub>Mg</span></td>
+                                <td class="p-2"><input id="t-m-p" type="number" class="w-16 border-2 border-slate-300 rounded-lg py-1 text-center font-bold bg-white"></td>
+                                <td class="p-2"><input id="t-m-n" type="number" class="w-16 border-2 border-slate-300 rounded-lg py-1 text-center font-bold bg-white"></td>
+                                <td class="p-2"><input id="t-m-e" type="number" class="w-16 border-2 border-slate-300 rounded-lg py-1 text-center font-bold bg-white"></td>
+                                <td class="p-2"><input id="t-m-c" type="number" class="w-16 border-2 border-slate-300 rounded-lg py-1 text-center font-bold bg-white"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-sm">
+                    <span class="font-bold">Un atome possède autant de protons (+) que d'électrons (−) : il est donc électriquement </span>
+                    <select id="s3-neutre" class="border-2 border-slate-300 rounded-lg px-2.5 py-1 bg-white font-bold text-slate-800">
+                        <option value="">-- Choisir --</option>
+                        <option value="positif">positif</option>
+                        <option value="neutre">neutre</option>
+                        <option value="negatif">négatif</option>
+                    </select> .
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800">🎨 Entraînement 3B : Construis le schéma simplifié du Bore <span class="font-sci text-blue-700"><sup>11</sup><sub>5</sub>B</span></h2>
+                <p class="text-xs sm:text-sm text-slate-500">Utilise les boutons pour régler la charge du <strong>noyau (+)</strong> au centre et placer le bon nombre d'<strong>électrons (−)</strong> autour.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-6 bg-slate-950 rounded-2xl p-3 flex justify-center border border-slate-800">
+                        <svg viewBox="0 0 260 220" class="w-full max-w-[240px] h-auto">
+                            <circle cx="130" cy="110" r="88" fill="#0f172a" stroke="#64748b" stroke-width="2" stroke-dasharray="6 5"/>
+                            <g id="builderElectrons"></g>
+                            <circle cx="130" cy="110" r="24" fill="#fee2e2" stroke="#ef4444" stroke-width="3"/>
+                            <text id="builderNucleusTxt" x="130" y="116" text-anchor="middle" fill="#991b1b" font-size="18" font-weight="bold">+0</text>
+                        </svg>
+                    </div>
+                    <div class="md:col-span-6 space-y-3">
+                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 flex items-center justify-between">
+                            <div>
+                                <div class="font-extrabold text-rose-900 text-sm">Charge du noyau (+)</div>
+                                <div class="text-xs text-rose-700">= nombre de protons Z</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="changeBuilder('p', -1)" class="w-9 h-9 rounded-lg bg-white border-2 border-rose-300 font-extrabold text-lg hover:bg-rose-100">−</button>
+                                <span id="val-p" class="font-sci font-extrabold text-lg w-8 text-center text-rose-900">+0</span>
+                                <button onclick="changeBuilder('p', 1)" class="w-9 h-9 rounded-lg bg-white border-2 border-rose-300 font-extrabold text-lg hover:bg-rose-100">+</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5 flex items-center justify-between">
+                            <div>
+                                <div class="font-extrabold text-sky-900 text-sm">Nombre d'électrons (−)</div>
+                                <div class="text-xs text-sky-700">autour du noyau</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="changeBuilder('e', -1)" class="w-9 h-9 rounded-lg bg-white border-2 border-sky-300 font-extrabold text-lg hover:bg-sky-100">−</button>
+                                <span id="val-e" class="font-sci font-extrabold text-lg w-8 text-center text-sky-900">0</span>
+                                <button onclick="changeBuilder('e', 1)" class="w-9 h-9 rounded-lg bg-white border-2 border-sky-300 font-extrabold text-lg hover:bg-sky-100">+</button>
+                            </div>
+                        </div>
+
+                        <div class="pt-1 flex flex-wrap items-center gap-3">
+                            <button onclick="checkStep3()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-xl shadow transition">
+                                ✅ Vérifier toute l'Étape 3
+                            </button>
+                        </div>
+                        <p id="fb-step3" class="text-sm font-bold"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="paper-3" class="paper-box p-5 hidden fade-in">
+                <div class="flex items-center gap-2 text-amber-800 font-extrabold mb-2">
+                    <span class="text-xl">✍️</span>
+                    <span>À RECOPIER SUR TA FICHE RÉPONSE (Étape 3)</span>
+                </div>
+                <ul class="text-sm text-slate-800 space-y-1.5 bg-white/90 p-3.5 rounded-xl border border-amber-200">
+                    <li>• <strong>Azote (¹⁴₇N) :</strong> 7 protons • 7 neutrons (14 − 7) • 7 électrons • charge globale = 0.</li>
+                    <li>• <strong>Magnésium (²⁴₁₂Mg) :</strong> 12 protons • 12 neutrons (24 − 12) • 12 électrons • charge globale = 0.</li>
+                    <li>• <strong>Neutralité :</strong> L'atome est <strong>électriquement neutre</strong>.</li>
+                    <li>• <strong>Schéma du Bore (¹¹₅B) :</strong> Dessine un noyau <strong>+5</strong> au centre et <strong>5 électrons (−)</strong> autour.</li>
+                </ul>
+                <div class="mt-3 text-right">
+                    <button onclick="showStep(4)" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-4 py-2 rounded-xl transition">
+                        Passer au Défi final (Étape 4) →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ÉTAPE 4 : DÉFI FINAL + ENVOI DU SCORE VERS GOOGLE SHEETS              -->
+        <!-- ===================================================================== -->
+        <section id="step-4" class="hidden fade-in space-y-5">
+            <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md">
+                <h2 class="text-lg sm:text-xl font-extrabold text-amber-300 mb-1">🏆 Étape 4 : Le Défi Express (5 questions)</h2>
+                <p class="text-sm text-slate-300">Teste-toi une dernière fois sans aide puis envoie ton score à ton professeur.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4 text-sm" id="quizContainer"></div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <button onclick="checkQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-3 rounded-xl shadow transition">
+                    🎯 Corriger mon Défi Express
+                </button>
+                <div id="quizScoreBox" class="text-base font-extrabold text-slate-700"></div>
+            </div>
+
+            <!-- ENVOI AUTOMATIQUE VERS GOOGLE SHEETS -->
+            <div id="sendScoreCard" class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-5 hidden fade-in space-y-4">
+                <div class="flex items-center gap-2 text-sky-900 font-extrabold text-base sm:text-lg">
+                    <span class="text-2xl">📤</span>
+                    <span>Envoyer mon score au professeur</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600">Renseigne ton nom, ton prénom et ta classe, puis clique sur le bouton d'envoi.</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Nom :</label>
+                        <input id="stu-nom" type="text" placeholder="Ex : MARTIN" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold uppercase">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Prénom :</label>
+                        <input id="stu-prenom" type="text" placeholder="Ex : Lina" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Classe :</label>
+                        <input id="stu-classe" type="text" placeholder="Ex : 3e4" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="btnSendSheet" onclick="sendToGoogleSheet()" class="bg-blue-700 hover:bg-blue-800 text-white font-extrabold px-5 py-2.5 rounded-xl shadow transition text-sm">
+                        🚀 Envoyer mon score (<span id="btnScoreLabel">0</span> / 5)
+                    </button>
+                    <span id="sendFeedback" class="text-sm font-bold"></span>
+                </div>
+            </div>
+
+            <div id="paper-4" class="paper-box p-5 hidden fade-in">
+                <div class="flex items-center gap-2 text-amber-800 font-extrabold mb-1">
+                    <span class="text-xl">✍️</span>
+                    <span>DERNIÈRE ÉTAPE SUR TA FICHE RÉPONSE</span>
+                </div>
+                <p class="text-sm text-slate-800">Note ton score final (<strong id="finalScoreReport"></strong> / 5) en bas de ta fiche réponse et coche la case d'envoi une fois ton score transmis !</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =====================================================================
+           CONFIGURATION GOOGLE SHEETS (Colle ici l'URL de ton Web App Apps Script)
+           ===================================================================== */
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKtKu-Z574cXq7VDWVCVfQHQbt_v0IOlgpOEIXPX8HP_MqWmcp1xCer10RkEuBdRZSHA/exec";
+
+        /* ==================== NAVIGATION & PROGRESSION ==================== */
+        const completed = { 1: false, 2: false, 3: false, 4: false };
+        let lastQuizScore = null;
+
+        function updateProgress() {
+            const count = Object.values(completed).filter(Boolean).length;
+            document.getElementById('progressText').textContent = `${count} / 4`;
+            document.getElementById('progressBar').style.width = `${count * 25}%`;
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`btn-step-${i}`);
+                if (completed[i]) btn.classList.add('tab-done');
+            }
+        }
+
+        function showStep(n) {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`step-${i}`).classList.toggle('hidden', i !== n);
+                const btn = document.getElementById(`btn-step-${i}`);
+                btn.className = (i === n)
+                    ? 'tab-active py-3 px-2 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex flex-col items-center'
+                    : 'tab-inactive py-3 px-2 rounded-xl border-2 font-bold text-xs sm:text-sm transition flex flex-col items-center';
+                if (completed[i]) btn.classList.add('tab-done');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ==================== ÉTAPE 1 ==================== */
+        const labelMap = { '': null, 'noyau': 'Noyau (+)', 'electrons': 'Électrons (−)', 'vide': 'Vide' };
+        function updateSvgPreview() {
+            ['A', 'B', 'C'].forEach(k => {
+                const v = document.getElementById(`s1-${k}`).value;
+                const txt = document.getElementById(`svg-lbl-${k}`);
+                txt.textContent = labelMap[v] || k;
+                txt.setAttribute('font-size', v ? '10.5' : '14');
+            });
+        }
+
+        function checkStep1() {
+            const a = document.getElementById('s1-A').value;
+            const b = document.getElementById('s1-B').value;
+            const c = document.getElementById('s1-C').value;
+            const q1a = document.querySelector('input[name="q1a"]:checked')?.value;
+            const q1b = document.querySelector('input[name="q1b"]:checked')?.value;
+            const q1c = document.querySelector('input[name="q1c"]:checked')?.value;
+
+            const fb = document.getElementById('fb-step1');
+            if (a === 'electrons' && b === 'noyau' && c === 'vide' && q1a === 'vide' && q1b === '100000' && q1c === '10-10') {
+                fb.textContent = "🎉 Bravo ! Tout est juste. Recopie tes réponses sur ta fiche !";
+                fb.className = "text-sm font-bold text-emerald-600";
+                document.getElementById('paper-1').classList.remove('hidden');
+                completed[1] = true;
+                updateProgress();
+            } else {
+                fb.textContent = "❌ Il y a au moins une erreur. Relis l'encadré vert « Retiens bien » en haut !";
+                fb.className = "text-sm font-bold text-rose-600";
+            }
+        }
+
+        /* ==================== ÉTAPE 2 : STM SCAN ==================== */
+        const stmGroup = document.getElementById('stmAtoms');
+        for (let i = 0; i < 8; i++) {
+            const cx = 65 + i * 44;
+            stmGroup.innerHTML += `
+                <circle id="a-${i}" cx="${cx}" cy="86" r="19" fill="#451a03" stroke="#92400e" stroke-width="2"/>
+                <text id="an-${i}" x="${cx}" y="91" text-anchor="middle" fill="#78350f" font-size="13" font-weight="bold">${i + 1}</text>
+            `;
+        }
+
+        let scanTimer = null;
+        function startScan() {
+            if (scanTimer) clearInterval(scanTimer);
+            for (let i = 0; i < 8; i++) {
+                document.getElementById(`a-${i}`).setAttribute('fill', '#451a03');
+                document.getElementById(`a-${i}`).setAttribute('stroke', '#92400e');
+                document.getElementById(`an-${i}`).setAttribute('fill', '#78350f');
+            }
+            let s = 0;
+            document.getElementById('stmCount').textContent = '0';
+            scanTimer = setInterval(() => {
+                if (s >= 8) { clearInterval(scanTimer); return; }
+                const cx = 65 + s * 44;
+                document.getElementById('stmTip').setAttribute('transform', `translate(${cx}, 0)`);
+                document.getElementById(`a-${s}`).setAttribute('fill', '#f59e0b');
+                document.getElementById(`a-${s}`).setAttribute('stroke', '#fef08a');
+                document.getElementById(`an-${s}`).setAttribute('fill', '#0f172a');
+                s++;
+                document.getElementById('stmCount').textContent = String(s);
+            }, 280);
+        }
+
+        function pickFormula(choice, el) {
+            const fb = document.getElementById('fb-formula');
+            document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50'));
+            if (choice === 'div') {
+                el.classList.add('border-emerald-500', 'bg-emerald-50');
+                fb.textContent = "✅ Exact ! On divise la longueur totale L par le nombre d'atomes n : d = L ÷ n.";
+                fb.className = "text-sm font-bold text-emerald-700 mt-2.5";
+                document.getElementById('calc-box').classList.remove('hidden');
+            } else {
+                el.classList.add('border-rose-500', 'bg-rose-50');
+                fb.textContent = "❌ Non ! Relis l'encadré « Retiens bien » : pour trouver la taille d'un seul atome, on partage (divise) L par n.";
+                fb.className = "text-sm font-bold text-rose-600 mt-2.5";
+            }
+        }
+
+        function checkStep2() {
+            const vL = parseFloat(document.getElementById('in-L').value.trim().replace(',', '.'));
+            const vn = parseFloat(document.getElementById('in-n').value.trim().replace(',', '.'));
+            const vd = parseFloat(document.getElementById('in-d').value.trim().replace(',', '.'));
+            const fb = document.getElementById('fb-step2');
+
+            if (Math.abs(vL - 2.4) < 0.01 && Math.abs(vn - 8) < 0.01 && Math.abs(vd - 0.3) < 0.01) {
+                fb.textContent = "🎉 Parfait ! 2,4 ÷ 8 = 0,3 nm.";
+                fb.className = "text-sm font-bold text-emerald-600";
+                document.getElementById('paper-2').classList.remove('hidden');
+                completed[2] = true;
+                updateProgress();
+            } else {
+                fb.textContent = "❌ Vérifie bien : L = 2,4 nm, n = 8 atomes, puis calcule 2,4 ÷ 8 à la calculatrice.";
+                fb.className = "text-sm font-bold text-rose-600";
+            }
+        }
+
+        /* ==================== ÉTAPE 3 : BUILDER + TABLEAU ==================== */
+        let bP = 0, bE = 0;
+        function changeBuilder(type, delta) {
+            if (type === 'p') bP = Math.max(0, Math.min(10, bP + delta));
+            if (type === 'e') bE = Math.max(0, Math.min(10, bE + delta));
+            document.getElementById('val-p').textContent = `+${bP}`;
+            document.getElementById('val-e').textContent = String(bE);
+            document.getElementById('builderNucleusTxt').textContent = `+${bP}`;
+
+            const grp = document.getElementById('builderElectrons');
+            grp.innerHTML = '';
+            for (let i = 0; i < bE; i++) {
+                const ang = (2 * Math.PI * i / bE) - Math.PI / 2;
+                const ex = 130 + 62 * Math.cos(ang);
+                const ey = 110 + 62 * Math.sin(ang);
+                grp.innerHTML += `
+                    <circle cx="${ex}" cy="${ey}" r="11" fill="#2563eb" stroke="#dbeafe" stroke-width="2"/>
+                    <text x="${ex}" y="${ey + 4.5}" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">−</text>
+                `;
+            }
+        }
+
+        function checkStep3() {
+            const np = parseInt(document.getElementById('t-n-p').value);
+            const nn = parseInt(document.getElementById('t-n-n').value);
+            const ne = parseInt(document.getElementById('t-n-e').value);
+            const nc = parseInt(document.getElementById('t-n-c').value);
+
+            const mp = parseInt(document.getElementById('t-m-p').value);
+            const mn = parseInt(document.getElementById('t-m-n').value);
+            const me = parseInt(document.getElementById('t-m-e').value);
+            const mc = parseInt(document.getElementById('t-m-c').value);
+
+            const neutre = document.getElementById('s3-neutre').value;
+            const fb = document.getElementById('fb-step3');
+
+            const okTab = (np === 7 && nn === 7 && ne === 7 && nc === 0 && mp === 12 && mn === 12 && me === 12 && mc === 0);
+            const okNeu = (neutre === 'neutre');
+            const okB = (bP === 5 && bE === 5);
+
+            if (okTab && okNeu && okB) {
+                fb.textContent = "🎉 Excellent ! Tableau, neutralité et schéma du Bore sont tous justes !";
+                fb.className = "text-sm font-bold text-emerald-600";
+                document.getElementById('paper-3').classList.remove('hidden');
+                completed[3] = true;
+                updateProgress();
+            } else {
+                let msgs = [];
+                if (!okTab) msgs.push("vérifie le tableau (Protons = Z, Neutrons = A − Z, Électrons = Z, Charge = 0)");
+                if (!okNeu) msgs.push("complète la phrase sur la neutralité");
+                if (!okB) msgs.push("pour le Bore (Z = 5), il faut un noyau +5 et 5 électrons (−)");
+                fb.textContent = "❌ Presque ! " + msgs.join(" • ") + ".";
+                fb.className = "text-sm font-bold text-rose-600";
+            }
+        }
+
+        /* ==================== ÉTAPE 4 : DÉFI EXPRESS + GOOGLE SHEETS ==================== */
+        const quizData = [
+            { q: "1. Quelle est la charge électrique du noyau d'un atome ?", opts: ["Positive (+)", "Négative (−)", "Nulle (0)"], ans: 0 },
+            { q: "2. Quelle est la taille approximative d'un atome ?", opts: ["10⁻³ m (1 mm)", "10⁻¹⁰ m (0,1 nm)", "10⁻¹⁵ m (1 fm)"], ans: 1 },
+            { q: "3. Si 4 atomes alignés mesurent L = 1,2 nm, quel est le diamètre d'un seul atome ?", opts: ["4,8 nm", "0,3 nm", "3,3 nm"], ans: 1 },
+            { q: "4. Combien de neutrons possède l'atome d'Oxygène ¹⁶₈O ?", opts: ["8 neutrons (16 − 8)", "16 neutrons", "24 neutrons"], ans: 0 },
+            { q: "5. Un atome a 6 protons dans son noyau. Combien a-t-il d'électrons ?", opts: ["0 électron", "6 électrons", "12 électrons"], ans: 1 }
+        ];
+
+        const qCont = document.getElementById('quizContainer');
+        quizData.forEach((item, idx) => {
+            let html = `<div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200"><p class="font-extrabold text-slate-800 mb-2">${item.q}</p><div class="grid grid-cols-1 sm:grid-cols-3 gap-2">`;
+            item.opts.forEach((o, oi) => {
+                html += `<label id="ql-${idx}-${oi}" class="flex items-center gap-2 bg-white p-2.5 rounded-lg border cursor-pointer hover:border-blue-400 font-medium">
+                    <input type="radio" name="dq-${idx}" value="${oi}"> ${o}
+                </label>`;
+            });
+            html += `</div></div>`;
+            qCont.innerHTML += html;
+        });
+
+        function checkQuiz() {
+            let score = 0;
+            quizData.forEach((item, idx) => {
+                const sel = document.querySelector(`input[name="dq-${idx}"]:checked`);
+                item.opts.forEach((_, oi) => {
+                    const lbl = document.getElementById(`ql-${idx}-${oi}`);
+                    lbl.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+                });
+                if (sel) {
+                    const chosen = parseInt(sel.value);
+                    const lbl = document.getElementById(`ql-${idx}-${chosen}`);
+                    if (chosen === item.ans) {
+                        score++;
+                        lbl.classList.add('border-emerald-500', 'bg-emerald-50');
+                    } else {
+                        lbl.classList.add('border-rose-500', 'bg-rose-50');
+                    }
+                }
+            });
+            lastQuizScore = score;
+            const box = document.getElementById('quizScoreBox');
+            box.textContent = score === 5
+                ? `🏆 Score : ${score} / 5 — Tu es prêt(e) pour le contrôle !`
+                : `Score : ${score} / 5 — Corrige les réponses en rouge pour atteindre 5 / 5 !`;
+            box.className = score === 5 ? "text-base font-extrabold text-emerald-600" : "text-base font-extrabold text-amber-600";
+
+            document.getElementById('finalScoreReport').textContent = String(score);
+            document.getElementById('btnScoreLabel').textContent = String(score);
+            document.getElementById('sendScoreCard').classList.remove('hidden');
+            document.getElementById('paper-4').classList.remove('hidden');
+
+            if (score >= 4) {
+                completed[4] = true;
+                updateProgress();
+            }
+        }
+
+        async function sendToGoogleSheet() {
+            const nom = document.getElementById('stu-nom').value.trim().toUpperCase();
+            const prenom = document.getElementById('stu-prenom').value.trim();
+            const classe = document.getElementById('stu-classe').value.trim();
+            const fb = document.getElementById('sendFeedback');
+            const btn = document.getElementById('btnSendSheet');
+
+            if (!nom || !prenom || !classe) {
+                fb.textContent = "⚠️ Merci de remplir ton Nom, ton Prénom et ta Classe avant d'envoyer.";
+                fb.className = "text-sm font-bold text-rose-600";
+                return;
+            }
+            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("COLLE_ICI")) {
+                fb.textContent = "⚠️ URL Google Apps Script non configurée dans le fichier HTML.";
+                fb.className = "text-sm font-bold text-amber-700";
+                return;
+            }
+
+            const etapesCount = Object.values(completed).filter(Boolean).length;
+            const payload = {
+                date: new Date().toLocaleString('fr-FR'),
+                nom: nom,
+                prenom: prenom,
+                classe: classe,
+                activite: "Entraînement Contrôle Atome (Ch3)",
+                etapesValidees: `${etapesCount} / 4`,
+                score: lastQuizScore,
+                total: 5
+            };
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            fb.textContent = "⏳ Envoi en cours...";
+            fb.className = "text-sm font-bold text-sky-700";
+
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                fb.textContent = "✅ Score envoyé au professeur avec succès !";
+                fb.className = "text-sm font-bold text-emerald-700";
+            } catch (err) {
+                fb.textContent = "❌ Erreur lors de l'envoi. Vérifie ta connexion et réessaie.";
+                fb.className = "text-sm font-bold text-rose-600";
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+            }
+        }
+    </script>
+</body>
+</html>
