@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aide interactive – Circuit en dérivation, Ampèremètre, Nœuds et Branches</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --red: #dc2626;
+    --green: #16a34a;
+    --blue: #0284c7;
+    --pink: #db2777;
+    --amber: #d97706;
+    --border: #e2e8f0;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.48;
+    padding: 12px;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  header h1 {
+    font-size: 1.38rem;
+    color: #0f172a;
+    margin-bottom: 3px;
+  }
+
+  header p {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  /* Onglets principaux */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .tab-btn {
+    flex: 1 1 210px;
+    padding: 11px 14px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 0.94rem;
+    font-weight: 600;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  }
+
+  .panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+
+  .panel.active { display: block; }
+
+  .svg-stage {
+    width: 100%;
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* Contrôles */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  .sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .btn {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s ease, opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    background: #e2e8f0;
+    color: var(--text);
+  }
+
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-pink { background: var(--pink); color: #fff; }
+  .btn-outline { background: #fff; border: 2px solid var(--border); }
+  .btn-outline.selected {
+    border-color: var(--primary);
+    background: #eff6ff;
+    color: var(--primary-dark);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+  }
+
+  /* Bandeau méthode 2 boucles */
+  .loop-tracker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .loop-group {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    transition: border-color 0.25s, background 0.25s;
+  }
+
+  .loop-group.active-b1 { border-color: #f59e0b; background: #fffbeb; }
+  .loop-group.active-b2 { border-color: #0284c7; background: #f0f9ff; }
+  .loop-group.complete  { border-color: #16a34a; background: #f0fdf4; }
+
+  .loop-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #334155;
+  }
+
+  .loop-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pill-step {
+    flex: 1 1 auto;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .pill-step:hover { border-color: var(--primary); }
+  .pill-step.done {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #166534;
+  }
+  .pill-step.current {
+    background: var(--primary);
+    border-color: var(--primary-dark);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+  }
+
+  .instruction-box {
+    background: #eff6ff;
+    border-left: 5px solid var(--primary);
+    padding: 11px 14px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 12px;
+    font-size: 0.94rem;
+  }
+
+  .instruction-box.loop1-box { background: #fffbeb; border-left-color: #d97706; }
+  .instruction-box.loop2-box { background: #f0f9ff; border-left-color: #0284c7; }
+  .instruction-box.done-box  { background: #f0fdf4; border-left-color: #16a34a; }
+  .instruction-box strong { color: #0f172a; }
+
+  .loop-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .tag-b1 { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .tag-b2 { background: #e0f2fe; color: #075985; border: 1px solid #0284c7; }
+  .tag-ok { background: #dcfce7; color: #166534; border: 1px solid #16a34a; }
+
+  .warning-box {
+    background: #fef3c7;
+    border-left: 5px solid var(--amber);
+    padding: 10px 14px;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.87rem;
+    color: #92400e;
+    margin-top: 8px;
+  }
+
+  .tip-box {
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 0.86rem;
+    color: #334155;
+    margin-top: 8px;
+  }
+
+  .loop-view-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+  }
+
+  /* Vocabulaire & Quiz */
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .vocab-card {
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: #fff;
+    font-size: 0.88rem;
+  }
+
+  .vocab-card h3 {
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .quiz-box {
+    margin-top: 14px;
+    padding: 14px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .quiz-box h3 { font-size: 1rem; margin-bottom: 8px; color: #0f172a; }
+  .quiz-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .quiz-feedback { margin-top: 8px; font-size: 0.9rem; font-weight: 600; min-height: 22px; }
+
+  /* Animations SVG */
+  @keyframes pulseNode {
+    0%, 100% { r: 10; opacity: 1; }
+    50% { r: 18; opacity: 0.25; }
+  }
+  .node-pulse { animation: pulseNode 1.3s infinite ease-in-out; }
+
+  @keyframes wireAppear {
+    from { stroke-dashoffset: 1000; }
+    to { stroke-dashoffset: 0; }
+  }
+  .wire-draw {
+    stroke-dasharray: 1000;
+    animation: wireAppear 0.65s ease-out forwards;
+  }
+
+  @keyframes dashFlow {
+    from { stroke-dashoffset: 28; }
+    to { stroke-dashoffset: 0; }
+  }
+  .flow-overlay {
+    fill: none;
+    stroke-dasharray: 6 22;
+    stroke-linecap: round;
+    animation: dashFlow 0.9s linear infinite;
+    pointer-events: none;
+  }
+
+  .dimmed { opacity: 0.16 !important; transition: opacity 0.25s ease; }
+  .highlighted { opacity: 1; transition: opacity 0.25s ease; }
+
+  .filter-btn.is-active {
+    outline: 3px solid #0f172a;
+    outline-offset: 1px;
+  }
+
+  @media (max-width: 680px) {
+    .loop-tracker { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.15rem; }
+    .tab-btn { font-size: 0.85rem; padding: 9px 10px; }
+    .panel { padding: 11px; }
+  }
+
+  /* ==================== STYLES DÉDIÉS ONGLET 3 (.t3-*) ==================== */
+  .t3-controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 9px;
+  }
+
+  .t3-pill {
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid var(--border);
+    background: #ffffff;
+    color: var(--text);
+    transition: all 0.18s ease;
+    touch-action: manipulation;
+  }
+
+  .t3-pill:hover {
+    transform: translateY(-1px);
+    opacity: 0.94;
+  }
+
+  .t3-pill-pink { background: var(--pink); color: #fff; border-color: var(--pink); }
+  .t3-pill-pink-out { background: #fdf2f8; color: #9d174d; border-color: var(--pink); }
+  .t3-pill-red { background: var(--red); color: #fff; border-color: var(--red); }
+  .t3-pill-green { background: var(--green); color: #fff; border-color: var(--green); }
+  .t3-pill-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .t3-pill-amber-out { background: #fffbeb; color: #92400e; border-color: var(--amber); }
+
+  .t3-pill.t3-active {
+    outline: 3px solid #0f172a;
+    outline-offset: 1px;
+  }
+
+  .t3-tool-btn {
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--text);
+    transition: all 0.18s ease;
+    touch-action: manipulation;
+  }
+
+  .t3-tool-btn:hover { background: #e2e8f0; }
+  .t3-tool-btn.t3-tool-on {
+    background: #fef2f2;
+    border-color: var(--red);
+    color: #991b1b;
+  }
+
+  .t3-hint {
+    text-align: center;
+    font-size: 0.83rem;
+    color: var(--muted);
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 6px 10px;
+    margin-bottom: 10px;
+  }
+
+  .t3-compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 740px) {
+    .t3-compare-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .t3-card {
+    background: #ffffff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .t3-card-head {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .t3-card-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .t3-card-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .t3-svg-box {
+    width: 100%;
+    background: #ffffff;
+  }
+
+  .t3-interactive {
+    cursor: pointer;
+    transition: opacity 0.2s ease, filter 0.2s ease;
+  }
+
+  .t3-dimmed {
+    opacity: 0.18 !important;
+    transition: opacity 0.2s ease;
+  }
+
+  .t3-plug-detach {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .t3-l2-detached .t3-plug-detach {
+    transform: translateY(-20px);
+  }
+
+  .t3-info-banner {
+    background: #ffffff;
+    border: 1.5px solid var(--border);
+    border-left: 5px solid #0f172a;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    transition: border-left-color 0.2s ease;
+  }
+
+  .t3-info-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .t3-info-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .t3-info-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: var(--muted);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .t3-info-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 640px) {
+    .t3-info-cols {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .t3-info-col {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 11px;
+    font-size: 0.86rem;
+  }
+
+  .t3-info-col h4 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  .t3-info-takeaway {
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 0.85rem;
+    color: #0f172a;
+  }
+
+  .t3-detach-note {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: #fff7ed;
+    border: 1px solid #fdba74;
+    color: #9a3412;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .t3-detach-note.visible { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Aide interactive : Circuit en dérivation</h1>
+  <p>Choisis l'onglet dont tu as besoin et réalise ton montage boucle par boucle, fil par fil.</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" onclick="switchTab('tab1', this)">1. Monter le circuit (Doc. 1)</button>
+  <button class="tab-btn" onclick="switchTab('tab2', this)">2. Placer l'ampèremètre (2 boucles)</button>
+  <button class="tab-btn" onclick="switchTab('tab3', this)">3. Nœuds &amp; Branches (Doc. 2)</button>
+</nav>
+
+<!-- ==================== ONGLET 1 : MONTAGE EN BIAIS PAS A PAS ==================== -->
+<section id="tab1" class="panel active">
+  <div class="loop-tracker" id="loopTracker1"></div>
+  <div class="instruction-box" id="stepInstruction1"></div>
+
+  <div class="controls">
+    <button class="btn" id="btnPrev1" onclick="changeStep1(-1)">⬅ Fil précédent</button>
+    <button class="btn btn-primary" id="btnNext1" onclick="changeStep1(1)">Fil suivant ➡</button>
+    <button class="btn btn-outline" onclick="setStep1(0)">🔄 Recommencer</button>
+  </div>
+
+  <div class="svg-stage">
+    <svg viewBox="0 0 840 425" id="svgBuild">
+      <!-- Définitions dédiées uniquement à l'onglet 1 -->
+      <defs>
+        <filter id="shadowSoft1" x="-15%" y="-15%" width="140%" height="140%">
+          <feDropShadow dx="4" dy="8" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.22"/>
+        </filter>
+        <filter id="wireShadow1" x="-10%" y="-10%" width="130%" height="130%">
+          <feDropShadow dx="1.5" dy="4" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.25"/>
+        </filter>
+        <radialGradient id="bulbGlowWeak1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef9c3"/>
+          <stop offset="50%" stop-color="#facc15" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="bulbGlowStrong1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="40%" stop-color="#fde047" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="genTop1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#475569"/>
+          <stop offset="100%" stop-color="#1e293b"/>
+        </linearGradient>
+        <linearGradient id="genFront1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#334155"/>
+          <stop offset="100%" stop-color="#0f172a"/>
+        </linearGradient>
+        <linearGradient id="tableGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f8fafc"/>
+          <stop offset="100%" stop-color="#e2e8f0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Paillasse -->
+      <rect width="840" height="425" fill="url(#tableGrad1)"/>
+      <line x1="0" y1="382" x2="840" y2="382" stroke="#cbd5e1" stroke-width="2"/>
+
+      <!-- Générateur 6 V en perspective 3/4 (gauche) -->
+      <g filter="url(#shadowSoft1)">
+        <polygon points="44,126 148,74 282,126 178,178" fill="url(#genTop1)" stroke="#0f172a" stroke-width="2"/>
+        <g stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" opacity="0.5">
+          <line x1="86" y1="118" x2="128" y2="97"/>
+          <line x1="104" y1="125" x2="146" y2="104"/>
+          <line x1="122" y1="132" x2="164" y2="111"/>
+          <line x1="140" y1="139" x2="182" y2="118"/>
+        </g>
+        <polygon points="44,126 178,178 178,274 44,218" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+        <polygon points="178,178 282,126 282,222 178,274" fill="url(#genFront1)" stroke="#0f172a" stroke-width="2"/>
+
+        <text x="230" y="160" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle" transform="skewY(-26) translate(0, 114)">6 V =</text>
+        <ellipse cx="212" cy="198" rx="11" ry="14" fill="#475569" stroke="#94a3b8" stroke-width="1.8"/>
+        <line x1="212" y1="198" x2="220" y2="188" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Voyant ON/OFF -->
+        <circle id="genLed1" cx="264" cy="152" r="5" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/>
+
+        <!-- Borne + (rouge) : (252, 188) -->
+        <ellipse cx="252" cy="188" rx="9" ry="11" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+        <text x="252" y="192" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">+</text>
+
+        <!-- Borne - (noire) : (224, 232) -->
+        <ellipse cx="224" cy="232" rx="9" ry="11" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+        <text x="224" y="236" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">−</text>
+      </g>
+
+      <!-- Support lampe L1 en biais (milieu) -->
+      <g filter="url(#shadowSoft1)">
+        <polygon points="340,262 440,196 544,244 444,312" fill="#1e293b"/>
+        <polygon points="340,262 444,312 444,328 340,278" fill="#0f172a"/>
+        <polygon points="444,312 544,244 544,260 444,328" fill="#334155"/>
+        <polygon points="342,255 440,190 542,237 444,304" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+        <line x1="398" y1="260" x2="486" y2="224" stroke="#cbd5e1" stroke-width="2"/>
+        <circle id="glowIsoL1" cx="442" cy="232" r="36" fill="url(#bulbGlowWeak1)" opacity="0"/>
+        <ellipse cx="442" cy="246" rx="14" ry="9" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+        <circle id="bulbIsoL1" cx="442" cy="232" r="14" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+        <path d="M 437 234 Q 442 224 447 234" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+
+        <!-- Bornes L1 : rouge (486, 224), noire (398, 260) -->
+        <ellipse cx="486" cy="224" rx="8.5" ry="5.5" fill="#dc2626" stroke="#1e293b" stroke-width="1.8"/>
+        <ellipse cx="398" cy="260" rx="8.5" ry="5.5" fill="#0f172a" stroke="#1e293b" stroke-width="1.8"/>
+
+        <text x="412" y="352" fill="#0f172a" font-size="20" font-weight="bold" text-anchor="middle">L<tspan dy="4" font-size="14">1</tspan></text>
+        <text x="412" y="372" fill="#64748b" font-size="13" text-anchor="middle">(6 V – 0,1 A)</text>
+      </g>
+
+      <!-- Support lampe L2 en biais (droite) -->
+      <g filter="url(#shadowSoft1)">
+        <polygon points="566,288 666,222 770,270 670,338" fill="#1e293b"/>
+        <polygon points="566,288 670,338 670,354 566,304" fill="#0f172a"/>
+        <polygon points="670,338 770,270 770,286 670,354" fill="#334155"/>
+        <polygon points="568,281 666,216 768,263 670,330" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+        <line x1="624" y1="286" x2="712" y2="250" stroke="#cbd5e1" stroke-width="2"/>
+        <circle id="glowIsoL2" cx="668" cy="258" r="48" fill="url(#bulbGlowStrong1)" opacity="0"/>
+        <ellipse cx="668" cy="272" rx="14" ry="9" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+        <circle id="bulbIsoL2" cx="668" cy="258" r="14" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+        <path d="M 663 260 Q 668 250 673 260" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+
+        <!-- Bornes L2 : rouge (712, 250), noire (624, 286) -->
+        <ellipse cx="712" cy="250" rx="8.5" ry="5.5" fill="#dc2626" stroke="#1e293b" stroke-width="1.8"/>
+        <ellipse cx="624" cy="286" rx="8.5" ry="5.5" fill="#0f172a" stroke="#1e293b" stroke-width="1.8"/>
+
+        <text x="638" y="378" fill="#0f172a" font-size="20" font-weight="bold" text-anchor="middle">L<tspan dy="4" font-size="14">2</tspan></text>
+        <text x="638" y="398" fill="#64748b" font-size="13" text-anchor="middle">(6 V – 0,35 A)</text>
+      </g>
+
+      <!-- Couches dynamiques -->
+      <g id="plugsIso1"></g>
+      <g id="wiresIso1" filter="url(#wireShadow1)"></g>
+      <g id="badgesIso1"></g>
+
+      <!-- Mise en évidence des 2 nœuds à l'étape finale -->
+      <g id="nodesIso1" opacity="0">
+        <circle cx="486" cy="200" r="14" fill="none" stroke="#db2777" stroke-width="3.5" class="node-pulse"/>
+        <circle cx="398" cy="236" r="14" fill="none" stroke="#db2777" stroke-width="3.5" class="node-pulse"/>
+        <rect x="440" y="16" width="355" height="52" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+        <text x="617" y="37" fill="#9d174d" font-size="14" font-weight="bold" text-anchor="middle">2 fiches empilées sur chaque borne de L₁</text>
+        <text x="617" y="56" fill="#9d174d" font-size="13" text-anchor="middle">= ce sont les 2 NŒUDS du circuit !</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="warning-box">
+    <strong>Méthode infaillible :</strong> Réalise toujours la <strong>1<sup>re</sup> boucle</strong> (Générateur + L<sub>1</sub>) en partant de la borne <strong>+</strong>, vérifie que L<sub>1</sub> brille, puis ajoute la <strong>2<sup>e</sup> boucle</strong> en empilant les 2 fiches de L<sub>2</sub> sur celles de L<sub>1</sub>.
+  </div>
+</section>
+
+<!-- ==================== ONGLET 2 : AMPÈREMÈTRE — MÉTHODE 2 BOUCLES FIL PAR FIL ==================== -->
+<section id="tab2" class="panel">
+  <div class="sub-tabs">
+    <button class="btn btn-outline selected" id="ampBtnG" onclick="selectAmpMode('G')">Mesurer I<sub>G</sub> (Branche principale)</button>
+    <button class="btn btn-outline" id="ampBtn1" onclick="selectAmpMode('1')">Mesurer I<sub>1</sub> (Branche de L<sub>1</sub>)</button>
+    <button class="btn btn-outline" id="ampBtn2" onclick="selectAmpMode('2')">Mesurer I<sub>2</sub> (Branche de L<sub>2</sub>)</button>
+  </div>
+
+  <!-- Bandeau cliquable Boucle 1 / Boucle 2 -->
+  <div class="loop-tracker" id="loopTracker2"></div>
+  <div class="instruction-box" id="stepInstruction2"></div>
+
+  <div class="controls">
+    <button class="btn" id="btnPrev2" onclick="changeStep2(-1)">⬅ Fil précédent</button>
+    <button class="btn btn-primary" id="btnNext2" onclick="changeStep2(1)">Fil suivant ➡</button>
+    <button class="btn btn-outline" onclick="setStep2(0)">🔄 Recommencer</button>
+  </div>
+
+  <div class="loop-view-bar" id="loopViewBar" style="display:none;">
+    <span><strong>Mettre en évidence :</strong></span>
+    <button class="btn btn-outline selected" id="viewBoth" onclick="setLoopFilter('all')" style="padding:5px 10px; font-size:0.82rem;">Tout le circuit</button>
+    <button class="btn btn-outline" id="viewB1" onclick="setLoopFilter('b1')" style="padding:5px 10px; font-size:0.82rem; border-color:#f59e0b;">Boucle 1 seule</button>
+    <button class="btn btn-outline" id="viewB2" onclick="setLoopFilter('b2')" style="padding:5px 10px; font-size:0.82rem; border-color:#0284c7;">Boucle 2 seule</button>
+  </div>
+
+  <div class="svg-stage">
+    <svg viewBox="0 0 840 460" id="svgAmp">
+      <!-- Définitions 100% indépendantes pour l'onglet 2 -->
+      <defs>
+        <filter id="shadowSoft2" x="-15%" y="-15%" width="140%" height="140%">
+          <feDropShadow dx="4" dy="8" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.20"/>
+        </filter>
+        <filter id="wireShadow2" x="-10%" y="-10%" width="130%" height="130%">
+          <feDropShadow dx="1.5" dy="3.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.22"/>
+        </filter>
+        <radialGradient id="bulbGlowWeak2" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef9c3"/>
+          <stop offset="50%" stop-color="#facc15" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="bulbGlowStrong2" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="40%" stop-color="#fde047" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="genAmpGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#475569"/>
+          <stop offset="100%" stop-color="#1e293b"/>
+        </linearGradient>
+        <linearGradient id="tableGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f8fafc"/>
+          <stop offset="100%" stop-color="#e2e8f0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Paillasse -->
+      <rect width="840" height="460" fill="url(#tableGrad2)"/>
+
+      <!-- Mini-schéma normalisé synchronisé (haut gauche) -->
+      <g id="miniSchemaLayer"></g>
+
+      <!-- Générateur 6 V (haut centre) -->
+      <g transform="translate(325, 16)" filter="url(#shadowSoft2)">
+        <path d="M 14 0 L 176 0 L 190 22 L 0 22 Z" fill="#475569" stroke="#1e293b" stroke-width="2"/>
+        <rect x="0" y="22" width="190" height="68" rx="10" fill="url(#genAmpGrad2)" stroke="#0f172a" stroke-width="2.5"/>
+        <text x="95" y="42" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">GÉNÉRATEUR 6 V</text>
+        <circle id="ampGenLed" cx="168" cy="38" r="4.8" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/>
+        <text id="ampGenState" x="158" y="42" fill="#cbd5e1" font-size="9" font-weight="bold" text-anchor="end">OFF</text>
+        <circle cx="95" cy="65" r="10.5" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="95" y1="65" x2="101" y2="58" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="27" y="80" fill="#e2e8f0" font-size="16" font-weight="bold" text-anchor="middle">−</text>
+        <text x="163" y="80" fill="#fca5a5" font-size="16" font-weight="bold" text-anchor="middle">+</text>
+        <!-- Borne - : (372, 92) | Borne + : (468, 92) -->
+        <circle cx="47" cy="76" r="9" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+        <circle cx="143" cy="76" r="9" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+      </g>
+
+      <!-- Support lampe L1 en biais (gauche) -->
+      <g filter="url(#shadowSoft2)">
+        <polygon points="84,264 166,204 252,240 170,300" fill="#1e293b"/>
+        <polygon points="84,264 170,300 170,314 84,278" fill="#0f172a"/>
+        <polygon points="170,300 252,240 252,254 170,314" fill="#334155"/>
+        <polygon points="86,258 166,198 250,234 170,294" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+        <line x1="120" y1="260" x2="216" y2="240" stroke="#cbd5e1" stroke-width="2"/>
+        <circle id="ampGlowL1" cx="168" cy="240" r="32" fill="url(#bulbGlowWeak2)" opacity="0"/>
+        <ellipse cx="168" cy="252" rx="13" ry="8" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+        <circle id="ampBulbL1" cx="168" cy="240" r="13" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+        <!-- Bornes L1 : gauche (120, 260), droite (216, 240) -->
+        <ellipse cx="120" cy="260" rx="8.5" ry="5.5" fill="#0f172a" stroke="#1e293b" stroke-width="1.8"/>
+        <ellipse cx="216" cy="240" rx="8.5" ry="5.5" fill="#dc2626" stroke="#1e293b" stroke-width="1.8"/>
+        <text x="200" y="322" fill="#0f172a" font-size="18" font-weight="bold" text-anchor="middle">L<tspan dy="3" font-size="12">1</tspan><tspan dy="-3" font-size="11.5" fill="#64748b"> (0,1 A)</tspan></text>
+      </g>
+
+      <!-- Support lampe L2 en biais (bas droite) -->
+      <g filter="url(#shadowSoft2)">
+        <polygon points="439,380 521,320 607,356 525,416" fill="#1e293b"/>
+        <polygon points="439,380 525,416 525,430 439,394" fill="#0f172a"/>
+        <polygon points="525,416 607,356 607,370 525,430" fill="#334155"/>
+        <polygon points="441,374 521,314 605,350 525,410" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+        <line x1="475" y1="376" x2="571" y2="356" stroke="#cbd5e1" stroke-width="2"/>
+        <circle id="ampGlowL2" cx="523" cy="356" r="40" fill="url(#bulbGlowStrong2)" opacity="0"/>
+        <ellipse cx="523" cy="368" rx="13" ry="8" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+        <circle id="ampBulbL2" cx="523" cy="356" r="13" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+        <!-- Bornes L2 : gauche (475, 376), droite (571, 356) -->
+        <ellipse cx="475" cy="376" rx="8.5" ry="5.5" fill="#0f172a" stroke="#1e293b" stroke-width="1.8"/>
+        <ellipse cx="571" cy="356" rx="8.5" ry="5.5" fill="#dc2626" stroke="#1e293b" stroke-width="1.8"/>
+        <text x="524" y="438" fill="#0f172a" font-size="18" font-weight="bold" text-anchor="middle">L<tspan dy="3" font-size="12">2</tspan><tspan dy="-3" font-size="11.5" fill="#64748b"> (0,35 A)</tspan></text>
+      </g>
+
+      <!-- Ampèremètre + couches dynamiques -->
+      <g id="ampMeterLayer" filter="url(#shadowSoft2)"></g>
+      <g id="ampPlugsLayer"></g>
+      <g id="ampWiresB1" filter="url(#wireShadow2)"></g>
+      <g id="ampWiresB2" filter="url(#wireShadow2)"></g>
+      <g id="ampFlowLayer"></g>
+      <g id="ampBadgesLayer"></g>
+      <g id="ampNodeHintLayer"></g>
+    </svg>
+  </div>
+
+  <div class="tip-box">
+    <strong>Récapitulatif de la méthode en 2 boucles (en partant toujours de la borne +) :</strong><br>
+    • <strong>Mesurer I<sub>G</sub> :</strong> Boucle 1 = <strong>+ → 10 A → COM → L<sub>1</sub> → −</strong>, puis Boucle 2 = L<sub>2</sub> branchée <strong>après A (sur COM)</strong> et sur L<sub>1</sub>(−).<br>
+    • <strong>Mesurer I<sub>1</sub> :</strong> Boucle 1 = <strong>+ → 10 A → COM → L<sub>1</sub> → −</strong>, puis Boucle 2 = L<sub>2</sub> branchée <strong>avant A (sur 10 A)</strong> et sur L<sub>1</sub>(−).<br>
+    • <strong>Mesurer I<sub>2</sub> :</strong> Boucle 1 = <strong>+ → L<sub>1</sub> → −</strong> (sans l'ampèremètre), puis Boucle 2 = <strong>L<sub>1</sub>(+) → 10 A → COM → L<sub>2</sub> → L<sub>1</sub>(−)</strong>.
+  </div>
+
+  <div class="warning-box">
+    <strong>Règles de sécurité :</strong> Éteins toujours le générateur avant de déplacer un fil. Le courant venant de la borne <strong>+</strong> entre toujours par <strong>10 A</strong> et sort par <strong>COM</strong>.
+  </div>
+</section>
+
+<!-- ==================== ONGLET 3 : NŒUDS & BRANCHES (DOC. 2) ==================== -->
+<section id="tab3" class="panel">
+  <!-- Rangée 1 : boutons-pilules synchronisés -->
+  <div class="t3-controls-row" id="t3PillsRow">
+    <button type="button" class="t3-pill t3-active" data-t3-btn="all" onclick="t3SelectPart('all')">Tout voir</button>
+    <button type="button" class="t3-pill t3-pill-pink" data-t3-btn="nodes" onclick="t3SelectPart('nodes')">Les 2 nœuds (A &amp; B)</button>
+    <button type="button" class="t3-pill t3-pill-pink-out" data-t3-btn="nodeA" onclick="t3SelectPart('nodeA')">Nœud A (+)</button>
+    <button type="button" class="t3-pill t3-pill-pink-out" data-t3-btn="nodeB" onclick="t3SelectPart('nodeB')">Nœud B (−)</button>
+    <button type="button" class="t3-pill t3-pill-red" data-t3-btn="main" onclick="t3SelectPart('main')">Branche principale (G)</button>
+    <button type="button" class="t3-pill t3-pill-green" data-t3-btn="b1" onclick="t3SelectPart('b1')">Branche dérivée 1 (L<sub>1</sub>)</button>
+    <button type="button" class="t3-pill t3-pill-blue" data-t3-btn="b2" onclick="t3SelectPart('b2')">Branche dérivée 2 (L<sub>2</sub>)</button>
+    <button type="button" class="t3-pill t3-pill-amber-out" data-t3-btn="corners" onclick="t3SelectPart('corners')">Piège : coins à 90°</button>
+  </div>
+
+  <!-- Rangée 2 : outils complémentaires compacts -->
+  <div class="t3-controls-row">
+    <button type="button" class="t3-tool-btn" id="btnFlowT3" onclick="t3ToggleFlow()">⏸ Pause courant</button>
+    <button type="button" class="t3-tool-btn" id="btnDetachL1T3" onclick="t3ToggleDetach('L1')">🔌 Tester : débrancher L<sub>1</sub></button>
+    <button type="button" class="t3-tool-btn" id="btnDetachL2T3" onclick="t3ToggleDetach('L2')">🔌 Tester : débrancher L<sub>2</sub></button>
+  </div>
+
+  <div class="t3-hint">
+    💡 Survole ou clique/touche directement un <strong>nœud</strong>, une <strong>branche</strong> ou un <strong>coin à 90°</strong> sur l'un des deux dessins pour voir sa correspondance exacte.
+  </div>
+
+  <!-- Bloc côte à côte synchronisé -->
+  <div class="t3-compare-grid" id="t3CompareGrid">
+
+    <!-- SVG GAUCHE : MONTAGE RÉEL (PAILLASSE) -->
+    <div class="t3-card">
+      <div class="t3-card-head">
+        <span class="t3-card-title">Montage réel (paillasse)</span>
+        <span class="t3-card-sub">Fiches empilées sur L<sub>1</sub></span>
+      </div>
+      <div class="t3-svg-box">
+        <svg viewBox="0 0 470 330" id="svgRealT3" role="img" aria-label="Montage réel en dérivation avec générateur 6 V et lampes L1 et L2">
+          <defs>
+            <filter id="shadowSoft3" x="-15%" y="-15%" width="140%" height="140%">
+              <feDropShadow dx="3" dy="6" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.20"/>
+            </filter>
+            <filter id="wireShadow3" x="-10%" y="-10%" width="130%" height="130%">
+              <feDropShadow dx="1" dy="3" stdDeviation="1.8" flood-color="#0f172a" flood-opacity="0.22"/>
+            </filter>
+            <radialGradient id="bulbGlowWeak3" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef9c3"/>
+              <stop offset="50%" stop-color="#facc15" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="bulbGlowStrong3" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="40%" stop-color="#fde047" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="genTop3" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+            <linearGradient id="genFront3" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#334155"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <linearGradient id="tableGrad3" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Paillasse -->
+          <rect width="470" height="330" fill="url(#tableGrad3)"/>
+          <line x1="0" y1="296" x2="470" y2="296" stroke="#cbd5e1" stroke-width="1.5"/>
+
+          <!-- BRANCHE PRINCIPALE (Générateur 6 V + fils rouges jusqu'aux nœuds A et B) -->
+          <g class="t3-part t3-interactive" data-part="main">
+            <!-- Générateur 6 V en 3/4 -->
+            <g filter="url(#shadowSoft3)">
+              <polygon points="18,92 84,58 164,92 98,126" fill="url(#genTop3)" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="18,92 98,126 98,196 18,160" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+              <polygon points="98,126 164,92 164,162 98,196" fill="url(#genFront3)" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="131" y="114" fill="#38bdf8" font-size="10.5" font-weight="bold" text-anchor="middle" transform="skewY(-26) translate(0, 66)">6 V =</text>
+              <circle cx="152" cy="110" r="3.8" fill="#22c55e" stroke="#cbd5e1" stroke-width="1"/>
+              <!-- Borne + (145, 134) -->
+              <ellipse cx="145" cy="134" rx="7" ry="8.5" fill="#dc2626" stroke="#fff" stroke-width="1.6"/>
+              <text x="145" y="138" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">+</text>
+              <!-- Borne - (124, 166) -->
+              <ellipse cx="124" cy="166" rx="7" ry="8.5" fill="#0f172a" stroke="#fff" stroke-width="1.6"/>
+              <text x="124" y="170" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">−</text>
+            </g>
+
+            <!-- Fiches sur le générateur -->
+            <g transform="translate(145, 134) rotate(22)">
+              <rect x="0" y="-4" width="14" height="8" rx="2.2" fill="#dc2626" stroke="#0f172a" stroke-width="1.1"/>
+            </g>
+            <g transform="translate(124, 166) rotate(22)">
+              <rect x="0" y="-4" width="14" height="8" rx="2.2" fill="#dc2626" stroke="#0f172a" stroke-width="1.1"/>
+            </g>
+
+            <!-- Fils rouges branche principale -->
+            <g filter="url(#wireShadow3)">
+              <!-- + vers Nœud A (borne droite L1 : 274, 168) -->
+              <path id="t3RealPathMainA" d="M 158 139 C 194 115, 224 44, 274 150" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+              <!-- Nœud B (borne gauche L1 : 216, 192) vers - (avec léger tireté sombre de retour) -->
+              <path id="t3RealPathMainB" d="M 216 174 C 186 210, 158 212, 137 171" fill="none" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+              <path d="M 216 174 C 186 210, 158 212, 137 171" fill="none" stroke="#7f1d1d" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>
+            </g>
+
+            <!-- Zones de clic larges -->
+            <path d="M 158 139 C 194 115, 224 44, 274 150" fill="none" stroke="transparent" stroke-width="20"/>
+            <path d="M 216 174 C 186 210, 158 212, 137 171" fill="none" stroke="transparent" stroke-width="20"/>
+          </g>
+
+          <!-- BRANCHE DÉRIVÉE 1 (Support L1 + piste conductrice verte + ampoule L1) -->
+          <g class="t3-part t3-interactive" data-part="b1" id="t3RealB1Grp">
+            <g filter="url(#shadowSoft3)">
+              <polygon points="178,194 244,150 312,182 246,226" fill="#1e293b"/>
+              <polygon points="178,194 246,226 246,238 178,206" fill="#0f172a"/>
+              <polygon points="246,226 312,182 312,194 246,238" fill="#334155"/>
+              <polygon points="180,189 244,146 310,177 246,221" fill="#ffffff" stroke="#16a34a" stroke-width="2.2"/>
+              <!-- Piste conductrice verte entre les deux bornes de L1 -->
+              <line x1="216" y1="192" x2="274" y2="168" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round"/>
+              <!-- Halo + Ampoule L1 -->
+              <circle id="t3RealGlowL1" cx="245" cy="172" r="28" fill="url(#bulbGlowWeak3)" opacity="0.9"/>
+              <ellipse cx="245" cy="183" rx="11" ry="7" fill="#94a3b8" stroke="#475569" stroke-width="1.3"/>
+              <circle id="t3RealBulbL1" cx="245" cy="172" r="11.5" fill="#fde047" stroke="#64748b" stroke-width="1.6"/>
+              <path d="M 241 174 Q 245 166 249 174" fill="none" stroke="#92400e" stroke-width="1.5"/>
+              <!-- Étiquette L1 -->
+              <text x="234" y="256" fill="#15803d" font-size="16" font-weight="bold" text-anchor="middle">L<tspan dy="3" font-size="11">1</tspan></text>
+              <text x="234" y="271" fill="#64748b" font-size="10.5" text-anchor="middle">(6 V – 0,1 A)</text>
+              <!-- Étiquette L1 dévissée -->
+              <g id="t3RealL1OffTag" style="display:none;">
+                <rect x="200" y="132" width="90" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
+                <text x="245" y="146" fill="#b91c1c" font-size="10.5" font-weight="bold" text-anchor="middle">L₁ dévissée</text>
+              </g>
+            </g>
+            <!-- Zone de clic -->
+            <circle cx="245" cy="180" r="24" fill="transparent"/>
+          </g>
+
+          <!-- BRANCHE DÉRIVÉE 2 (Fils bleus empilés + support et ampoule L2) -->
+          <g class="t3-part t3-interactive" data-part="b2" id="t3RealB2Grp">
+            <!-- Support L2 -->
+            <g filter="url(#shadowSoft3)">
+              <polygon points="324,218 390,174 458,206 392,250" fill="#1e293b"/>
+              <polygon points="324,218 392,250 392,262 324,230" fill="#0f172a"/>
+              <polygon points="392,250 458,206 458,218 392,262" fill="#334155"/>
+              <polygon points="326,213 390,170 456,201 392,245" fill="#ffffff" stroke="#0284c7" stroke-width="2.2"/>
+              <line x1="362" y1="216" x2="420" y2="192" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+              <circle id="t3RealGlowL2" cx="391" cy="196" r="34" fill="url(#bulbGlowStrong3)" opacity="1"/>
+              <ellipse cx="391" cy="207" rx="11" ry="7" fill="#94a3b8" stroke="#475569" stroke-width="1.3"/>
+              <circle id="t3RealBulbL2" cx="391" cy="196" r="11.5" fill="#fef08a" stroke="#64748b" stroke-width="1.6"/>
+              <path d="M 387 198 Q 391 190 395 198" fill="none" stroke="#92400e" stroke-width="1.5"/>
+              <!-- Bornes L2 -->
+              <ellipse cx="420" cy="192" rx="7" ry="4.5" fill="#0284c7" stroke="#0f172a" stroke-width="1.4"/>
+              <ellipse cx="362" cy="216" rx="7" ry="4.5" fill="#0284c7" stroke="#0f172a" stroke-width="1.4"/>
+              <text x="380" y="280" fill="#0369a1" font-size="16" font-weight="bold" text-anchor="middle">L<tspan dy="3" font-size="11">2</tspan></text>
+              <text x="380" y="295" fill="#64748b" font-size="10.5" text-anchor="middle">(6 V – 0,35 A)</text>
+            </g>
+
+            <!-- Fiches sur L2 (la fiche droite se soulève si L2 débranchée) -->
+            <g class="t3-plug-detach">
+              <g transform="translate(420, 192)">
+                <rect x="-2" y="-4" width="4" height="5" fill="#cbd5e1" stroke="#475569" stroke-width="0.8"/>
+                <rect x="-4.8" y="-18" width="9.6" height="15" rx="2.2" fill="#0284c7" stroke="#0f172a" stroke-width="1.1"/>
+              </g>
+            </g>
+            <g transform="translate(362, 216)">
+              <rect x="-2" y="-4" width="4" height="5" fill="#cbd5e1" stroke="#475569" stroke-width="0.8"/>
+              <rect x="-4.8" y="-18" width="9.6" height="15" rx="2.2" fill="#0284c7" stroke="#0f172a" stroke-width="1.1"/>
+            </g>
+
+            <!-- Fils bleus branche dérivée 2 -->
+            <g filter="url(#wireShadow3)">
+              <path id="t3RealPathB2Top" d="M 274 132 C 312 62, 398 76, 420 174" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+              <path id="t3RealPathB2Bot" d="M 362 198 C 320 156, 256 122, 216 156" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+            </g>
+
+            <!-- Étiquette L2 débranchée -->
+            <g id="t3RealL2OffTag" style="display:none;">
+              <rect x="350" y="138" width="106" height="20" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3"/>
+              <text x="403" y="152" fill="#b91c1c" font-size="10.5" font-weight="bold" text-anchor="middle">Fiche débranchée</text>
+            </g>
+
+            <!-- Zones de clic larges -->
+            <path d="M 274 132 C 312 62, 398 76, 420 174" fill="none" stroke="transparent" stroke-width="20"/>
+            <path d="M 362 198 C 320 156, 256 122, 216 156" fill="none" stroke="transparent" stroke-width="20"/>
+            <circle cx="391" cy="204" r="26" fill="transparent"/>
+          </g>
+
+          <!-- NŒUD A (+) : Empilement de 2 fiches sur la borne droite de L1 -->
+          <g class="t3-part t3-interactive" data-part="nodeA">
+            <ellipse cx="274" cy="168" rx="7" ry="4.5" fill="#dc2626" stroke="#0f172a" stroke-width="1.4"/>
+            <!-- Fiche inférieure (rouge, branche principale) -->
+            <g transform="translate(274, 168)">
+              <rect x="-4.8" y="-18" width="9.6" height="15" rx="2.2" fill="#dc2626" stroke="#0f172a" stroke-width="1.1"/>
+            </g>
+            <!-- Fiche supérieure (bleue, empilée, branche L2) -->
+            <g transform="translate(274, 150)">
+              <rect x="-4.8" y="-18" width="9.6" height="15" rx="2.2" fill="#0284c7" stroke="#0f172a" stroke-width="1.1"/>
+            </g>
+            <!-- Halo pulsant rose -->
+            <circle id="t3RealPulseA" cx="274" cy="152" r="14" fill="none" stroke="#db2777" stroke-width="3" class="node-pulse"/>
+            <!-- Badge A -->
+            <circle cx="298" cy="134" r="11" fill="#db2777" stroke="#ffffff" stroke-width="2"/>
+            <text x="298" y="138" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">A</text>
+            <!-- Grande zone de clic -->
+            <circle cx="278" cy="150" r="25" fill="transparent"/>
+          </g>
+
+          <!-- NŒUD B (−) : Empilement de 2 fiches sur la borne gauche de L1 -->
+          <g class="t3-part t3-interactive" data-part="nodeB">
+            <ellipse cx="216" cy="192" rx="7" ry="4.5" fill="#0f172a" stroke="#0f172a" stroke-width="1.4"/>
+            <!-- Fiche inférieure (rouge retour, branche principale) -->
+            <g transform="translate(216, 192)">
+              <rect x="-4.8" y="-18" width="9.6" height="15" rx="2.2" fill="#dc2626" stroke="#0f172a" stroke-width="1.1"/>
+            </g>
+            <!-- Fiche supérieure (bleue, empilée, branche L2) -->
+            <g transform="translate(216, 174)">
+              <rect x="-4.8" y="-18" width="9.6" height="15" rx="2.2" fill="#0284c7" stroke="#0f172a" stroke-width="1.1"/>
+            </g>
+            <!-- Halo pulsant rose -->
+            <circle id="t3RealPulseB" cx="216" cy="176" r="14" fill="none" stroke="#db2777" stroke-width="3" class="node-pulse"/>
+            <!-- Badge B -->
+            <circle cx="192" cy="158" r="11" fill="#db2777" stroke="#ffffff" stroke-width="2"/>
+            <text x="192" y="162" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">B</text>
+            <!-- Grande zone de clic -->
+            <circle cx="212" cy="174" r="25" fill="transparent"/>
+          </g>
+
+          <!-- COINS À 90° (sur le montage réel : simples courbes continues de fil) -->
+          <g class="t3-part" data-part="corners" id="t3RealCorners" style="display:none; pointer-events:none;">
+            <circle cx="212" cy="94" r="13" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <circle cx="168" cy="198" r="13" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <circle cx="352" cy="96" r="13" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <circle cx="294" cy="148" r="13" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <rect x="14" y="12" width="212" height="26" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <text x="120" y="29" fill="#92400e" font-size="11.5" font-weight="bold" text-anchor="middle">Ici : simples courbes de fil continu !</text>
+          </g>
+
+          <!-- Particules de courant (montage réel) -->
+          <g id="t3ParticlesReal" style="pointer-events:none;"></g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- SVG DROIT : SCHÉMA NORMALISÉ (DOC. 2) -->
+    <div class="t3-card">
+      <div class="t3-card-head">
+        <span class="t3-card-title">Schéma normalisé (Doc. 2)</span>
+        <span class="t3-card-sub">Intersections en T &amp; angles à 90°</span>
+      </div>
+      <div class="t3-svg-box">
+        <svg viewBox="0 0 470 330" id="svgSchemaT3" role="img" aria-label="Schéma normalisé du circuit en dérivation avec nœuds A et B">
+          <rect width="470" height="330" fill="#ffffff"/>
+
+          <!-- BRANCHE PRINCIPALE (rouge) -->
+          <g class="t3-part t3-interactive" data-part="main">
+            <polyline points="75,165 75,55 156,55" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linejoin="round"/>
+            <line x1="204" y1="55" x2="276" y2="55" stroke="#dc2626" stroke-width="4.5"/>
+            <polyline points="324,55 395,55 395,165" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linejoin="round"/>
+
+            <!-- Générateur G -->
+            <circle cx="180" cy="55" r="24" fill="#fb923c" stroke="#9a3412" stroke-width="2.6"/>
+            <text x="180" y="62" fill="#0f172a" font-size="19" font-weight="bold" text-anchor="middle">G</text>
+            <text x="145" y="44" fill="#0f172a" font-size="17" font-weight="bold">−</text>
+            <text x="210" y="44" fill="#dc2626" font-size="17" font-weight="bold">+</text>
+
+            <!-- Ampèremètre A (IG) -->
+            <circle cx="300" cy="55" r="24" fill="#f9a8d4" stroke="#9d174d" stroke-width="2.6"/>
+            <text x="300" y="62" fill="#0f172a" font-size="19" font-weight="bold" text-anchor="middle">A</text>
+            <text x="240" y="40" fill="#dc2626" font-size="14" font-weight="bold" text-anchor="middle">I<tspan dy="3" font-size="10">G</tspan></text>
+
+            <!-- Zones de clic larges -->
+            <polyline points="75,142 75,55 395,55 395,142" fill="none" stroke="transparent" stroke-width="22"/>
+          </g>
+
+          <!-- BRANCHE DÉRIVÉE 1 (vert - L1) -->
+          <g class="t3-part t3-interactive" data-part="b1">
+            <!-- Fil continu (fermé) -->
+            <g id="t3SchemaL1Closed">
+              <line x1="75" y1="165" x2="156" y2="165" stroke="#16a34a" stroke-width="4.5"/>
+              <line x1="204" y1="165" x2="276" y2="165" stroke="#16a34a" stroke-width="4.5"/>
+              <line x1="324" y1="165" x2="395" y2="165" stroke="#16a34a" stroke-width="4.5"/>
+            </g>
+            <!-- Fil coupé (ouvert si L1 débranchée) -->
+            <g id="t3SchemaL1Open" style="display:none;">
+              <line x1="75" y1="165" x2="104" y2="165" stroke="#16a34a" stroke-width="4.5"/>
+              <line x1="132" y1="165" x2="156" y2="165" stroke="#16a34a" stroke-width="4.5"/>
+              <line x1="104" y1="165" x2="130" y2="151" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="104" cy="165" r="3.5" fill="#dc2626"/>
+              <circle cx="132" cy="165" r="3.5" fill="#dc2626"/>
+              <line x1="204" y1="165" x2="276" y2="165" stroke="#16a34a" stroke-width="4.5"/>
+              <line x1="324" y1="165" x2="395" y2="165" stroke="#16a34a" stroke-width="4.5"/>
+            </g>
+
+            <!-- Lampe L1 -->
+            <circle id="t3SchemaBulbL1" cx="180" cy="165" r="22" fill="#fef08a" stroke="#a16207" stroke-width="2.5"/>
+            <line x1="165" y1="150" x2="195" y2="180" stroke="#a16207" stroke-width="2.2"/>
+            <line x1="195" y1="150" x2="165" y2="180" stroke="#a16207" stroke-width="2.2"/>
+            <text x="180" y="134" fill="#0f172a" font-size="15" font-weight="bold" text-anchor="middle">L<tspan dy="3" font-size="11">1</tspan></text>
+
+            <!-- Ampèremètre A1 -->
+            <circle cx="300" cy="165" r="22" fill="#f9a8d4" stroke="#9d174d" stroke-width="2.5"/>
+            <text x="300" y="171" fill="#0f172a" font-size="17" font-weight="bold" text-anchor="middle">A<tspan dy="3" font-size="12">1</tspan></text>
+            <text x="358" y="152" fill="#16a34a" font-size="14" font-weight="bold" text-anchor="middle">I<tspan dy="3" font-size="10">1</tspan></text>
+
+            <!-- Zone de clic large -->
+            <line x1="98" y1="165" x2="372" y2="165" stroke="transparent" stroke-width="26"/>
+          </g>
+
+          <!-- BRANCHE DÉRIVÉE 2 (bleu - L2) -->
+          <g class="t3-part t3-interactive" data-part="b2">
+            <!-- Fil continu (fermé) -->
+            <g id="t3SchemaL2Closed">
+              <polyline points="75,165 75,275 156,275" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linejoin="round"/>
+              <line x1="204" y1="275" x2="276" y2="275" stroke="#0284c7" stroke-width="4.5"/>
+              <polyline points="324,275 395,275 395,165" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linejoin="round"/>
+            </g>
+            <!-- Fil coupé (ouvert si L2 débranchée) -->
+            <g id="t3SchemaL2Open" style="display:none;">
+              <polyline points="75,165 75,275 156,275" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linejoin="round"/>
+              <line x1="204" y1="275" x2="276" y2="275" stroke="#0284c7" stroke-width="4.5"/>
+              <line x1="324" y1="275" x2="344" y2="275" stroke="#0284c7" stroke-width="4.5"/>
+              <polyline points="370,275 395,275 395,165" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linejoin="round"/>
+              <line x1="344" y1="275" x2="368" y2="261" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="344" cy="275" r="3.5" fill="#dc2626"/>
+              <circle cx="370" cy="275" r="3.5" fill="#dc2626"/>
+            </g>
+
+            <!-- Lampe L2 -->
+            <circle id="t3SchemaBulbL2" cx="180" cy="275" r="22" fill="#fde047" stroke="#a16207" stroke-width="2.5"/>
+            <line x1="165" y1="260" x2="195" y2="290" stroke="#a16207" stroke-width="2.2"/>
+            <line x1="195" y1="260" x2="165" y2="290" stroke="#a16207" stroke-width="2.2"/>
+            <text x="180" y="244" fill="#0f172a" font-size="15" font-weight="bold" text-anchor="middle">L<tspan dy="3" font-size="11">2</tspan></text>
+
+            <!-- Ampèremètre A2 -->
+            <circle cx="300" cy="275" r="22" fill="#f9a8d4" stroke="#9d174d" stroke-width="2.5"/>
+            <text x="300" y="281" fill="#0f172a" font-size="17" font-weight="bold" text-anchor="middle">A<tspan dy="3" font-size="12">2</tspan></text>
+            <text x="358" y="262" fill="#0284c7" font-size="14" font-weight="bold" text-anchor="middle">I<tspan dy="3" font-size="10">2</tspan></text>
+
+            <!-- Zone de clic large -->
+            <polyline points="75,188 75,275 395,275 395,188" fill="none" stroke="transparent" stroke-width="22"/>
+          </g>
+
+          <!-- Particules de courant (schéma normalisé) -->
+          <g id="t3ParticlesSchema" style="pointer-events:none;"></g>
+
+          <!-- NŒUD A (intersection en T à droite : 395, 165) -->
+          <g class="t3-part t3-interactive" data-part="nodeA">
+            <circle id="t3SchemaPulseA" cx="395" cy="165" r="14" fill="none" stroke="#db2777" stroke-width="3" class="node-pulse"/>
+            <circle cx="395" cy="165" r="8" fill="#db2777" stroke="#ffffff" stroke-width="2.2"/>
+            <rect x="406" y="151" width="58" height="28" rx="6" fill="#fdf2f8" stroke="#db2777" stroke-width="1.5"/>
+            <text x="435" y="163" fill="#9d174d" font-size="11.5" font-weight="bold" text-anchor="middle">A</text>
+            <text x="435" y="175" fill="#9d174d" font-size="9.5" font-weight="600" text-anchor="middle">(Nœud)</text>
+            <circle cx="395" cy="165" r="24" fill="transparent"/>
+          </g>
+
+          <!-- NŒUD B (intersection en T à gauche : 75, 165) -->
+          <g class="t3-part t3-interactive" data-part="nodeB">
+            <circle id="t3SchemaPulseB" cx="75" cy="165" r="14" fill="none" stroke="#db2777" stroke-width="3" class="node-pulse"/>
+            <circle cx="75" cy="165" r="8" fill="#db2777" stroke="#ffffff" stroke-width="2.2"/>
+            <rect x="6" y="151" width="58" height="28" rx="6" fill="#fdf2f8" stroke="#db2777" stroke-width="1.5"/>
+            <text x="35" y="163" fill="#9d174d" font-size="11.5" font-weight="bold" text-anchor="middle">B</text>
+            <text x="35" y="175" fill="#9d174d" font-size="9.5" font-weight="600" text-anchor="middle">(Nœud)</text>
+            <circle cx="75" cy="165" r="24" fill="transparent"/>
+          </g>
+
+          <!-- PIÈGE : LES 4 COINS À 90° -->
+          <g class="t3-part t3-interactive" data-part="corners">
+            <g id="t3SchemaCornersVisual" style="display:none;">
+              <circle cx="75" cy="55" r="13" fill="none" stroke="#d97706" stroke-width="2.6" stroke-dasharray="4 3"/>
+              <text x="44" y="42" fill="#b45309" font-size="11" font-weight="bold" text-anchor="middle">≠ nœud</text>
+
+              <circle cx="395" cy="55" r="13" fill="none" stroke="#d97706" stroke-width="2.6" stroke-dasharray="4 3"/>
+              <text x="426" y="42" fill="#b45309" font-size="11" font-weight="bold" text-anchor="middle">≠ nœud</text>
+
+              <circle cx="75" cy="275" r="13" fill="none" stroke="#d97706" stroke-width="2.6" stroke-dasharray="4 3"/>
+              <text x="44" y="298" fill="#b45309" font-size="11" font-weight="bold" text-anchor="middle">≠ nœud</text>
+
+              <circle cx="395" cy="275" r="13" fill="none" stroke="#d97706" stroke-width="2.6" stroke-dasharray="4 3"/>
+              <text x="426" y="298" fill="#b45309" font-size="11" font-weight="bold" text-anchor="middle">≠ nœud</text>
+            </g>
+            <!-- Zones de clic/survol sur les 4 coins -->
+            <circle cx="75" cy="55" r="18" fill="transparent"/>
+            <circle cx="395" cy="55" r="18" fill="transparent"/>
+            <circle cx="75" cy="275" r="18" fill="transparent"/>
+            <circle cx="395" cy="275" r="18" fill="transparent"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bandeau pédagogique dynamique -->
+  <div class="t3-info-banner" id="t3InfoBanner">
+    <div class="t3-info-head">
+      <div class="t3-info-title" id="t3InfoTitle">Vue complète : du montage réel au schéma normalisé</div>
+      <span class="t3-info-badge" id="t3InfoBadge">Survole ou clique un élément</span>
+    </div>
+    <div class="t3-info-cols">
+      <div class="t3-info-col">
+        <h4>Sur le montage réel</h4>
+        <p id="t3InfoReal"></p>
+      </div>
+      <div class="t3-info-col">
+        <h4>Sur le schéma normalisé</h4>
+        <p id="t3InfoSchema"></p>
+      </div>
+    </div>
+    <div class="t3-info-takeaway" id="t3InfoTakeaway"></div>
+    <div class="t3-detach-note" id="t3DetachNote"></div>
+  </div>
+
+  <div class="vocab-grid">
+    <div class="vocab-card" style="border-color:#fbcfe8;">
+      <h3><span class="badge" style="background:var(--pink);"></span> Nœud</h3>
+      <p>Point du circuit où se rejoignent <strong>au moins 3 fils</strong> sur le schéma (en pratique : une borne où sont empilées au moins 2 fiches).</p>
+    </div>
+    <div class="vocab-card" style="border-color:#fecaca;">
+      <h3><span class="badge" style="background:var(--red);"></span> Branche principale</h3>
+      <p>Portion du circuit comprise entre deux nœuds qui <strong>contient le générateur</strong>.</p>
+    </div>
+    <div class="vocab-card" style="border-color:#bbf7d0;">
+      <h3><span class="badge" style="background:var(--green);"></span> Branches dérivées</h3>
+      <p>Les autres portions comprises entre les deux nœuds (ici la branche verte avec L<sub>1</sub> et la branche bleue avec L<sub>2</sub>).</p>
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+      <h3 style="margin:0;">Mini-test : As-tu bien compris ?</h3>
+      <button class="btn btn-outline" id="btnResetQuiz" onclick="resetQuiz()" style="padding:4px 10px; font-size:0.8rem; display:none;">🔄 Refaire le mini-test</button>
+    </div>
+    <p id="quizQuestion"></p>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+  </div>
+</section>
+
+<script>
+/* ==================== UTILITAIRES SVG (FICHES BANANES & BADGES) ==================== */
+function makePlugUp(x, y, color, stackLevel = 0, h = 24) {
+  const dy = -stackLevel * h;
+  const bodyH = h - 5;
+  return `
+    <g transform="translate(${x}, ${y + dy})">
+      <rect x="-2.2" y="-4" width="4.4" height="5" rx="1" fill="#cbd5e1" stroke="#475569" stroke-width="0.9"/>
+      <rect x="-5.5" y="${-bodyH - 3}" width="11" height="${bodyH}" rx="2.8" fill="${color}" stroke="#0f172a" stroke-width="1.3"/>
+      <rect x="-7" y="${-h - 1}" width="14" height="4.5" rx="1.8" fill="${color}" stroke="#0f172a" stroke-width="1.2"/>
+    </g>
+  `;
+}
+
+function makePlugGenDown(x, y, color) {
+  return `
+    <g transform="translate(${x}, ${y})">
+      <rect x="-5.5" y="2" width="11" height="14" rx="2.8" fill="${color}" stroke="#0f172a" stroke-width="1.3"/>
+      <rect x="-7" y="14" width="14" height="4.5" rx="1.8" fill="${color}" stroke="#0f172a" stroke-width="1.2"/>
+    </g>
+  `;
+}
+
+function makePlugAngled(x, y, color) {
+  return `
+    <g transform="translate(${x}, ${y}) rotate(24)">
+      <rect x="-1" y="-5" width="17" height="10" rx="2.8" fill="${color}" stroke="#0f172a" stroke-width="1.3"/>
+      <rect x="14" y="-6.2" width="4.5" height="12.4" rx="1.8" fill="${color}" stroke="#0f172a" stroke-width="1.2"/>
+    </g>
+  `;
+}
+
+function makeBadge(x, y, num, bg) {
+  return `
+    <g transform="translate(${x}, ${y})">
+      <circle cx="0" cy="0" r="11.5" fill="${bg}" stroke="#ffffff" stroke-width="2.2"/>
+      <text x="0" y="4.5" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">${num}</text>
+    </g>
+  `;
+}
+
+/* ==================== NAVIGATION ONGLETS PRINCIPAUX ==================== */
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ==================== ONGLET 1 : MONTAGE EN BIAIS PAS A PAS ==================== */
+const steps1 = [
+  {
+    loop: 0,
+    text: "<strong>Départ :</strong> Place le générateur (réglé sur 6 V, éteint) à gauche et les deux lampes <strong>L<sub>1</sub></strong> et <strong>L<sub>2</sub></strong> côte à côte devant toi.",
+    wires: [], plugs: [], badges: [],
+    l1On: false, l2On: false, genOn: false, showNodes: false
+  },
+  {
+    loop: 1,
+    text: "<span class='loop-tag tag-b1'>BOUCLE 1 · FIL 1/2</span> <strong>Pars de la borne + :</strong> Branche le fil rouge ① de la borne <strong>+</strong> du générateur à la borne rouge de <strong>L<sub>1</sub></strong>.",
+    wires: [
+      { d: "M 270 196 C 325 170, 395 62, 486 200", color: "#dc2626" }
+    ],
+    plugs: [
+      { t: 'a', x: 252, y: 188, color: "#dc2626" },
+      { t: 'u', x: 486, y: 224, color: "#dc2626", s: 0 }
+    ],
+    badges: [{ x: 384, y: 132, n: '1', bg: '#dc2626' }],
+    l1On: false, l2On: false, genOn: false, showNodes: false
+  },
+  {
+    loop: 1,
+    text: "<span class='loop-tag tag-ok'>BOUCLE 1 FERMÉE !</span> <strong>Fil 2/2 :</strong> Relie la borne noire de <strong>L<sub>1</sub></strong> à la borne <strong>−</strong> du générateur avec le fil noir ②. Si tu allumes, <strong>L<sub>1</sub> brille</strong> ! <em>Éteins avant la 2<sup>e</sup> boucle.</em>",
+    wires: [
+      { d: "M 270 196 C 325 170, 395 62, 486 200", color: "#dc2626" },
+      { d: "M 398 236 C 345 275, 290 282, 242 240", color: "#1e293b" }
+    ],
+    plugs: [
+      { t: 'a', x: 252, y: 188, color: "#dc2626" },
+      { t: 'u', x: 486, y: 224, color: "#dc2626", s: 0 },
+      { t: 'a', x: 224, y: 232, color: "#1e293b" },
+      { t: 'u', x: 398, y: 260, color: "#1e293b", s: 0 }
+    ],
+    badges: [
+      { x: 384, y: 132, n: '1', bg: '#dc2626' },
+      { x: 320, y: 268, n: '2', bg: '#0f172a' }
+    ],
+    l1On: true, l2On: false, genOn: true, showNodes: false
+  },
+  {
+    loop: 2,
+    text: "<span class='loop-tag tag-b2'>BOUCLE 2 · FIL 1/2</span> <strong>Empile le fil rouge ③</strong> par-dessus la fiche rouge de <strong>L<sub>1</sub></strong> et relie-le à la borne rouge de <strong>L<sub>2</sub></strong>.",
+    wires: [
+      { d: "M 270 196 C 325 170, 395 62, 486 200", color: "#dc2626" },
+      { d: "M 398 236 C 345 275, 290 282, 242 240", color: "#1e293b" },
+      { d: "M 486 176 C 542 62, 678 82, 712 226", color: "#dc2626" }
+    ],
+    plugs: [
+      { t: 'a', x: 252, y: 188, color: "#dc2626" },
+      { t: 'u', x: 486, y: 224, color: "#dc2626", s: 0 },
+      { t: 'a', x: 224, y: 232, color: "#1e293b" },
+      { t: 'u', x: 398, y: 260, color: "#1e293b", s: 0 },
+      { t: 'u', x: 486, y: 224, color: "#dc2626", s: 1 },
+      { t: 'u', x: 712, y: 250, color: "#dc2626", s: 0 }
+    ],
+    badges: [
+      { x: 384, y: 132, n: '1', bg: '#dc2626' },
+      { x: 320, y: 268, n: '2', bg: '#0f172a' },
+      { x: 617, y: 107, n: '3', bg: '#dc2626' }
+    ],
+    l1On: false, l2On: false, genOn: false, showNodes: false
+  },
+  {
+    loop: 2,
+    text: "<span class='loop-tag tag-ok'>CIRCUIT TERMINÉ !</span> <strong>Empile le fil noir ④</strong> par-dessus la fiche noire de <strong>L<sub>1</sub></strong> et relie-le à la borne noire de <strong>L<sub>2</sub></strong>. Allume : les deux lampes brillent en dérivation !",
+    wires: [
+      { d: "M 270 196 C 325 170, 395 62, 486 200", color: "#dc2626" },
+      { d: "M 398 236 C 345 275, 290 282, 242 240", color: "#1e293b" },
+      { d: "M 486 176 C 542 62, 678 82, 712 226", color: "#dc2626" },
+      { d: "M 398 212 C 455 150, 560 205, 624 262", color: "#1e293b" }
+    ],
+    plugs: [
+      { t: 'a', x: 252, y: 188, color: "#dc2626" },
+      { t: 'u', x: 486, y: 224, color: "#dc2626", s: 0 },
+      { t: 'a', x: 224, y: 232, color: "#1e293b" },
+      { t: 'u', x: 398, y: 260, color: "#1e293b", s: 0 },
+      { t: 'u', x: 486, y: 224, color: "#dc2626", s: 1 },
+      { t: 'u', x: 712, y: 250, color: "#dc2626", s: 0 },
+      { t: 'u', x: 398, y: 260, color: "#1e293b", s: 1 },
+      { t: 'u', x: 624, y: 286, color: "#1e293b", s: 0 }
+    ],
+    badges: [
+      { x: 384, y: 132, n: '1', bg: '#dc2626' },
+      { x: 320, y: 268, n: '2', bg: '#0f172a' },
+      { x: 617, y: 107, n: '3', bg: '#dc2626' },
+      { x: 518, y: 196, n: '4', bg: '#0f172a' }
+    ],
+    l1On: true, l2On: true, genOn: true, showNodes: true
+  }
+];
+
+let curStep1 = 0;
+
+function renderStep1() {
+  const s = steps1[curStep1];
+  const b1State = curStep1 >= 2 ? 'complete' : (curStep1 >= 1 ? 'active-b1' : '');
+  const b2State = curStep1 >= 4 ? 'complete' : (curStep1 >= 3 ? 'active-b2' : '');
+  const labels1 = ['', '① + → L₁', '② L₁ → −', '③ L₁ → L₂ (rouge)', '④ L₁ → L₂ (noir)'];
+  const pill = (i) => {
+    let cls = 'pill-step' + (i < curStep1 ? ' done' : (i === curStep1 ? ' current' : ''));
+    return `<button class="${cls}" onclick="setStep1(${i})">${labels1[i]}</button>`;
+  };
+  document.getElementById('loopTracker1').innerHTML = `
+    <div class="loop-group ${b1State}">
+      <div class="loop-title"><span>1<sup>re</sup> boucle (avec L<sub>1</sub>)</span><span>${curStep1 >= 2 ? '✅ Fermée' : curStep1 + '/2 fils'}</span></div>
+      <div class="loop-pills">${pill(1)}${pill(2)}</div>
+    </div>
+    <div class="loop-group ${b2State}">
+      <div class="loop-title"><span>2<sup>e</sup> boucle (ajout de L<sub>2</sub>)</span><span>${curStep1 >= 4 ? '✅ Fermée' : Math.max(0, curStep1 - 2) + '/2 fils'}</span></div>
+      <div class="loop-pills">${pill(3)}${pill(4)}</div>
+    </div>
+  `;
+
+  const box = document.getElementById('stepInstruction1');
+  box.innerHTML = s.text;
+  box.className = 'instruction-box' + (curStep1 === 2 || curStep1 === 4 ? ' done-box' : (s.loop === 1 ? ' loop1-box' : (s.loop === 2 ? ' loop2-box' : '')));
+
+  document.getElementById('btnPrev1').disabled = curStep1 === 0;
+  document.getElementById('btnNext1').disabled = curStep1 === steps1.length - 1;
+
+  document.getElementById('plugsIso1').innerHTML = s.plugs.map(pl =>
+    pl.t === 'a' ? makePlugAngled(pl.x, pl.y, pl.color) : makePlugUp(pl.x, pl.y, pl.color, pl.s, 24)
+  ).join('');
+
+  const wG = document.getElementById('wiresIso1');
+  wG.innerHTML = '';
+  s.wires.forEach((w, idx) => {
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", w.d);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", w.color);
+    p.setAttribute("stroke-width", "6");
+    p.setAttribute("stroke-linecap", "round");
+    if (idx === s.wires.length - 1) p.setAttribute("class", "wire-draw");
+    wG.appendChild(p);
+  });
+
+  document.getElementById('badgesIso1').innerHTML = s.badges.map(b => makeBadge(b.x, b.y, b.n, b.bg)).join('');
+  document.getElementById('glowIsoL1').setAttribute('opacity', s.l1On ? '0.9' : '0');
+  document.getElementById('bulbIsoL1').setAttribute('fill', s.l1On ? '#fde047' : '#e2e8f0');
+  document.getElementById('glowIsoL2').setAttribute('opacity', s.l2On ? '1' : '0');
+  document.getElementById('bulbIsoL2').setAttribute('fill', s.l2On ? '#fef08a' : '#e2e8f0');
+  document.getElementById('genLed1').setAttribute('fill', s.genOn ? '#22c55e' : '#475569');
+  document.getElementById('nodesIso1').setAttribute('opacity', s.showNodes ? '1' : '0');
+}
+
+function changeStep1(d) {
+  const n = curStep1 + d;
+  if (n >= 0 && n < steps1.length) { curStep1 = n; renderStep1(); }
+}
+function setStep1(i) { curStep1 = i; renderStep1(); }
+
+/* ==================== ONGLET 2 : AMPÈREMÈTRE — MÉTHODE 2 BOUCLES + MINI-SCHÉMA ==================== */
+function makeAmmeterSVG(cx, cy, titleSvg, screenSvg, active, flipTerminals = false) {
+  const lLab = flipTerminals ? 'COM' : '10 A';
+  const lCol = flipTerminals ? '#0f172a' : '#dc2626';
+  const rLab = flipTerminals ? '10 A' : 'COM';
+  const rCol = flipTerminals ? '#dc2626' : '#0f172a';
+  return `
+    <g transform="translate(${cx}, ${cy})">
+      <rect x="-62" y="-62" width="124" height="130" rx="14" fill="#f472b6" stroke="#9d174d" stroke-width="3"/>
+      <rect x="-56" y="-56" width="112" height="19" rx="7" fill="#9d174d"/>
+      <text x="0" y="-42.5" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">${titleSvg}</text>
+      <rect x="-46" y="-32" width="92" height="28" rx="5" fill="${active ? '#d9f99d' : '#cbd5e1'}" stroke="#475569" stroke-width="1.5"/>
+      <text x="0" y="-14" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">${screenSvg}</text>
+      <circle cx="0" cy="14" r="12" fill="#be185d" stroke="#fff" stroke-width="1.5"/>
+      <line x1="0" y1="14" x2="7" y2="8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="20" y="10" fill="#fff" font-size="8.5" font-weight="bold">10A</text>
+      <circle cx="-30" cy="46" r="8.5" fill="${lCol}" stroke="#fff" stroke-width="2"/>
+      <circle cx="30" cy="46" r="8.5" fill="${rCol}" stroke="#fff" stroke-width="2"/>
+      <text x="-30" y="64" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">${lLab}</text>
+      <text x="30" y="64" fill="#ffffff" font-size="10" font-weight="bold" text-anchor="middle">${rLab}</text>
+    </g>
+  `;
+}
+
+function makeMiniSchemaSVG(mode, stepIdx) {
+  const segStyle = (wireNum, baseCol) => {
+    if (stepIdx >= wireNum) {
+      const isNow = stepIdx === wireNum;
+      return `stroke="${baseCol}" stroke-width="${isNow ? 4.2 : 3}" opacity="1"`;
+    }
+    return `stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="4 3" opacity="0.9"`;
+  };
+
+  let wiresHtml = '', componentsHtml = '';
+  if (mode === 'G') {
+    wiresHtml = `
+      <line x1="118" y1="46" x2="152" y2="46" ${segStyle(1, '#dc2626')}/>
+      <polyline points="178,46 202,46 202,88 122,88" fill="none" ${segStyle(2, '#16a34a')}/>
+      <polyline points="96,88 44,88 44,46 92,46" fill="none" ${segStyle(3, '#1e293b')}/>
+      <polyline points="202,88 202,126 122,126" fill="none" ${segStyle(4, '#0284c7')}/>
+      <polyline points="96,126 44,126 44,88" fill="none" ${segStyle(5, '#0284c7')}/>
+    `;
+    componentsHtml = `
+      <circle cx="165" cy="46" r="12" fill="#f9a8d4" stroke="#9d174d" stroke-width="2"/>
+      <text x="165" y="50" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle">A</text>
+    `;
+  } else if (mode === '1') {
+    wiresHtml = `
+      <polyline points="118,46 202,46 202,88 178,88" fill="none" ${segStyle(1, '#dc2626')}/>
+      <line x1="152" y1="88" x2="122" y2="88" ${segStyle(2, '#16a34a')}/>
+      <polyline points="96,88 44,88 44,46 92,46" fill="none" ${segStyle(3, '#1e293b')}/>
+      <polyline points="202,88 202,126 122,126" fill="none" ${segStyle(4, '#0284c7')}/>
+      <polyline points="96,126 44,126 44,88" fill="none" ${segStyle(5, '#0284c7')}/>
+    `;
+    componentsHtml = `
+      <circle cx="165" cy="88" r="12" fill="#f9a8d4" stroke="#9d174d" stroke-width="2"/>
+      <text x="165" y="92" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle">A</text>
+    `;
+  } else {
+    wiresHtml = `
+      <polyline points="118,46 202,46 202,88 122,88" fill="none" ${segStyle(1, '#dc2626')}/>
+      <polyline points="96,88 44,88 44,46 92,46" fill="none" ${segStyle(2, '#1e293b')}/>
+      <polyline points="202,88 202,126 178,126" fill="none" ${segStyle(3, '#16a34a')}/>
+      <line x1="152" y1="126" x2="122" y2="126" ${segStyle(4, '#0284c7')}/>
+      <polyline points="96,126 44,126 44,88" fill="none" ${segStyle(5, '#0284c7')}/>
+    `;
+    componentsHtml = `
+      <circle cx="165" cy="126" r="12" fill="#f9a8d4" stroke="#9d174d" stroke-width="2"/>
+      <text x="165" y="130" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle">A</text>
+    `;
+  }
+
+  return `
+    <g>
+      <rect x="14" y="12" width="218" height="136" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+      <text x="123" y="28" fill="#334155" font-size="11" font-weight="bold" text-anchor="middle">Schéma repère (2 boucles)</text>
+      ${wiresHtml}
+      <circle cx="105" cy="46" r="12" fill="#fb923c" stroke="#9a3412" stroke-width="2"/>
+      <text x="105" y="50" fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle">G</text>
+      <text x="86" y="42" fill="#0f172a" font-size="11" font-weight="bold">−</text>
+      <text x="120" y="42" fill="#dc2626" font-size="11" font-weight="bold">+</text>
+      <circle cx="109" cy="88" r="12" fill="#fef08a" stroke="#a16207" stroke-width="2"/>
+      <line x1="101" y1="80" x2="117" y2="96" stroke="#a16207" stroke-width="1.8"/>
+      <line x1="117" y1="80" x2="101" y2="96" stroke="#a16207" stroke-width="1.8"/>
+      <text x="83" y="81" fill="#0f172a" font-size="10" font-weight="bold">L₁</text>
+      <circle cx="109" cy="126" r="12" fill="#fde047" stroke="#a16207" stroke-width="2"/>
+      <line x1="101" y1="118" x2="117" y2="134" stroke="#a16207" stroke-width="1.8"/>
+      <line x1="117" y1="118" x2="101" y2="134" stroke="#a16207" stroke-width="1.8"/>
+      <text x="83" y="119" fill="#0f172a" font-size="10" font-weight="bold">L₂</text>
+      ${componentsHtml}
+      <circle cx="44" cy="88" r="4" fill="#db2777"/>
+      <circle cx="202" cy="88" r="4" fill="#db2777"/>
+    </g>
+  `;
+}
+
+const WIRE5_PATH = "M 475 358 C 350 448, 60 420, 82 288 C 90 245, 102 228, 120 224";
+
+const ampModes = {
+  G: {
+    btn: 'ampBtnG',
+    b1Count: 3,
+    meter: { x: 695, y: 178, flip: false, title: 'Ampèremètre I<tspan dy="3" font-size="8.5">G</tspan>' },
+    shortLabels: ['', '① + → 10 A', '② COM → L₁', '③ L₁ → −', '④ COM → L₂', '⑤ L₂ → L₁'],
+    steps: [
+      {
+        loop: 0,
+        text: "<strong>Départ (I<sub>G</sub>) :</strong> On place l'ampèremètre dans la <strong>branche principale</strong> (calibre 10 A, générateur éteint). On construit d'abord la <strong>1<sup>re</sup> boucle</strong> en partant de <strong>+</strong> (3 fils), puis la <strong>2<sup>e</sup> boucle</strong> (2 fils).",
+        l1On: false, l2On: false, genOn: false, screen: 'OFF',
+        wires: [], plugs: [], badges: [], nodeHints: []
+      },
+      {
+        loop: 1,
+        text: "<span class='loop-tag tag-b1'>BOUCLE 1 · FIL 1/3</span> <strong>Pars de la borne + :</strong> Relie la borne <strong>+</strong> du générateur à la borne <strong>10 A</strong> de l'ampèremètre (fil rouge ①).",
+        l1On: false, l2On: false, genOn: false, screen: 'OFF',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 520 155, 595 160, 665 206", color: "#dc2626" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 665, y: 224, color: "#dc2626", s: 0 }
+        ],
+        badges: [{ x: 567, y: 160, n: '1', bg: '#dc2626' }],
+        nodeHints: []
+      },
+      {
+        loop: 1,
+        text: "<span class='loop-tag tag-b1'>BOUCLE 1 · FIL 2/3</span> <strong>Sors par COM :</strong> Relie la borne <strong>COM</strong> de l'ampèremètre à la borne droite (rouge) de <strong>L<sub>1</sub></strong> (fil vert ②).",
+        l1On: false, l2On: false, genOn: false, screen: 'OFF',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 520 155, 595 160, 665 206", color: "#dc2626" },
+          { id: 2, loop: 1, d: "M 725 206 C 725 288, 370 288, 216 222", color: "#16a34a" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 665, y: 224, color: "#dc2626", s: 0 },
+          { t: 'u', x: 725, y: 224, color: "#16a34a", s: 0 },
+          { t: 'u', x: 216, y: 240, color: "#16a34a", s: 0 }
+        ],
+        badges: [
+          { x: 567, y: 160, n: '1', bg: '#dc2626' },
+          { x: 479, y: 269, n: '2', bg: '#16a34a' }
+        ],
+        nodeHints: []
+      },
+      {
+        loop: 1,
+        text: "<span class='loop-tag tag-ok'>BOUCLE 1 FERMÉE !</span> <strong>Fil 3/3 :</strong> Relie la borne gauche (noire) de <strong>L<sub>1</sub></strong> à la borne <strong>−</strong> du générateur (fil noir ③). <strong>Test :</strong> allume → <strong>L<sub>1</sub> brille</strong>. <em>Éteins avant la 2<sup>e</sup> boucle !</em>",
+        l1On: true, l2On: false, genOn: true, screen: 'TEST L₁',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 520 155, 595 160, 665 206", color: "#dc2626" },
+          { id: 2, loop: 1, d: "M 725 206 C 725 288, 370 288, 216 222", color: "#16a34a" },
+          { id: 3, loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#1e293b" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 665, y: 224, color: "#dc2626", s: 0 },
+          { t: 'u', x: 725, y: 224, color: "#16a34a", s: 0 },
+          { t: 'u', x: 216, y: 240, color: "#16a34a", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#1e293b", s: 0 },
+          { t: 'g', x: 372, y: 92, color: "#1e293b" }
+        ],
+        badges: [
+          { x: 567, y: 160, n: '1', bg: '#dc2626' },
+          { x: 479, y: 269, n: '2', bg: '#16a34a' },
+          { x: 236, y: 156, n: '3', bg: '#0f172a' }
+        ],
+        flows: [
+          { loop: 1, d: "M 468 110 C 520 155, 595 160, 665 206", color: "#fde047", width: 2.6 },
+          { loop: 1, d: "M 725 206 C 725 288, 370 288, 216 222", color: "#fde047", width: 2.6 },
+          { loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#fde047", width: 2.6 }
+        ],
+        nodeHints: []
+      },
+      {
+        loop: 2,
+        text: "<span class='loop-tag tag-b2'>BOUCLE 2 · FIL 1/2</span> <strong>Ajouter L<sub>2</sub> après l'ampèremètre :</strong> <strong>Empile</strong> le fil bleu ④ sur la borne <strong>COM</strong> (<em>PAS sur 10 A !</em>) et relie-le à la borne droite (rouge) de <strong>L<sub>2</sub></strong>.",
+        l1On: false, l2On: false, genOn: false, screen: 'OFF',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 520 155, 595 160, 665 206", color: "#dc2626" },
+          { id: 2, loop: 1, d: "M 725 206 C 725 288, 370 288, 216 222", color: "#16a34a" },
+          { id: 3, loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#1e293b" },
+          { id: 4, loop: 2, d: "M 725 188 C 805 225, 765 342, 571 338", color: "#0284c7" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 665, y: 224, color: "#dc2626", s: 0 },
+          { t: 'u', x: 725, y: 224, color: "#16a34a", s: 0 },
+          { t: 'u', x: 216, y: 240, color: "#16a34a", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#1e293b", s: 0 },
+          { t: 'g', x: 372, y: 92, color: "#1e293b" },
+          { t: 'u', x: 725, y: 224, color: "#0284c7", s: 1 },
+          { t: 'u', x: 571, y: 356, color: "#0284c7", s: 0 }
+        ],
+        badges: [
+          { x: 567, y: 160, n: '1', bg: '#dc2626' },
+          { x: 479, y: 269, n: '2', bg: '#16a34a' },
+          { x: 236, y: 156, n: '3', bg: '#0f172a' },
+          { x: 716, y: 308, n: '4', bg: '#0284c7' }
+        ],
+        nodeHints: [{ x: 725, y: 206 }]
+      },
+      {
+        loop: 2,
+        text: "<span class='loop-tag tag-ok'>MESURE I<sub>G</sub> PRÊTE !</span> <strong>Fil 2/2 :</strong> Relie la borne gauche de <strong>L<sub>2</sub></strong> à la borne gauche de <strong>L<sub>1</sub></strong> (<strong>empilé</strong>, fil bleu ⑤). Allume : L<sub>1</sub> et L<sub>2</sub> brillent, tout le courant passe par l'ampèremètre → lis <strong>I<sub>G</sub></strong> !",
+        l1On: true, l2On: true, genOn: true, screen: 'MESURE I<tspan dy="3" font-size="9">G</tspan>',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 520 155, 595 160, 665 206", color: "#dc2626" },
+          { id: 2, loop: 1, d: "M 725 206 C 725 288, 370 288, 216 222", color: "#16a34a" },
+          { id: 3, loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#1e293b" },
+          { id: 4, loop: 2, d: "M 725 188 C 805 225, 765 342, 571 338", color: "#0284c7" },
+          { id: 5, loop: 2, d: WIRE5_PATH, color: "#0284c7" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 665, y: 224, color: "#dc2626", s: 0 },
+          { t: 'u', x: 725, y: 224, color: "#16a34a", s: 0 },
+          { t: 'u', x: 216, y: 240, color: "#16a34a", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#1e293b", s: 0 },
+          { t: 'g', x: 372, y: 92, color: "#1e293b" },
+          { t: 'u', x: 725, y: 224, color: "#0284c7", s: 1 },
+          { t: 'u', x: 571, y: 356, color: "#0284c7", s: 0 },
+          { t: 'u', x: 475, y: 376, color: "#0284c7", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#0284c7", s: 1 }
+        ],
+        badges: [
+          { x: 567, y: 160, n: '1', bg: '#dc2626' },
+          { x: 479, y: 269, n: '2', bg: '#16a34a' },
+          { x: 236, y: 156, n: '3', bg: '#0f172a' },
+          { x: 716, y: 308, n: '4', bg: '#0284c7' },
+          { x: 211, y: 404, n: '5', bg: '#0284c7' }
+        ],
+        flows: [
+          { loop: 1, d: "M 468 110 C 520 155, 595 160, 665 206", color: "#fde047", width: 2.8 },
+          { loop: 1, d: "M 725 206 C 725 288, 370 288, 216 222", color: "#fde047", width: 2.1 },
+          { loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#fde047", width: 2.8 },
+          { loop: 2, d: "M 725 188 C 805 225, 765 342, 571 338", color: "#ffffff", width: 2.8 },
+          { loop: 2, d: WIRE5_PATH, color: "#ffffff", width: 2.8 }
+        ],
+        nodeHints: [{ x: 725, y: 206 }, { x: 120, y: 242 }]
+      }
+    ]
+  },
+
+  1: {
+    btn: 'ampBtn1',
+    b1Count: 3,
+    meter: { x: 505, y: 200, flip: true, title: 'Ampèremètre I<tspan dy="3" font-size="8.5">1</tspan>' },
+    shortLabels: ['', '① + → 10 A', '② COM → L₁', '③ L₁ → −', '④ 10 A → L₂', '⑤ L₂ → L₁'],
+    steps: [
+      {
+        loop: 0,
+        text: "<strong>Départ (I<sub>1</sub>) :</strong> On place l'ampèremètre dans la <strong>branche de L<sub>1</sub></strong> (calibre 10 A, générateur éteint). La <strong>1<sup>re</sup> boucle</strong> est identique à celle de I<sub>G</sub> !",
+        l1On: false, l2On: false, genOn: false, screen: 'OFF',
+        wires: [], plugs: [], badges: [], nodeHints: []
+      },
+      {
+        loop: 1,
+        text: "<span class='loop-tag tag-b1'>BOUCLE 1 · FIL 1/3</span> <strong>Pars de la borne + :</strong> Relie la borne <strong>+</strong> du générateur à la borne <strong>10 A</strong> de l'ampèremètre (fil rouge ①).",
+        l1On: false, l2On: false, genOn: false, screen: 'OFF',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 618 82, 650 185, 535 228", color: "#dc2626" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 535, y: 246, color: "#dc2626", s: 0 }
+        ],
+        badges: [{ x: 595, y: 132, n: '1', bg: '#dc2626' }],
+        nodeHints: []
+      },
+      {
+        loop: 1,
+        text: "<span class='loop-tag tag-b1'>BOUCLE 1 · FIL 2/3</span> <strong>Sors par COM :</strong> Relie la borne <strong>COM</strong> de l'ampèremètre à la borne droite (rouge) de <strong>L<sub>1</sub></strong> (fil vert ②).",
+        l1On: false, l2On: false, genOn: false, screen: 'OFF',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 618 82, 650 185, 535 228", color: "#dc2626" },
+          { id: 2, loop: 1, d: "M 475 228 C 395 274, 290 270, 216 222", color: "#16a34a" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 535, y: 246, color: "#dc2626", s: 0 },
+          { t: 'u', x: 475, y: 246, color: "#16a34a", s: 0 },
+          { t: 'u', x: 216, y: 240, color: "#16a34a", s: 0 }
+        ],
+        badges: [
+          { x: 595, y: 132, n: '1', bg: '#dc2626' },
+          { x: 343, y: 260, n: '2', bg: '#16a34a' }
+        ],
+        nodeHints: []
+      },
+      {
+        loop: 1,
+        text: "<span class='loop-tag tag-ok'>BOUCLE 1 FERMÉE !</span> <strong>Fil 3/3 :</strong> Relie la borne gauche (noire) de <strong>L<sub>1</sub></strong> à la borne <strong>−</strong> du générateur (fil noir ③). <strong>Test :</strong> <strong>L<sub>1</sub> brille</strong>. <em>Éteins avant la 2<sup>e</sup> boucle !</em>",
+        l1On: true, l2On: false, genOn: true, screen: 'TEST L₁',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 618 82, 650 185, 535 228", color: "#dc2626" },
+          { id: 2, loop: 1, d: "M 475 228 C 395 274, 290 270, 216 222", color: "#16a34a" },
+          { id: 3, loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#1e293b" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 535, y: 246, color: "#dc2626", s: 0 },
+          { t: 'u', x: 475, y: 246, color: "#16a34a", s: 0 },
+          { t: 'u', x: 216, y: 240, color: "#16a34a", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#1e293b", s: 0 },
+          { t: 'g', x: 372, y: 92, color: "#1e293b" }
+        ],
+        badges: [
+          { x: 595, y: 132, n: '1', bg: '#dc2626' },
+          { x: 343, y: 260, n: '2', bg: '#16a34a' },
+          { x: 236, y: 156, n: '3', bg: '#0f172a' }
+        ],
+        flows: [
+          { loop: 1, d: "M 468 110 C 618 82, 650 185, 535 228", color: "#fde047", width: 2.6 },
+          { loop: 1, d: "M 475 228 C 395 274, 290 270, 216 222", color: "#fde047", width: 2.6 },
+          { loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#fde047", width: 2.6 }
+        ],
+        nodeHints: []
+      },
+      {
+        loop: 2,
+        text: "<span class='loop-tag tag-b2'>BOUCLE 2 · FIL 1/2</span> <strong>Ajouter L<sub>2</sub> AVANT l'ampèremètre :</strong> <strong>Empile</strong> le fil bleu ④ sur la borne <strong>10 A</strong> (<em>PAS sur COM !</em>) et relie-le à la borne droite (rouge) de <strong>L<sub>2</sub></strong>.",
+        l1On: false, l2On: false, genOn: false, screen: 'OFF',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 618 82, 650 185, 535 228", color: "#dc2626" },
+          { id: 2, loop: 1, d: "M 475 228 C 395 274, 290 270, 216 222", color: "#16a34a" },
+          { id: 3, loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#1e293b" },
+          { id: 4, loop: 2, d: "M 535 210 C 645 228, 650 315, 571 338", color: "#0284c7" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 535, y: 246, color: "#dc2626", s: 0 },
+          { t: 'u', x: 475, y: 246, color: "#16a34a", s: 0 },
+          { t: 'u', x: 216, y: 240, color: "#16a34a", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#1e293b", s: 0 },
+          { t: 'g', x: 372, y: 92, color: "#1e293b" },
+          { t: 'u', x: 535, y: 246, color: "#0284c7", s: 1 },
+          { t: 'u', x: 571, y: 356, color: "#0284c7", s: 0 }
+        ],
+        badges: [
+          { x: 595, y: 132, n: '1', bg: '#dc2626' },
+          { x: 343, y: 260, n: '2', bg: '#16a34a' },
+          { x: 236, y: 156, n: '3', bg: '#0f172a' },
+          { x: 621, y: 262, n: '4', bg: '#0284c7' }
+        ],
+        nodeHints: [{ x: 535, y: 228 }]
+      },
+      {
+        loop: 2,
+        text: "<span class='loop-tag tag-ok'>MESURE I<sub>1</sub> PRÊTE !</span> <strong>Fil 2/2 :</strong> Relie la borne gauche de <strong>L<sub>2</sub></strong> à la borne gauche de <strong>L<sub>1</sub></strong> (<strong>empilé</strong>, fil bleu ⑤). Allume : seul le courant de <strong>L<sub>1</sub></strong> traverse l'ampèremètre → lis <strong>I<sub>1</sub></strong> !",
+        l1On: true, l2On: true, genOn: true, screen: 'MESURE I<tspan dy="3" font-size="9">1</tspan>',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 618 82, 650 185, 535 228", color: "#dc2626" },
+          { id: 2, loop: 1, d: "M 475 228 C 395 274, 290 270, 216 222", color: "#16a34a" },
+          { id: 3, loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#1e293b" },
+          { id: 4, loop: 2, d: "M 535 210 C 645 228, 650 315, 571 338", color: "#0284c7" },
+          { id: 5, loop: 2, d: WIRE5_PATH, color: "#0284c7" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 535, y: 246, color: "#dc2626", s: 0 },
+          { t: 'u', x: 475, y: 246, color: "#16a34a", s: 0 },
+          { t: 'u', x: 216, y: 240, color: "#16a34a", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#1e293b", s: 0 },
+          { t: 'g', x: 372, y: 92, color: "#1e293b" },
+          { t: 'u', x: 535, y: 246, color: "#0284c7", s: 1 },
+          { t: 'u', x: 571, y: 356, color: "#0284c7", s: 0 },
+          { t: 'u', x: 475, y: 376, color: "#0284c7", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#0284c7", s: 1 }
+        ],
+        badges: [
+          { x: 595, y: 132, n: '1', bg: '#dc2626' },
+          { x: 343, y: 260, n: '2', bg: '#16a34a' },
+          { x: 236, y: 156, n: '3', bg: '#0f172a' },
+          { x: 621, y: 262, n: '4', bg: '#0284c7' },
+          { x: 211, y: 404, n: '5', bg: '#0284c7' }
+        ],
+        flows: [
+          { loop: 1, d: "M 468 110 C 618 82, 650 185, 535 228", color: "#fde047", width: 2.8 },
+          { loop: 1, d: "M 475 228 C 395 274, 290 270, 216 222", color: "#fde047", width: 2.1 },
+          { loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#fde047", width: 2.8 },
+          { loop: 2, d: "M 535 210 C 645 228, 650 315, 571 338", color: "#ffffff", width: 2.8 },
+          { loop: 2, d: WIRE5_PATH, color: "#ffffff", width: 2.8 }
+        ],
+        nodeHints: [{ x: 535, y: 228 }, { x: 120, y: 242 }]
+      }
+    ]
+  },
+
+  2: {
+    btn: 'ampBtn2',
+    b1Count: 2,
+    meter: { x: 705, y: 215, flip: false, title: 'Ampèremètre I<tspan dy="3" font-size="8.5">2</tspan>' },
+    shortLabels: ['', '① + → L₁', '② L₁ → −', '③ L₁ → 10 A', '④ COM → L₂', '⑤ L₂ → L₁'],
+    steps: [
+      {
+        loop: 0,
+        text: "<strong>Départ (I<sub>2</sub>) :</strong> On place l'ampèremètre dans la <strong>branche de L<sub>2</sub></strong> (calibre 10 A, générateur éteint). On fait d'abord la <strong>1<sup>re</sup> boucle</strong> simple avec L<sub>1</sub> (2 fils), puis la <strong>2<sup>e</sup> boucle</strong> avec A et L<sub>2</sub> (3 fils) !",
+        l1On: false, l2On: false, genOn: false, screen: 'OFF',
+        wires: [], plugs: [], badges: [], nodeHints: []
+      },
+      {
+        loop: 1,
+        text: "<span class='loop-tag tag-b1'>BOUCLE 1 · FIL 1/2</span> <strong>Pars de la borne + :</strong> Relie la borne <strong>+</strong> du générateur directement à la borne droite (rouge) de <strong>L<sub>1</sub></strong> (fil rouge ①).",
+        l1On: false, l2On: false, genOn: false, screen: 'OFF',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 445 185, 315 205, 216 222", color: "#dc2626" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 216, y: 240, color: "#dc2626", s: 0 }
+        ],
+        badges: [{ x: 356, y: 192, n: '1', bg: '#dc2626' }],
+        nodeHints: []
+      },
+      {
+        loop: 1,
+        text: "<span class='loop-tag tag-ok'>BOUCLE 1 FERMÉE !</span> <strong>Fil 2/2 :</strong> Relie la borne gauche (noire) de <strong>L<sub>1</sub></strong> à la borne <strong>−</strong> du générateur (fil noir ②). <strong>Test :</strong> <strong>L<sub>1</sub> brille</strong> toute seule. <em>Éteins avant la 2<sup>e</sup> boucle !</em>",
+        l1On: true, l2On: false, genOn: true, screen: 'OFF',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 445 185, 315 205, 216 222", color: "#dc2626" },
+          { id: 2, loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#1e293b" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 216, y: 240, color: "#dc2626", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#1e293b", s: 0 },
+          { t: 'g', x: 372, y: 92, color: "#1e293b" }
+        ],
+        badges: [
+          { x: 356, y: 192, n: '1', bg: '#dc2626' },
+          { x: 236, y: 156, n: '2', bg: '#0f172a' }
+        ],
+        flows: [
+          { loop: 1, d: "M 468 110 C 445 185, 315 205, 216 222", color: "#fde047", width: 2.5 },
+          { loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#fde047", width: 2.5 }
+        ],
+        nodeHints: []
+      },
+      {
+        loop: 2,
+        text: "<span class='loop-tag tag-b2'>BOUCLE 2 · FIL 1/3</span> <strong>Pars du côté + de L<sub>1</sub> :</strong> <strong>Empile</strong> le fil vert ③ sur la borne droite de <strong>L<sub>1</sub></strong> et relie-le à la borne <strong>10 A</strong> de l'ampèremètre.",
+        l1On: false, l2On: false, genOn: false, screen: 'OFF',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 445 185, 315 205, 216 222", color: "#dc2626" },
+          { id: 2, loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#1e293b" },
+          { id: 3, loop: 2, d: "M 216 204 C 330 278, 550 278, 675 243", color: "#16a34a" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 216, y: 240, color: "#dc2626", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#1e293b", s: 0 },
+          { t: 'g', x: 372, y: 92, color: "#1e293b" },
+          { t: 'u', x: 216, y: 240, color: "#16a34a", s: 1 },
+          { t: 'u', x: 675, y: 261, color: "#16a34a", s: 0 }
+        ],
+        badges: [
+          { x: 356, y: 192, n: '1', bg: '#dc2626' },
+          { x: 236, y: 156, n: '2', bg: '#0f172a' },
+          { x: 441, y: 264, n: '3', bg: '#16a34a' }
+        ],
+        nodeHints: [{ x: 216, y: 222 }]
+      },
+      {
+        loop: 2,
+        text: "<span class='loop-tag tag-b2'>BOUCLE 2 · FIL 2/3</span> <strong>Sors par COM :</strong> Relie la borne <strong>COM</strong> de l'ampèremètre à la borne droite (rouge) de <strong>L<sub>2</sub></strong> (fil bleu ④).",
+        l1On: false, l2On: false, genOn: false, screen: 'OFF',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 445 185, 315 205, 216 222", color: "#dc2626" },
+          { id: 2, loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#1e293b" },
+          { id: 3, loop: 2, d: "M 216 204 C 330 278, 550 278, 675 243", color: "#16a34a" },
+          { id: 4, loop: 2, d: "M 735 243 C 805 295, 745 362, 571 338", color: "#0284c7" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 216, y: 240, color: "#dc2626", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#1e293b", s: 0 },
+          { t: 'g', x: 372, y: 92, color: "#1e293b" },
+          { t: 'u', x: 216, y: 240, color: "#16a34a", s: 1 },
+          { t: 'u', x: 675, y: 261, color: "#16a34a", s: 0 },
+          { t: 'u', x: 735, y: 261, color: "#0284c7", s: 0 },
+          { t: 'u', x: 571, y: 356, color: "#0284c7", s: 0 }
+        ],
+        badges: [
+          { x: 356, y: 192, n: '1', bg: '#dc2626' },
+          { x: 236, y: 156, n: '2', bg: '#0f172a' },
+          { x: 441, y: 264, n: '3', bg: '#16a34a' },
+          { x: 704, y: 336, n: '4', bg: '#0284c7' }
+        ],
+        nodeHints: [{ x: 216, y: 222 }]
+      },
+      {
+        loop: 2,
+        text: "<span class='loop-tag tag-ok'>MESURE I<sub>2</sub> PRÊTE !</span> <strong>Fil 3/3 :</strong> Relie la borne gauche de <strong>L<sub>2</sub></strong> à la borne gauche de <strong>L<sub>1</sub></strong> (<strong>empilé</strong>, fil bleu ⑤). Allume : seul le courant de <strong>L<sub>2</sub></strong> traverse l'ampèremètre → lis <strong>I<sub>2</sub></strong> !",
+        l1On: true, l2On: true, genOn: true, screen: 'MESURE I<tspan dy="3" font-size="9">2</tspan>',
+        wires: [
+          { id: 1, loop: 1, d: "M 468 110 C 445 185, 315 205, 216 222", color: "#dc2626" },
+          { id: 2, loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#1e293b" },
+          { id: 3, loop: 2, d: "M 216 204 C 330 278, 550 278, 675 243", color: "#16a34a" },
+          { id: 4, loop: 2, d: "M 735 243 C 805 295, 745 362, 571 338", color: "#0284c7" },
+          { id: 5, loop: 2, d: WIRE5_PATH, color: "#0284c7" }
+        ],
+        plugs: [
+          { t: 'g', x: 468, y: 92, color: "#dc2626" },
+          { t: 'u', x: 216, y: 240, color: "#dc2626", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#1e293b", s: 0 },
+          { t: 'g', x: 372, y: 92, color: "#1e293b" },
+          { t: 'u', x: 216, y: 240, color: "#16a34a", s: 1 },
+          { t: 'u', x: 675, y: 261, color: "#16a34a", s: 0 },
+          { t: 'u', x: 735, y: 261, color: "#0284c7", s: 0 },
+          { t: 'u', x: 571, y: 356, color: "#0284c7", s: 0 },
+          { t: 'u', x: 475, y: 376, color: "#0284c7", s: 0 },
+          { t: 'u', x: 120, y: 260, color: "#0284c7", s: 1 }
+        ],
+        badges: [
+          { x: 356, y: 192, n: '1', bg: '#dc2626' },
+          { x: 236, y: 156, n: '2', bg: '#0f172a' },
+          { x: 441, y: 264, n: '3', bg: '#16a34a' },
+          { x: 704, y: 336, n: '4', bg: '#0284c7' },
+          { x: 211, y: 404, n: '5', bg: '#0284c7' }
+        ],
+        flows: [
+          { loop: 1, d: "M 468 110 C 445 185, 315 205, 216 222", color: "#fde047", width: 2.8 },
+          { loop: 1, d: "M 120 242 C 135 168, 280 148, 372 110", color: "#fde047", width: 2.8 },
+          { loop: 2, d: "M 216 204 C 330 278, 550 278, 675 243", color: "#ffffff", width: 2.8 },
+          { loop: 2, d: "M 735 243 C 805 295, 745 362, 571 338", color: "#ffffff", width: 2.8 },
+          { loop: 2, d: WIRE5_PATH, color: "#ffffff", width: 2.8 }
+        ],
+        nodeHints: [{ x: 216, y: 222 }, { x: 120, y: 242 }]
+      }
+    ]
+  }
+};
+
+let curAmpMode = 'G';
+let curStep2 = 0;
+let curLoopFilter = 'all';
+
+function selectAmpMode(mode) {
+  curAmpMode = mode;
+  curStep2 = 0;
+  curLoopFilter = 'all';
+  ['ampBtnG', 'ampBtn1', 'ampBtn2'].forEach(id => document.getElementById(id).classList.remove('selected'));
+  document.getElementById(ampModes[mode].btn).classList.add('selected');
+  renderStep2();
+}
+
+function setLoopFilter(f) {
+  curLoopFilter = f;
+  ['viewBoth', 'viewB1', 'viewB2'].forEach(id => document.getElementById(id).classList.remove('selected'));
+  if (f === 'all') document.getElementById('viewBoth').classList.add('selected');
+  if (f === 'b1') document.getElementById('viewB1').classList.add('selected');
+  if (f === 'b2') document.getElementById('viewB2').classList.add('selected');
+  applyLoopFilter();
+}
+
+function applyLoopFilter() {
+  const b1 = document.getElementById('ampWiresB1');
+  const b2 = document.getElementById('ampWiresB2');
+  b1.classList.remove('dimmed');
+  b2.classList.remove('dimmed');
+  if (curLoopFilter === 'b1') b2.classList.add('dimmed');
+  if (curLoopFilter === 'b2') b1.classList.add('dimmed');
+
+  document.querySelectorAll('#ampFlowLayer path').forEach(p => {
+    const lp = p.getAttribute('data-loop');
+    p.style.opacity = (curLoopFilter === 'all' || (curLoopFilter === 'b1' && lp === '1') || (curLoopFilter === 'b2' && lp === '2')) ? '0.92' : '0.12';
+  });
+}
+
+function renderLoopTracker2(cfg) {
+  const b1N = cfg.b1Count;
+  const b2N = 5 - b1N;
+  const b1State = curStep2 >= b1N ? 'complete' : (curStep2 >= 1 ? 'active-b1' : '');
+  const b2State = curStep2 >= 5 ? 'complete' : (curStep2 > b1N ? 'active-b2' : '');
+
+  const pill = (idx) => {
+    let cls = 'pill-step' + (idx < curStep2 ? ' done' : (idx === curStep2 ? ' current' : ''));
+    return `<button class="${cls}" onclick="setStep2(${idx})">${cfg.shortLabels[idx]}</button>`;
+  };
+
+  let b1Pills = '', b2Pills = '';
+  for (let i = 1; i <= b1N; i++) b1Pills += pill(i);
+  for (let i = b1N + 1; i <= 5; i++) b2Pills += pill(i);
+
+  document.getElementById('loopTracker2').innerHTML = `
+    <div class="loop-group ${b1State}">
+      <div class="loop-title">
+        <span>1<sup>re</sup> boucle (partir de +)</span>
+        <span>${curStep2 >= b1N ? '✅ Fermée' : Math.min(curStep2, b1N) + '/' + b1N + ' fils'}</span>
+      </div>
+      <div class="loop-pills">${b1Pills}</div>
+    </div>
+    <div class="loop-group ${b2State}">
+      <div class="loop-title">
+        <span>2<sup>e</sup> boucle (dérivation)</span>
+        <span>${curStep2 >= 5 ? '✅ Fermée' : Math.max(0, curStep2 - b1N) + '/' + b2N + ' fils'}</span>
+      </div>
+      <div class="loop-pills">${b2Pills}</div>
+    </div>
+  `;
+}
+
+function renderStep2() {
+  const cfg = ampModes[curAmpMode];
+  const s = cfg.steps[curStep2];
+  const b1N = cfg.b1Count;
+
+  renderLoopTracker2(cfg);
+
+  const box = document.getElementById('stepInstruction2');
+  box.innerHTML = s.text;
+  box.className = 'instruction-box' + (curStep2 === b1N || curStep2 === 5 ? ' done-box' : (s.loop === 1 ? ' loop1-box' : (s.loop === 2 ? ' loop2-box' : '')));
+
+  document.getElementById('btnPrev2').disabled = curStep2 === 0;
+  document.getElementById('btnNext2').disabled = curStep2 === cfg.steps.length - 1;
+
+  const viewBar = document.getElementById('loopViewBar');
+  viewBar.style.display = curStep2 > b1N ? 'flex' : 'none';
+  if (curStep2 <= b1N) curLoopFilter = 'all';
+
+  document.getElementById('miniSchemaLayer').innerHTML = makeMiniSchemaSVG(curAmpMode, curStep2);
+  document.getElementById('ampMeterLayer').innerHTML = makeAmmeterSVG(cfg.meter.x, cfg.meter.y, cfg.meter.title, s.screen, s.genOn, cfg.meter.flip);
+
+  document.getElementById('ampPlugsLayer').innerHTML = s.plugs.map(pl =>
+    pl.t === 'g' ? makePlugGenDown(pl.x, pl.y, pl.color) : makePlugUp(pl.x, pl.y, pl.color, pl.s, 18)
+  ).join('');
+
+  const wB1 = document.getElementById('ampWiresB1');
+  const wB2 = document.getElementById('ampWiresB2');
+  wB1.innerHTML = '';
+  wB2.innerHTML = '';
+  s.wires.forEach(w => {
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", w.d);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", w.color);
+    p.setAttribute("stroke-width", "5.5");
+    p.setAttribute("stroke-linecap", "round");
+    if (w.id === curStep2) p.setAttribute("class", "wire-draw");
+    (w.loop === 1 ? wB1 : wB2).appendChild(p);
+  });
+
+  const fLayer = document.getElementById('ampFlowLayer');
+  fLayer.innerHTML = '';
+  if (s.flows && s.flows.length) {
+    s.flows.forEach(fl => {
+      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", fl.d);
+      p.setAttribute("stroke", fl.color);
+      p.setAttribute("stroke-width", fl.width);
+      p.setAttribute("class", "flow-overlay");
+      p.setAttribute("data-loop", String(fl.loop));
+      fLayer.appendChild(p);
+    });
+  }
+
+  document.getElementById('ampBadgesLayer').innerHTML = s.badges.map(b => makeBadge(b.x, b.y, b.n, b.bg)).join('');
+  document.getElementById('ampNodeHintLayer').innerHTML = (s.nodeHints || []).map(nh => `
+    <circle cx="${nh.x}" cy="${nh.y}" r="14" fill="none" stroke="#db2777" stroke-width="3" class="node-pulse"/>
+  `).join('');
+
+  document.getElementById('ampGlowL1').setAttribute('opacity', s.l1On ? '0.9' : '0');
+  document.getElementById('ampBulbL1').setAttribute('fill', s.l1On ? '#fde047' : '#e2e8f0');
+  document.getElementById('ampGlowL2').setAttribute('opacity', s.l2On ? '1' : '0');
+  document.getElementById('ampBulbL2').setAttribute('fill', s.l2On ? '#fef08a' : '#e2e8f0');
+  document.getElementById('ampGenLed').setAttribute('fill', s.genOn ? '#22c55e' : '#475569');
+  document.getElementById('ampGenState').textContent = s.genOn ? 'ON' : 'OFF';
+  document.getElementById('ampGenState').setAttribute('fill', s.genOn ? '#86efac' : '#cbd5e1');
+
+  applyLoopFilter();
+}
+
+function changeStep2(d) {
+  const max = ampModes[curAmpMode].steps.length;
+  const n = curStep2 + d;
+  if (n >= 0 && n < max) { curStep2 = n; renderStep2(); }
+}
+function setStep2(i) { curStep2 = i; renderStep2(); }
+
+/* ==================== ONGLET 3 : NŒUDS, BRANCHES & CORRESPONDANCE RÉEL ↔ SCHÉMA ==================== */
+const t3State = {
+  locked: 'all',
+  hovered: null,
+  flowRunning: true,
+  detachL1: false,
+  detachL2: false
+};
+
+const T3_CONTENT = {
+  all: {
+    title: 'Vue complète : du montage réel au schéma normalisé',
+    color: '#0f172a',
+    real: 'Sur la paillasse, L₂ est branchée en dérivation en empilant ses fiches bananes sur les bornes de L₁ (nœuds A et B).',
+    schema: 'Sur le schéma en échelle (Doc. 2), les 3 branches sont dessinées à l’horizontale entre les deux intersections en T (nœuds A et B).',
+    takeaway: '<strong>À retenir :</strong> Une portion de fil continue sans dipôle représente un seul et même point électrique : déplacer le nœud de la borne empilée de L₁ vers l’intersection en T sur le schéma ne change rien au circuit.'
+  },
+  nodes: {
+    title: 'Les 2 nœuds du circuit (A et B)',
+    color: '#db2777',
+    real: 'Ce sont les deux bornes de L₁ où 2 fiches bananes sont empilées (rouge + bleue) : le courant y dispose de 3 chemins.',
+    schema: 'Ce sont les deux intersections en T (points roses A et B) où se rejoignent 3 segments de fil.',
+    takeaway: '<strong>À retenir :</strong> Ce circuit en dérivation possède exactement 2 nœuds, qui délimitent 3 branches (1 principale + 2 dérivées).'
+  },
+  nodeA: {
+    title: 'Nœud A (côté +, point de partage du courant)',
+    color: '#db2777',
+    real: 'Borne droite de L₁ où la fiche bleue de L₂ est empilée sur la fiche rouge venant de la borne + du générateur.',
+    schema: 'Intersection en T à droite (point rose A) : le courant principal I<sub>G</sub> s’y partage en I<sub>1</sub> et I<sub>2</sub>.',
+    takeaway: '<strong>À retenir :</strong> Au nœud A, le courant venant du générateur se sépare entre la branche verte (L₁) et la branche bleue (L₂) : I<sub>G</sub> = I<sub>1</sub> + I<sub>2</sub>.'
+  },
+  nodeB: {
+    title: 'Nœud B (côté −, point de rassemblement du courant)',
+    color: '#db2777',
+    real: 'Borne gauche de L₁ où la fiche bleue de retour de L₂ est empilée sur la fiche rouge qui retourne vers la borne − du générateur.',
+    schema: 'Intersection en T à gauche (point rose B) : les courants I<sub>1</sub> et I<sub>2</sub> s’y rassemblent pour reformer I<sub>G</sub>.',
+    takeaway: '<strong>À retenir :</strong> Toutes les branches du circuit sont comprises entre les deux mêmes nœuds A et B.'
+  },
+  main: {
+    title: 'Branche principale (contient le générateur G)',
+    color: '#dc2626',
+    real: 'Portion rouge qui part du nœud B, passe par le générateur 6 V et rejoint le nœud A.',
+    schema: 'Barreau supérieur rouge entre B et A contenant le générateur G et l’ampèremètre A (mesure de I<sub>G</sub>).',
+    takeaway: '<strong>À retenir :</strong> La branche principale est toujours celle qui contient le générateur. Tout le courant du circuit y circule.'
+  },
+  b1: {
+    title: 'Branche dérivée 1 (contient la lampe L₁)',
+    color: '#16a34a',
+    real: 'Portion verte sur le support de L₁ comprise entre ses deux bornes (nœuds A et B).',
+    schema: 'Barreau central vert entre A et B contenant la lampe L₁ et l’ampèremètre A₁ (mesure de I<sub>1</sub>).',
+    takeaway: '<strong>À retenir :</strong> Même si les fiches de L₂ sont empilées sur L₁ en réel, L₁ possède bien sa propre branche dérivée entre A et B.'
+  },
+  b2: {
+    title: 'Branche dérivée 2 (contient la lampe L₂)',
+    color: '#0284c7',
+    real: 'Les deux fils bleus (empilés sur L₁) et la lampe L₂ qu’ils relient entre les nœuds A et B.',
+    schema: 'Barreau inférieur bleu entre A et B contenant la lampe L₂ et l’ampèremètre A₂ (mesure de I<sub>2</sub>).',
+    takeaway: '<strong>À retenir :</strong> Chaque récepteur ajouté en dérivation forme une branche dérivée indépendante entre les deux mêmes nœuds.'
+  },
+  corners: {
+    title: 'Piège classique : les 4 coins à 90° ne sont PAS des nœuds !',
+    color: '#d97706',
+    real: 'Sur la paillasse, il n’y a aucun branchement à ces endroits : ce sont juste des courbes continues d’un même fil souple.',
+    schema: 'Les 4 angles droits (haut-gauche, haut-droit, bas-gauche, bas-droit) ne relient que 2 segments : on ne met jamais de point de nœud dessus.',
+    takeaway: '<strong>À retenir :</strong> Un angle droit à 90° sur un schéma est un simple virage d’un même fil, pas un nœud (un nœud relie au moins 3 fils).'
+  }
+};
+
+function t3SelectPart(part) {
+  t3State.locked = (part === 'all' || t3State.locked === part) ? 'all' : part;
+  t3State.hovered = null;
+  t3RenderUI();
+}
+
+function t3ToggleFlow() {
+  t3State.flowRunning = !t3State.flowRunning;
+  document.getElementById('btnFlowT3').textContent = t3State.flowRunning ? '⏸ Pause courant' : '▶ Lancer courant';
+}
+
+function t3ToggleDetach(lamp) {
+  if (lamp === 'L1') t3State.detachL1 = !t3State.detachL1;
+  if (lamp === 'L2') t3State.detachL2 = !t3State.detachL2;
+  t3RenderUI();
+}
+
+function t3RenderUI() {
+  const active = t3State.hovered || t3State.locked;
+  const isFocus = active !== 'all';
+
+  // Boutons-pilules
+  document.querySelectorAll('[data-t3-btn]').forEach(btn => {
+    btn.classList.toggle('t3-active', btn.getAttribute('data-t3-btn') === active);
+  });
+
+  // Mise en évidence / atténuation synchronisée sur les 2 SVG
+  document.querySelectorAll('#t3CompareGrid .t3-part').forEach(el => {
+    const p = el.getAttribute('data-part');
+    el.classList.remove('t3-dimmed');
+    if (isFocus) {
+      const match = (active === p) || (active === 'nodes' && (p === 'nodeA' || p === 'nodeB'));
+      if (!match) el.classList.add('t3-dimmed');
+    }
+  });
+
+  // Visibilité des repères coins à 90°
+  const showCorners = (active === 'corners');
+  document.getElementById('t3RealCorners').style.display = showCorners ? 'inline' : 'none';
+  document.getElementById('t3SchemaCornersVisual').style.display = showCorners ? 'inline' : 'none';
+
+  // États débranchement L1 / L2
+  const grid = document.getElementById('t3CompareGrid');
+  grid.classList.toggle('t3-l2-detached', t3State.detachL2);
+
+  document.getElementById('btnDetachL1T3').classList.toggle('t3-tool-on', t3State.detachL1);
+  document.getElementById('btnDetachL2T3').classList.toggle('t3-tool-on', t3State.detachL2);
+
+  // Lampe L1 (réel + schéma)
+  document.getElementById('t3RealGlowL1').setAttribute('opacity', t3State.detachL1 ? '0' : '0.9');
+  document.getElementById('t3RealBulbL1').setAttribute('fill', t3State.detachL1 ? '#e2e8f0' : '#fde047');
+  document.getElementById('t3RealL1OffTag').style.display = t3State.detachL1 ? 'inline' : 'none';
+  document.getElementById('t3SchemaBulbL1').setAttribute('fill', t3State.detachL1 ? '#e2e8f0' : '#fef08a');
+  document.getElementById('t3SchemaL1Closed').style.display = t3State.detachL1 ? 'none' : 'inline';
+  document.getElementById('t3SchemaL1Open').style.display = t3State.detachL1 ? 'inline' : 'none';
+
+  // Lampe L2 (réel + schéma)
+  document.getElementById('t3RealGlowL2').setAttribute('opacity', t3State.detachL2 ? '0' : '1');
+  document.getElementById('t3RealBulbL2').setAttribute('fill', t3State.detachL2 ? '#e2e8f0' : '#fef08a');
+  document.getElementById('t3RealL2OffTag').style.display = t3State.detachL2 ? 'inline' : 'none';
+  document.getElementById('t3SchemaBulbL2').setAttribute('fill', t3State.detachL2 ? '#e2e8f0' : '#fde047');
+  document.getElementById('t3SchemaL2Closed').style.display = t3State.detachL2 ? 'none' : 'inline';
+  document.getElementById('t3SchemaL2Open').style.display = t3State.detachL2 ? 'inline' : 'none';
+
+  // Bandeau pédagogique dynamique
+  const info = T3_CONTENT[active] || T3_CONTENT.all;
+  const banner = document.getElementById('t3InfoBanner');
+  banner.style.borderLeftColor = info.color;
+  document.getElementById('t3InfoTitle').innerHTML = info.title;
+  document.getElementById('t3InfoReal').innerHTML = info.real;
+  document.getElementById('t3InfoSchema').innerHTML = info.schema;
+  document.getElementById('t3InfoTakeaway').innerHTML = info.takeaway;
+
+  const badge = document.getElementById('t3InfoBadge');
+  if (t3State.locked !== 'all') {
+    badge.textContent = 'Sélection verrouillée (clique « Tout voir » pour réinitialiser)';
+  } else if (t3State.hovered) {
+    badge.textContent = 'Aperçu au survol (clique pour verrouiller)';
+  } else {
+    badge.textContent = 'Survole ou clique un élément';
+  }
+
+  // Note de débranchement
+  const note = document.getElementById('t3DetachNote');
+  if (t3State.detachL1 && t3State.detachL2) {
+    note.innerHTML = '🔌 Test du débranchement : Les deux branches dérivées sont ouvertes. Plus aucune boucle n’est fermée : le courant ne circule plus nulle part !';
+    note.classList.add('visible');
+  } else if (t3State.detachL1) {
+    note.innerHTML = '🔌 Test du débranchement (L₁ dévissée) : L₁ s’éteint, mais la boucle passant par G et L₂ reste fermée → L₂ continue de briller normalement !';
+    note.classList.add('visible');
+  } else if (t3State.detachL2) {
+    note.innerHTML = '🔌 Test du débranchement (L₂ débranchée) : L₂ s’éteint, mais la boucle passant par G et L₁ reste fermée → L₁ continue de briller normalement !';
+    note.classList.add('visible');
+  } else {
+    note.classList.remove('visible');
+  }
+}
+
+// Particules synchronisées (montage réel + schéma normalisé)
+const t3Particles = [];
+
+function getPointOnPolylineT3(pts, t) {
+  let segs = [], total = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+    segs.push({ p1: pts[i], p2: pts[i + 1], len });
+    total += len;
+  }
+  let target = t * total;
+  for (const s of segs) {
+    if (target <= s.len) {
+      const r = s.len === 0 ? 0 : target / s.len;
+      return { x: s.p1.x + (s.p2.x - s.p1.x) * r, y: s.p1.y + (s.p2.y - s.p1.y) * r };
+    }
+    target -= s.len;
+  }
+  return pts[pts.length - 1];
+}
+
+function addT3Particles(layerId, branch, pathOrPts, isSvgPath, count, color, speed) {
+  const layer = document.getElementById(layerId);
+  const pathEl = isSvgPath ? document.getElementById(pathOrPts) : null;
+  const totalLen = pathEl ? pathEl.getTotalLength() : 0;
+  for (let i = 0; i < count; i++) {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("r", "4.3");
+    c.setAttribute("fill", color);
+    c.setAttribute("stroke", "#ffffff");
+    c.setAttribute("stroke-width", "1.3");
+    layer.appendChild(c);
+    t3Particles.push({
+      el: c,
+      branch,
+      isSvgPath,
+      pathEl,
+      totalLen,
+      pts: isSvgPath ? null : pathOrPts,
+      t: i / count,
+      baseSpeed: speed
+    });
+  }
+}
+
+function initTab3() {
+  // Écouteurs survol & clic sur les deux SVG
+  document.querySelectorAll('#t3CompareGrid .t3-interactive').forEach(el => {
+    const part = el.getAttribute('data-part');
+    el.addEventListener('mouseenter', () => {
+      t3State.hovered = part;
+      t3RenderUI();
+    });
+    el.addEventListener('mouseleave', () => {
+      if (t3State.hovered === part) {
+        t3State.hovered = null;
+        t3RenderUI();
+      }
+    });
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      t3SelectPart(part);
+    });
+  });
+
+  // Particules Schéma normalisé (sens conventionnel : + -> A -> L1/L2 -> B -> -)
+  addT3Particles('t3ParticlesSchema', 'main', [{x:204,y:55}, {x:395,y:55}, {x:395,y:165}], false, 5, '#b91c1c', 0.0055);
+  addT3Particles('t3ParticlesSchema', 'main', [{x:75,y:165}, {x:75,y:55}, {x:156,y:55}], false, 4, '#b91c1c', 0.0068);
+  addT3Particles('t3ParticlesSchema', 'b1',   [{x:395,y:165}, {x:75,y:165}], false, 2, '#15803d', 0.0026);
+  addT3Particles('t3ParticlesSchema', 'b2',   [{x:395,y:165}, {x:395,y:275}, {x:75,y:275}, {x:75,y:165}], false, 5, '#0369a1', 0.0046);
+
+  // Particules Montage réel
+  addT3Particles('t3ParticlesReal', 'main', 't3RealPathMainA', true, 4, '#b91c1c', 0.0065);
+  addT3Particles('t3ParticlesReal', 'main', 't3RealPathMainB', true, 3, '#b91c1c', 0.0075);
+  addT3Particles('t3ParticlesReal', 'b1',   [{x:274,y:168}, {x:216,y:192}], false, 2, '#15803d', 0.0075);
+  addT3Particles('t3ParticlesReal', 'b2',   't3RealPathB2Top', true, 4, '#0369a1', 0.0055);
+  addT3Particles('t3ParticlesReal', 'b2',   't3RealPathB2Bot', true, 4, '#0369a1', 0.0055);
+
+  t3RenderUI();
+  animateTab3Particles();
+}
+
+function animateTab3Particles() {
+  const mainOff = t3State.detachL1 && t3State.detachL2;
+  const mainSpeedFactor = (t3State.detachL1 && !t3State.detachL2) ? 0.78 : ((!t3State.detachL1 && t3State.detachL2) ? 0.35 : 1);
+
+  for (const p of t3Particles) {
+    let visible = true;
+    let spd = p.baseSpeed;
+    if (p.branch === 'main') {
+      if (mainOff) visible = false;
+      else spd = p.baseSpeed * mainSpeedFactor;
+    } else if (p.branch === 'b1' && t3State.detachL1) {
+      visible = false;
+    } else if (p.branch === 'b2' && t3State.detachL2) {
+      visible = false;
+    }
+
+    p.el.style.display = visible ? 'inline' : 'none';
+    if (visible && t3State.flowRunning) {
+      p.t = (p.t + spd) % 1;
+      let pos;
+      if (p.isSvgPath && p.pathEl) {
+        pos = p.pathEl.getPointAtLength(p.t * p.totalLen);
+      } else {
+        pos = getPointOnPolylineT3(p.pts, p.t);
+      }
+      p.el.setAttribute('cx', pos.x);
+      p.el.setAttribute('cy', pos.y);
+    }
+  }
+  requestAnimationFrame(animateTab3Particles);
+}
+
+/* ==================== MINI-QUIZ ==================== */
+const quizData = [
+  {
+    q: "1/3 — Combien y a-t-il de nœuds dans ce circuit en dérivation ?",
+    opts: ["1 nœud", "2 nœuds", "3 nœuds"],
+    ans: 1,
+    ok: "Bravo ! Il y a exactement 2 nœuds (les points roses où 3 fils se rejoignent).",
+    ko: "Regarde bien le schéma (clique sur « Voir les 2 nœuds ») : il y a 2 points où 3 fils se rejoignent."
+  },
+  {
+    q: "2/3 — Quelle est la branche principale ?",
+    opts: ["La branche qui contient L₁", "La branche qui contient L₂", "La branche qui contient le générateur G"],
+    ans: 2,
+    ok: "Exact ! La branche principale est toujours celle qui contient le générateur.",
+    ko: "Indice : clique sur « Branche principale » en rouge. Elle contient toujours le générateur."
+  },
+  {
+    q: "3/3 — Que fait le courant électrique quand il arrive au nœud de droite ?",
+    opts: ["Il se partage entre les deux branches dérivées", "Il passe uniquement dans L₁", "Il disparaît"],
+    ans: 0,
+    ok: "Parfait ! Le courant principal I<sub>G</sub> se partage en I<sub>1</sub> et I<sub>2</sub> : c'est pour ça que I<sub>G</sub> = I<sub>1</sub> + I<sub>2</sub> !",
+    ko: "Observe les petits points animés : au nœud de droite, le flux rouge se sépare entre la branche verte et la branche bleue."
+  }
+];
+
+let qIdx = 0;
+function resetQuiz() {
+  qIdx = 0;
+  document.getElementById('btnResetQuiz').style.display = 'none';
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const item = quizData[qIdx];
+  document.getElementById('quizQuestion').textContent = item.q;
+  const optsEl = document.getElementById('quizOptions');
+  optsEl.innerHTML = '';
+  document.getElementById('quizFeedback').textContent = '';
+
+  item.opts.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn btn-outline';
+    b.textContent = opt;
+    b.onclick = () => {
+      const fb = document.getElementById('quizFeedback');
+      if (i === item.ans) {
+        fb.style.color = '#15803d';
+        fb.innerHTML = item.ok;
+        if (qIdx < quizData.length - 1) {
+          setTimeout(() => { qIdx++; renderQuiz(); }, 1800);
+        } else {
+          setTimeout(() => {
+            fb.innerHTML = item.ok + " Tu es prêt(e) pour compléter ta fiche !";
+            document.getElementById('btnResetQuiz').style.display = 'inline-block';
+          }, 200);
+        }
+      } else {
+        fb.style.color = '#dc2626';
+        fb.textContent = item.ko;
+      }
+    };
+    optsEl.appendChild(b);
+  });
+}
+
+// Initialisation
+window.onload = function () {
+  renderStep1();
+  selectAmpMode('G');
+  renderQuiz();
+  initTab3();
+};
+</script>
+</body>
+</html>
