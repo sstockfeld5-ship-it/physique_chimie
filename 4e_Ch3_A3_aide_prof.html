@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Du circuit réel au schéma normalisé : nœuds et branches</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES & STYLES GÉNÉRAUX (Autonome, sans dépendance externe)
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --border-card: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+
+      --c-nodeA: #d97706;
+      --c-nodeA-bg: #fef3c7;
+      --c-nodeB: #7c3aed;
+      --c-nodeB-bg: #ede9fe;
+      --c-main: #dc2626;
+      --c-main-bg: #fee2e2;
+      --c-branch1: #059669;
+      --c-branch1-bg: #d1fae5;
+      --c-branch2: #2563eb;
+      --c-branch2-bg: #dbeafe;
+      --c-corners: #475569;
+      --c-corners-bg: #f1f5f9;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-pill: 9999px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ==========================================================================
+       EN-TÊTE
+       ========================================================================== */
+    .header {
+      text-align: center;
+      padding: 4px 8px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: #e2e8f0;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 6px;
+    }
+
+    .header h1 {
+      font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ==========================================================================
+       BARRE DE BOUTONS-PILULES (SÉLECTION SYNCHRONISÉE)
+       ========================================================================== */
+    .pills-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .pill-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .pill-btn:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .pill-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* États actifs des pilules */
+    .pill-btn.active[data-part="all"] {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .pill-btn.active[data-part="nodeA"] {
+      background: var(--c-nodeA);
+      color: #ffffff;
+      border-color: var(--c-nodeA);
+    }
+    .pill-btn.active[data-part="nodeB"] {
+      background: var(--c-nodeB);
+      color: #ffffff;
+      border-color: var(--c-nodeB);
+    }
+    .pill-btn.active[data-part="main"] {
+      background: var(--c-main);
+      color: #ffffff;
+      border-color: var(--c-main);
+    }
+    .pill-btn.active[data-part="branch1"] {
+      background: var(--c-branch1);
+      color: #ffffff;
+      border-color: var(--c-branch1);
+    }
+    .pill-btn.active[data-part="branch2"] {
+      background: var(--c-branch2);
+      color: #ffffff;
+      border-color: var(--c-branch2);
+    }
+    .pill-btn.active[data-part="corners"] {
+      background: var(--c-corners);
+      color: #ffffff;
+      border-color: var(--c-corners);
+    }
+
+    .pill-btn.active .pill-dot {
+      background: #ffffff !important;
+    }
+
+    /* ==========================================================================
+       GRILLE DES DEUX PANNEAUX SVG
+       ========================================================================== */
+    .panels-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .panels-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-card);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .panel-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    .svg-wrapper {
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      position: relative;
+    }
+
+    svg.circuit-svg {
+      width: 100%;
+      height: auto;
+      max-height: 370px;
+      display: block;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ==========================================================================
+       STYLES & ANIMATIONS INTERACTIVES DES SVG
+       ========================================================================== */
+    .svg-part {
+      transition: opacity 0.22s ease, filter 0.22s ease;
+    }
+
+    .hit-zone {
+      cursor: pointer;
+    }
+
+    /* Atténuation des éléments non sélectionnés */
+    .has-focus .svg-part {
+      opacity: 0.22;
+    }
+
+    .has-focus .svg-part.is-highlighted {
+      opacity: 1;
+    }
+
+    /* Mise en évidence spécifique des branches */
+    .svg-part.is-highlighted .wire-highlight {
+      opacity: 1 !important;
+    }
+
+    /* Pulsation douce sur les nœuds et coins mis en évidence */
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      50% { transform: scale(1.18); opacity: 0.35; }
+      100% { transform: scale(0.92); opacity: 0.85; }
+    }
+
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .is-highlighted .pulse-ring {
+      opacity: 1;
+      animation: pulseRing 1.5s ease-in-out infinite;
+    }
+
+    /* Halo lumineux des ampoules */
+    .bulb-glow {
+      transition: opacity 0.3s ease;
+    }
+
+    .bulb-off .bulb-glow {
+      opacity: 0 !important;
+    }
+
+    .bulb-off .bulb-glass {
+      fill: #e2e8f0 !important;
+    }
+
+    .bulb-off .bulb-filament {
+      stroke: #94a3b8 !important;
+    }
+
+    .bulb-off .schema-lamp-bg {
+      fill: #ffffff !important;
+    }
+
+    /* Déplacement lors du débranchement */
+    .detachable {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .l1-detached .l1-bulb-unit {
+      transform: translateY(-14px);
+    }
+
+    .l2-detached .l2-plug-left {
+      transform: translate(-16px, 6px) rotate(-14deg);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* Flèches de courant animées */
+    .current-layer {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .show-current .current-layer {
+      opacity: 1;
+    }
+
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+
+    .current-flow-path {
+      stroke-dasharray: 6 22;
+      animation: flowDash 1.1s linear infinite;
+    }
+
+    .current-off {
+      opacity: 0 !important;
+    }
+
+    /* ==========================================================================
+       OUTILS PÉDAGOGIQUES COMPLÉMENTAIRES
+       ========================================================================== */
+    .tools-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tool-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .toggle-btn {
+      appearance: none;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .toggle-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .toggle-btn.active-current {
+      background: #fffbeb;
+      border-color: #d97706;
+      color: #b45309;
+    }
+
+    .toggle-btn.active-disconnect {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #b91c1c;
+    }
+
+    .status-indicator {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+    }
+
+    .toggle-btn.active-current .status-indicator {
+      background: #d97706;
+    }
+
+    .toggle-btn.active-disconnect .status-indicator {
+      background: #dc2626;
+    }
+
+    /* ==========================================================================
+       BANDEAU PÉDAGOGIQUE DYNAMIQUE
+       ========================================================================== */
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-left: 5px solid #0f172a;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      transition: border-left-color 0.2s ease;
+    }
+
+    .info-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .info-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-status-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    .info-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .info-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .info-col {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+    }
+
+    .info-col h3 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+      margin-bottom: 4px;
+    }
+
+    .info-col p {
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .info-takeaway {
+      background: #f1f5f9;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.89rem;
+      color: var(--text-main);
+    }
+
+    .info-takeaway strong {
+      color: var(--text-main);
+    }
+
+    /* Alerte de test du débranchement */
+    .disconnect-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .disconnect-banner.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-container" id="appRoot">
+
+    <!-- EN-TÊTE -->
+    <header class="header">
+      <span class="header-badge">Physique-Chimie · Cycle 4</span>
+      <h1>Du circuit réel au schéma normalisé : nœuds et branches</h1>
+      <p>Survolez ou touchez un élément sur l'un des deux schémas (ou utilisez les boutons) pour observer sa correspondance.</p>
+    </header>
+
+    <!-- BARRE DE BOUTONS-PILULES -->
+    <nav class="pills-bar" aria-label="Sélection des éléments du circuit">
+      <button type="button" class="pill-btn active" data-part="all">
+        Vue complète
+      </button>
+      <button type="button" class="pill-btn" data-part="nodeA">
+        <span class="pill-dot" style="background: var(--c-nodeA);"></span>
+        Nœud A
+      </button>
+      <button type="button" class="pill-btn" data-part="nodeB">
+        <span class="pill-dot" style="background: var(--c-nodeB);"></span>
+        Nœud B
+      </button>
+      <button type="button" class="pill-btn" data-part="main">
+        <span class="pill-dot" style="background: var(--c-main);"></span>
+        Branche principale
+      </button>
+      <button type="button" class="pill-btn" data-part="branch1">
+        <span class="pill-dot" style="background: var(--c-branch1);"></span>
+        1<sup>re</sup> branche dérivée (L<sub>1</sub>)
+      </button>
+      <button type="button" class="pill-btn" data-part="branch2">
+        <span class="pill-dot" style="background: var(--c-branch2);"></span>
+        2<sup>e</sup> branche dérivée (L<sub>2</sub>)
+      </button>
+      <button type="button" class="pill-btn" data-part="corners">
+        <span class="pill-dot" style="background: var(--c-corners);"></span>
+        Coins à 90° (piège)
+      </button>
+    </nav>
+
+    <!-- DEUX PANNEAUX SVG CÔTE À CÔTE -->
+    <section class="panels-grid" aria-label="Comparaison montage réel et schéma normalisé">
+
+      <!-- ====================================================================
+           PANNEAU GAUCHE : MONTAGE RÉEL (PAILLASSE)
+           ==================================================================== -->
+      <article class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">1. Montage réel (paillasse)</h2>
+          <span class="panel-subtitle">Fiches bananes empilées sur L<sub>1</sub></span>
+        </div>
+        <div class="svg-wrapper">
+          <svg id="svgReal" class="circuit-svg" viewBox="0 0 420 340" role="img" aria-label="Montage réel en dérivation avec un générateur 6 V et deux lampes L1 et L2">
+            <defs>
+              <!-- Halo lumineux ampoule -->
+              <radialGradient id="bulbGlowGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fde047" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#facc15" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
+              </radialGradient>
+              <!-- Marqueur flèche courant -->
+              <marker id="arrowReal" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b45309"/>
+              </marker>
+            </defs>
+
+            <!-- BRANCHE PRINCIPALE (Générateur 6 V + fils rouge et noir jusqu'aux nœuds A et B) -->
+            <g class="svg-part" data-part="main">
+              <!-- Surlignage actif -->
+              <path class="wire-highlight" d="M 158 72 C 74 72, 66 181, 152 181" fill="none" stroke="#fca5a5" stroke-width="12" stroke-linecap="round" opacity="0"/>
+              <path class="wire-highlight" d="M 262 72 C 346 72, 354 181, 268 181" fill="none" stroke="#fca5a5" stroke-width="12" stroke-linecap="round" opacity="0"/>
+
+              <!-- Fils souples réels -->
+              <path d="M 158 72 C 74 72, 66 181, 152 181" fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M 262 72 C 346 72, 354 181, 268 181" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round"/>
+
+              <!-- Boîtier Générateur 6 V -->
+              <rect x="134" y="20" width="152" height="68" rx="8" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+              <rect x="142" y="28" width="136" height="24" rx="4" fill="#334155"/>
+              <text x="210" y="44" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" letter-spacing="0.5">GÉNÉRATEUR 6 V</text>
+              <!-- Voyant vert -->
+              <circle cx="210" cy="70" r="4" fill="#22c55e" stroke="#15803d" stroke-width="1"/>
+              <!-- Borne + (rouge) -->
+              <circle cx="158" cy="72" r="8" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+              <circle cx="158" cy="72" r="3" fill="#ffffff"/>
+              <text x="174" y="76" fill="#dc2626" font-size="14" font-weight="800">+</text>
+              <!-- Borne - (noire) -->
+              <circle cx="262" cy="72" r="8" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+              <circle cx="262" cy="72" r="3" fill="#ffffff"/>
+              <text x="242" y="76" fill="#1e293b" font-size="15" font-weight="800">−</text>
+
+              <!-- Zones de clic larges invisibles -->
+              <path class="hit-zone" data-part="main" d="M 158 72 C 74 72, 66 181, 152 181" fill="none" stroke="transparent" stroke-width="22"/>
+              <path class="hit-zone" data-part="main" d="M 262 72 C 346 72, 354 181, 268 181" fill="none" stroke="transparent" stroke-width="22"/>
+              <rect class="hit-zone" data-part="main" x="134" y="20" width="152" height="68" fill="transparent"/>
+            </g>
+
+            <!-- 2e BRANCHE DÉRIVÉE (Fils bleus + Lampe L2) -->
+            <g class="svg-part" data-part="branch2" id="realBranch2">
+              <!-- Surlignage actif -->
+              <path class="wire-highlight" d="M 148 188 C 68 196, 68 293, 152 293" fill="none" stroke="#93c5fd" stroke-width="12" stroke-linecap="round" opacity="0"/>
+              <path class="wire-highlight" d="M 272 188 C 352 196, 352 293, 268 293" fill="none" stroke="#93c5fd" stroke-width="12" stroke-linecap="round" opacity="0"/>
+
+              <!-- Fils souples bleus de dérivation -->
+              <path d="M 148 188 C 68 196, 68 293, 152 293" fill="none" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M 272 188 C 352 196, 352 293, 268 293" fill="none" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"/>
+
+              <!-- Support et Ampoule L2 -->
+              <g id="realLamp2">
+                <!-- Halo lumineux -->
+                <circle class="bulb-glow" cx="210" cy="252" r="34" fill="url(#bulbGlowGrad)"/>
+                <!-- Socle -->
+                <rect x="154" y="278" width="112" height="30" rx="5" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/>
+                <!-- Douille métallique -->
+                <rect x="196" y="268" width="28" height="12" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+                <!-- Ampoule en verre -->
+                <circle class="bulb-glass" cx="210" cy="252" r="18" fill="#fef08a" stroke="#64748b" stroke-width="1.8"/>
+                <!-- Filament -->
+                <path class="bulb-filament" d="M 203 266 L 206 250 L 210 255 L 214 250 L 217 266" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linejoin="round"/>
+                <!-- Étiquette L2 -->
+                <text x="210" y="298" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">L<tspan dy="3" font-size="10">2</tspan></text>
+                <!-- Bornes de L2 -->
+                <circle cx="166" cy="293" r="6" fill="#475569"/>
+                <circle cx="254" cy="293" r="6" fill="#475569"/>
+                <!-- Fiche banane gauche de L2 (détachable pour le test) -->
+                <g class="detachable l2-plug-left">
+                  <rect x="148" y="288" width="18" height="10" rx="3" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+                </g>
+                <!-- Fiche banane droite de L2 -->
+                <rect x="254" y="288" width="18" height="10" rx="3" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+              </g>
+
+              <!-- Zones de clic larges invisibles -->
+              <path class="hit-zone" data-part="branch2" d="M 148 188 C 68 196, 68 293, 152 293" fill="none" stroke="transparent" stroke-width="22"/>
+              <path class="hit-zone" data-part="branch2" d="M 272 188 C 352 196, 352 293, 268 293" fill="none" stroke="transparent" stroke-width="22"/>
+              <rect class="hit-zone" data-part="branch2" x="154" y="232" width="112" height="78" fill="transparent"/>
+            </g>
+
+            <!-- 1re BRANCHE DÉRIVÉE (Lampe L1 entre les deux nœuds A et B) -->
+            <g class="svg-part" data-part="branch1" id="realBranch1">
+              <!-- Surlignage actif autour de L1 -->
+              <rect class="wire-highlight" x="150" y="114" width="120" height="88" rx="12" fill="none" stroke="#6ee7b7" stroke-width="6" opacity="0"/>
+
+              <!-- Support et Ampoule L1 -->
+              <g id="realLamp1">
+                <!-- Socle -->
+                <rect x="154" y="166" width="112" height="30" rx="5" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/>
+                <!-- Douille métallique -->
+                <rect x="196" y="156" width="28" height="12" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+                <!-- Ensemble ampoule (se soulève si L1 est dévissée/débranchée) -->
+                <g class="detachable l1-bulb-unit">
+                  <circle class="bulb-glow" cx="210" cy="140" r="34" fill="url(#bulbGlowGrad)"/>
+                  <circle class="bulb-glass" cx="210" cy="140" r="18" fill="#fef08a" stroke="#64748b" stroke-width="1.8"/>
+                  <path class="bulb-filament" d="M 203 154 L 206 138 L 210 143 L 214 138 L 217 154" fill="none" stroke="#d97706" stroke-width="1.8" stroke-linejoin="round"/>
+                </g>
+                <!-- Étiquette L1 -->
+                <text x="210" y="186" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700">L<tspan dy="3" font-size="10">1</tspan></text>
+              </g>
+
+              <!-- Zone de clic large sur L1 (au centre, sans recouvrir les nœuds) -->
+              <rect class="hit-zone" data-part="branch1" x="178" y="118" width="64" height="82" fill="transparent"/>
+            </g>
+
+            <!-- NŒUD A : Empilement de fiches bananes sur la borne gauche de L1 -->
+            <g class="svg-part" data-part="nodeA">
+              <!-- Anneau de pulsation -->
+              <circle class="pulse-ring" cx="158" cy="183" r="21" fill="none" stroke="#d97706" stroke-width="3.5"/>
+              <!-- Borne gauche de L1 -->
+              <circle cx="166" cy="181" r="6" fill="#475569"/>
+              <!-- Fiche 1 (rouge, venant de G) -->
+              <rect x="148" y="176" width="19" height="10" rx="3" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+              <!-- Fiche 2 (bleue, empilée par-dessus, descendant vers L2) -->
+              <rect x="139" y="182" width="19" height="10" rx="3" fill="#2563eb" stroke="#ffffff" stroke-width="1.8"/>
+              <!-- Badge lettre A -->
+              <circle cx="132" cy="162" r="11" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+              <text x="132" y="166" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">A</text>
+              <!-- Zone de clic large -->
+              <circle class="hit-zone" data-part="nodeA" cx="154" cy="180" r="26" fill="transparent"/>
+            </g>
+
+            <!-- NŒUD B : Empilement de fiches bananes sur la borne droite de L1 -->
+            <g class="svg-part" data-part="nodeB">
+              <!-- Anneau de pulsation -->
+              <circle class="pulse-ring" cx="262" cy="183" r="21" fill="none" stroke="#7c3aed" stroke-width="3.5"/>
+              <!-- Borne droite de L1 -->
+              <circle cx="254" cy="181" r="6" fill="#475569"/>
+              <!-- Fiche 1 (noire, venant de G) -->
+              <rect x="253" y="176" width="19" height="10" rx="3" fill="#1e293b" stroke="#ffffff" stroke-width="1.5"/>
+              <!-- Fiche 2 (bleue, empilée par-dessus, descendant vers L2) -->
+              <rect x="262" y="182" width="19" height="10" rx="3" fill="#2563eb" stroke="#ffffff" stroke-width="1.8"/>
+              <!-- Badge lettre B -->
+              <circle cx="288" cy="162" r="11" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+              <text x="288" y="166" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">B</text>
+              <!-- Zone de clic large -->
+              <circle class="hit-zone" data-part="nodeB" cx="266" cy="180" r="26" fill="transparent"/>
+            </g>
+
+            <!-- COINS À 90° (PIÈGE) : Sur le montage réel, ce sont de simples courbes continues de fil -->
+            <g class="svg-part" data-part="corners">
+              <!-- 4 repères sur les courbes continues des fils -->
+              <circle class="pulse-ring" cx="95" cy="96" r="14" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="4 3"/>
+              <circle class="pulse-ring" cx="325" cy="96" r="14" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="4 3"/>
+              <circle class="pulse-ring" cx="89" cy="264" r="14" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="4 3"/>
+              <circle class="pulse-ring" cx="331" cy="264" r="14" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="4 3"/>
+            </g>
+
+            <!-- COUCHE ANIMÉE : SENS DU COURANT (Montage réel) -->
+            <g class="current-layer">
+              <!-- Branche principale (aller + retour) -->
+              <path id="currRealMain1" class="current-flow-path" d="M 150 72 C 74 72, 66 181, 145 181" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#arrowReal)"/>
+              <path id="currRealMain2" class="current-flow-path" d="M 275 181 C 354 181, 346 72, 270 72" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#arrowReal)"/>
+              <!-- Branche L2 -->
+              <path id="currRealB2a" class="current-flow-path" d="M 144 190 C 68 198, 68 293, 148 293" fill="none" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowReal)"/>
+              <path id="currRealB2b" class="current-flow-path" d="M 272 293 C 352 293, 352 198, 276 190" fill="none" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowReal)"/>
+            </g>
+          </svg>
+        </div>
+      </article>
+
+      <!-- ====================================================================
+           PANNEAU DROIT : SCHÉMA NORMALISÉ (EN ÉCHELLE)
+           ==================================================================== -->
+      <article class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">2. Schéma normalisé (en échelle)</h2>
+          <span class="panel-subtitle">Angles droits à 90° et intersections en T</span>
+        </div>
+        <div class="svg-wrapper">
+          <svg id="svgSchema" class="circuit-svg" viewBox="0 0 420 340" role="img" aria-label="Schéma normalisé en dérivation avec générateur G et lampes L1 et L2">
+            <defs>
+              <marker id="arrowSchema" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#b45309"/>
+              </marker>
+            </defs>
+
+            <!-- BRANCHE PRINCIPALE (Barreau supérieur + fils verticaux jusqu'aux nœuds A et B) -->
+            <g class="svg-part" data-part="main">
+              <!-- Surlignage actif -->
+              <polyline class="wire-highlight" points="75,170 75,58 188,58" fill="none" stroke="#fca5a5" stroke-width="11" stroke-linejoin="round" opacity="0"/>
+              <polyline class="wire-highlight" points="232,58 345,58 345,170" fill="none" stroke="#fca5a5" stroke-width="11" stroke-linejoin="round" opacity="0"/>
+
+              <!-- Traits normalisés -->
+              <polyline points="75,170 75,58 188,58" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="miter"/>
+              <polyline points="232,58 345,58 345,170" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="miter"/>
+
+              <!-- Symbole normalisé du Générateur -->
+              <circle cx="210" cy="58" r="22" fill="#ffffff" stroke="#0f172a" stroke-width="2.6"/>
+              <text x="210" y="65" text-anchor="middle" fill="#0f172a" font-size="20" font-weight="700">G</text>
+              <text x="176" y="48" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="800">+</text>
+              <text x="244" y="48" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="800">−</text>
+
+              <!-- Zones de clic larges -->
+              <polyline class="hit-zone" data-part="main" points="75,150 75,58 188,58" fill="none" stroke="transparent" stroke-width="22"/>
+              <polyline class="hit-zone" data-part="main" points="232,58 345,58 345,150" fill="none" stroke="transparent" stroke-width="22"/>
+              <circle class="hit-zone" data-part="main" cx="210" cy="58" r="28" fill="transparent"/>
+            </g>
+
+            <!-- 1re BRANCHE DÉRIVÉE (Barreau central avec L1) -->
+            <g class="svg-part" data-part="branch1" id="schemaBranch1">
+              <!-- Surlignage actif -->
+              <line class="wire-highlight" x1="75" y1="170" x2="188" y2="170" stroke="#6ee7b7" stroke-width="11" opacity="0"/>
+              <line class="wire-highlight" x1="232" y1="170" x2="345" y2="170" stroke="#6ee7b7" stroke-width="11" opacity="0"/>
+
+              <!-- Fil gauche (continu par défaut, coupé si L1 débranchée) -->
+              <line id="schemaL1WireClosed" x1="75" y1="170" x2="188" y2="170" stroke="#0f172a" stroke-width="2.8"/>
+              <g id="schemaL1WireOpen" style="display: none;">
+                <line x1="75" y1="170" x2="118" y2="170" stroke="#0f172a" stroke-width="2.8"/>
+                <line x1="146" y1="170" x2="188" y2="170" stroke="#0f172a" stroke-width="2.8"/>
+                <line x1="118" y1="170" x2="144" y2="156" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="118" cy="170" r="3" fill="#dc2626"/>
+                <circle cx="146" cy="170" r="3" fill="#dc2626"/>
+              </g>
+              <!-- Fil droit -->
+              <line x1="232" y1="170" x2="345" y2="170" stroke="#0f172a" stroke-width="2.8"/>
+
+              <!-- Symbole normalisé Lampe L1 -->
+              <g id="schemaLamp1">
+                <circle class="schema-lamp-bg" cx="210" cy="170" r="22" fill="#fef9c3" stroke="#0f172a" stroke-width="2.6"/>
+                <line x1="194.5" y1="154.5" x2="225.5" y2="185.5" stroke="#0f172a" stroke-width="2.4"/>
+                <line x1="225.5" y1="154.5" x2="194.5" y2="185.5" stroke="#0f172a" stroke-width="2.4"/>
+                <text x="210" y="140" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">L<tspan dy="3" font-size="10">1</tspan></text>
+              </g>
+
+              <!-- Zones de clic larges -->
+              <line class="hit-zone" data-part="branch1" x1="98" y1="170" x2="322" y2="170" stroke="transparent" stroke-width="24"/>
+              <circle class="hit-zone" data-part="branch1" cx="210" cy="170" r="28" fill="transparent"/>
+            </g>
+
+            <!-- 2e BRANCHE DÉRIVÉE (Barreau inférieur avec L2) -->
+            <g class="svg-part" data-part="branch2" id="schemaBranch2">
+              <!-- Surlignage actif -->
+              <polyline class="wire-highlight" points="75,170 75,282 188,282" fill="none" stroke="#93c5fd" stroke-width="11" stroke-linejoin="round" opacity="0"/>
+              <polyline class="wire-highlight" points="232,282 345,282 345,170" fill="none" stroke="#93c5fd" stroke-width="11" stroke-linejoin="round" opacity="0"/>
+
+              <!-- Fil gauche (continu par défaut, coupé si L2 débranchée) -->
+              <polyline id="schemaL2WireClosed" points="75,170 75,282 188,282" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="miter"/>
+              <g id="schemaL2WireOpen" style="display: none;">
+                <polyline points="75,170 75,282 118,282" fill="none" stroke="#0f172a" stroke-width="2.8"/>
+                <line x1="146" y1="282" x2="188" y2="282" stroke="#0f172a" stroke-width="2.8"/>
+                <line x1="118" y1="282" x2="144" y2="268" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="118" cy="282" r="3" fill="#dc2626"/>
+                <circle cx="146" cy="282" r="3" fill="#dc2626"/>
+              </g>
+              <!-- Fil droit -->
+              <polyline points="232,282 345,282 345,170" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linejoin="miter"/>
+
+              <!-- Symbole normalisé Lampe L2 -->
+              <g id="schemaLamp2">
+                <circle class="schema-lamp-bg" cx="210" cy="282" r="22" fill="#fef9c3" stroke="#0f172a" stroke-width="2.6"/>
+                <line x1="194.5" y1="266.5" x2="225.5" y2="297.5" stroke="#0f172a" stroke-width="2.4"/>
+                <line x1="225.5" y1="266.5" x2="194.5" y2="297.5" stroke="#0f172a" stroke-width="2.4"/>
+                <text x="210" y="252" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700">L<tspan dy="3" font-size="10">2</tspan></text>
+              </g>
+
+              <!-- Zones de clic larges -->
+              <polyline class="hit-zone" data-part="branch2" points="75,192 75,282 188,282" fill="none" stroke="transparent" stroke-width="22"/>
+              <polyline class="hit-zone" data-part="branch2" points="232,282 345,282 345,192" fill="none" stroke="transparent" stroke-width="22"/>
+              <circle class="hit-zone" data-part="branch2" cx="210" cy="282" r="28" fill="transparent"/>
+            </g>
+
+            <!-- NŒUD A (Intersection en T à gauche) -->
+            <g class="svg-part" data-part="nodeA">
+              <circle class="pulse-ring" cx="75" cy="170" r="18" fill="none" stroke="#d97706" stroke-width="3.5"/>
+              <circle cx="75" cy="170" r="6" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/>
+              <text x="53" y="175" text-anchor="middle" fill="#d97706" font-size="16" font-weight="800">A</text>
+              <circle class="hit-zone" data-part="nodeA" cx="75" cy="170" r="24" fill="transparent"/>
+            </g>
+
+            <!-- NŒUD B (Intersection en T à droite) -->
+            <g class="svg-part" data-part="nodeB">
+              <circle class="pulse-ring" cx="345" cy="170" r="18" fill="none" stroke="#7c3aed" stroke-width="3.5"/>
+              <circle cx="345" cy="170" r="6" fill="#7c3aed" stroke="#ffffff" stroke-width="1.8"/>
+              <text x="367" y="175" text-anchor="middle" fill="#7c3aed" font-size="16" font-weight="800">B</text>
+              <circle class="hit-zone" data-part="nodeB" cx="345" cy="170" r="24" fill="transparent"/>
+            </g>
+
+            <!-- COINS À 90° (PIÈGE CLASSIQUE : NE SONT PAS DES NŒUDS) -->
+            <g class="svg-part" data-part="corners">
+              <!-- Repères visuels sur les 4 angles droits -->
+              <g class="pulse-ring">
+                <circle cx="75" cy="58" r="14" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <text x="48" y="45" fill="#475569" font-size="11" font-weight="700">≠ nœud</text>
+              </g>
+              <g class="pulse-ring">
+                <circle cx="345" cy="58" r="14" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <text x="372" y="45" text-anchor="end" fill="#475569" font-size="11" font-weight="700">≠ nœud</text>
+              </g>
+              <g class="pulse-ring">
+                <circle cx="75" cy="282" r="14" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <text x="48" y="304" fill="#475569" font-size="11" font-weight="700">≠ nœud</text>
+              </g>
+              <g class="pulse-ring">
+                <circle cx="345" cy="282" r="14" fill="none" stroke="#475569" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <text x="372" y="304" text-anchor="end" fill="#475569" font-size="11" font-weight="700">≠ nœud</text>
+              </g>
+              <!-- Zones de clic sur les 4 coins -->
+              <circle class="hit-zone" data-part="corners" cx="75" cy="58" r="20" fill="transparent"/>
+              <circle class="hit-zone" data-part="corners" cx="345" cy="58" r="20" fill="transparent"/>
+              <circle class="hit-zone" data-part="corners" cx="75" cy="282" r="20" fill="transparent"/>
+              <circle class="hit-zone" data-part="corners" cx="345" cy="282" r="20" fill="transparent"/>
+            </g>
+
+            <!-- COUCHE ANIMÉE : SENS DU COURANT (Schéma normalisé) -->
+            <g class="current-layer">
+              <!-- Branche principale -->
+              <polyline id="currSchemaMain1" class="current-flow-path" points="184,58 75,58 75,162" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#arrowSchema)"/>
+              <polyline id="currSchemaMain2" class="current-flow-path" points="345,162 345,58 236,58" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#arrowSchema)"/>
+              <!-- Branche L1 -->
+              <line id="currSchemaB1a" class="current-flow-path" x1="84" y1="170" x2="182" y2="170" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowSchema)"/>
+              <line id="currSchemaB1b" class="current-flow-path" x1="238" y1="170" x2="336" y2="170" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowSchema)"/>
+              <!-- Branche L2 -->
+              <polyline id="currSchemaB2a" class="current-flow-path" points="75,178 75,282 182,282" fill="none" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowSchema)"/>
+              <polyline id="currSchemaB2b" class="current-flow-path" points="238,282 345,282 345,178" fill="none" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowSchema)"/>
+            </g>
+          </svg>
+        </div>
+      </article>
+    </section>
+
+    <!-- OUTILS PÉDAGOGIQUES COMPLÉMENTAIRES -->
+    <section class="tools-bar" aria-label="Outils pédagogiques complémentaires">
+      <div class="tool-group">
+        <span class="tool-label">Visualisation :</span>
+        <button type="button" class="toggle-btn" id="btnCurrent" aria-pressed="false">
+          <span class="status-indicator"></span>
+          Sens du courant (+ → −)
+        </button>
+      </div>
+      <div class="tool-group">
+        <span class="tool-label">Test du débranchement :</span>
+        <button type="button" class="toggle-btn" id="btnDetachL1" aria-pressed="false">
+          <span class="status-indicator"></span>
+          Débrancher L<sub>1</sub>
+        </button>
+        <button type="button" class="toggle-btn" id="btnDetachL2" aria-pressed="false">
+          <span class="status-indicator"></span>
+          Débrancher L<sub>2</sub>
+        </button>
+      </div>
+    </section>
+
+    <!-- BANDEAU PÉDAGOGIQUE DYNAMIQUE -->
+    <section class="info-card" id="infoCard" aria-live="polite">
+      <div class="info-header">
+        <h2 class="info-title" id="infoTitle">Vue complète du circuit en dérivation</h2>
+        <span class="info-status-badge" id="infoLockBadge">Survolez ou cliquez un élément</span>
+      </div>
+      <div class="info-columns">
+        <div class="info-col">
+          <h3>Sur le montage réel</h3>
+          <p id="infoReal"></p>
+        </div>
+        <div class="info-col">
+          <h3>Sur le schéma normalisé</h3>
+          <p id="infoSchema"></p>
+        </div>
+      </div>
+      <div class="info-takeaway" id="infoTakeaway"></div>
+      <div class="disconnect-banner" id="disconnectBanner"></div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         DONNÉES PÉDAGOGIQUES POUR CHAQUE ÉLÉMENT
+         ====================================================================== */
+      const CONTENT = {
+        all: {
+          title: 'Vue complète : un circuit en dérivation à 3 branches',
+          color: '#0f172a',
+          real: 'Les dipôles sont reliés par des fils souples. Pour brancher L₂ en dérivation sur L₁, on empile les fiches bananes directement sur les bornes de L₁.',
+          schema: 'Le circuit est représenté « en échelle » avec uniquement des traits horizontaux et verticaux. Les nœuds A et B sont dessinés sous forme d’intersections en T.',
+          takeaway: '<strong>À retenir :</strong> Un circuit en dérivation comporte plusieurs boucles indépendantes. Ici, les deux nœuds A et B délimitent 3 branches : 1 branche principale et 2 branches dérivées.'
+        },
+        nodeA: {
+          title: 'Nœud A (point de partage du courant)',
+          color: '#d97706',
+          real: 'C’est la borne gauche de L₁ où deux fiches bananes (rouge et bleue) sont empilées. Le courant y dispose de 3 chemins : le fil venant du générateur, la lampe L₁ et le fil vers L₂.',
+          schema: 'C’est l’intersection en T à gauche, marquée d’un point net et de la lettre A, où se rejoignent 3 segments de fil.',
+          takeaway: '<strong>À retenir :</strong> Un nœud est un point du circuit où au moins 3 fils (ou 3 chemins électriques) se rejoignent. Décaler le nœud de la borne vers l’intersection en T ne change rien électriquement.'
+        },
+        nodeB: {
+          title: 'Nœud B (point de rassemblement du courant)',
+          color: '#7c3aed',
+          real: 'C’est la borne droite de L₁ où la fiche noire (retour vers G) et la fiche bleue (retour de L₂) sont empilées. Les courants issus de L₁ et L₂ s’y rassemblent.',
+          schema: 'C’est l’intersection en T à droite, marquée d’un point net et de la lettre B, où les 3 branches se rejoignent à nouveau.',
+          takeaway: '<strong>À retenir :</strong> Entre les deux mêmes nœuds A et B sont branchées toutes les branches du circuit. C’est la signature d’un montage en dérivation.'
+        },
+        main: {
+          title: 'Branche principale (contient le générateur)',
+          color: '#dc2626',
+          real: 'Elle part du nœud A, remonte par le fil rouge jusqu’au générateur 6 V, puis redescend par le fil noir jusqu’au nœud B.',
+          schema: 'C’est le barreau supérieur contenant le symbole du générateur (G), délimité par les deux nœuds A et B.',
+          takeaway: '<strong>À retenir :</strong> La branche principale est toujours celle qui contient le générateur. Tout le courant du circuit y circule.'
+        },
+        branch1: {
+          title: '1re branche dérivée (contient la lampe L₁)',
+          color: '#059669',
+          real: 'C’est la portion de circuit située entre les deux bornes de L₁ (qui portent les nœuds A et B).',
+          schema: 'C’est le barreau central reliant directement le nœud A au nœud B en passant par le symbole de la lampe L₁.',
+          takeaway: '<strong>À retenir :</strong> Même si les fiches de L₂ sont empilées sur L₁ en réel, L₁ possède bien sa propre branche dérivée entre A et B.'
+        },
+        branch2: {
+          title: '2e branche dérivée (contient la lampe L₂)',
+          color: '#2563eb',
+          real: 'Elle part du nœud A par le fil bleu gauche, traverse la lampe L₂, puis remonte par le fil bleu droit jusqu’au nœud B.',
+          schema: 'C’est le barreau inférieur reliant le nœud A au nœud B en passant par le symbole de la lampe L₂.',
+          takeaway: '<strong>À retenir :</strong> Chaque récepteur ajouté en dérivation forme une nouvelle branche dérivée entre les deux mêmes nœuds A et B.'
+        },
+        corners: {
+          title: 'Coins à 90° : attention au piège !',
+          color: '#475569',
+          real: 'Sur la paillasse, il n’y a aucun raccord à ces endroits : ce sont simplement des portions continues d’un même fil souple qui se courbe.',
+          schema: 'Les 4 angles droits (haut-gauche, haut-droit, bas-gauche, bas-droit) relient seulement 2 segments : on ne met jamais de point de nœud dessus.',
+          takeaway: '<strong>À retenir :</strong> Un angle droit à 90° sur un schéma normalisé n’est PAS un nœud ! Ce n’est qu’un simple virage d’un même fil.'
+        }
+      };
+
+      /* ======================================================================
+         ÉTAT DE L'APPLICATION
+         ====================================================================== */
+      const state = {
+        lockedPart: 'all',    // Élément verrouillé par clic/tap
+        hoveredPart: null,    // Élément survolé temporairement à la souris
+        showCurrent: false,
+        detachL1: false,
+        detachL2: false
+      };
+
+      /* ======================================================================
+         RÉFÉRENCES DOM
+         ====================================================================== */
+      const appRoot = document.getElementById('appRoot');
+      const pillButtons = document.querySelectorAll('.pill-btn');
+      const svgParts = document.querySelectorAll('.svg-part');
+      const hitZones = document.querySelectorAll('.hit-zone');
+
+      const infoCard = document.getElementById('infoCard');
+      const infoTitle = document.getElementById('infoTitle');
+      const infoLockBadge = document.getElementById('infoLockBadge');
+      const infoReal = document.getElementById('infoReal');
+      const infoSchema = document.getElementById('infoSchema');
+      const infoTakeaway = document.getElementById('infoTakeaway');
+      const disconnectBanner = document.getElementById('disconnectBanner');
+
+      const btnCurrent = document.getElementById('btnCurrent');
+      const btnDetachL1 = document.getElementById('btnDetachL1');
+      const btnDetachL2 = document.getElementById('btnDetachL2');
+
+      const realLamp1 = document.getElementById('realLamp1');
+      const realLamp2 = document.getElementById('realLamp2');
+      const schemaLamp1 = document.getElementById('schemaLamp1');
+      const schemaLamp2 = document.getElementById('schemaLamp2');
+      const schemaL1WireClosed = document.getElementById('schemaL1WireClosed');
+      const schemaL1WireOpen = document.getElementById('schemaL1WireOpen');
+      const schemaL2WireClosed = document.getElementById('schemaL2WireClosed');
+      const schemaL2WireOpen = document.getElementById('schemaL2WireOpen');
+
+      const currRealMain1 = document.getElementById('currRealMain1');
+      const currRealMain2 = document.getElementById('currRealMain2');
+      const currRealB2a = document.getElementById('currRealB2a');
+      const currRealB2b = document.getElementById('currRealB2b');
+      const currSchemaMain1 = document.getElementById('currSchemaMain1');
+      const currSchemaMain2 = document.getElementById('currSchemaMain2');
+      const currSchemaB1a = document.getElementById('currSchemaB1a');
+      const currSchemaB1b = document.getElementById('currSchemaB1b');
+      const currSchemaB2a = document.getElementById('currSchemaB2a');
+      const currSchemaB2b = document.getElementById('currSchemaB2b');
+
+      /* ======================================================================
+         MISE À JOUR DE L'AFFICHAGE
+         ====================================================================== */
+      function renderHighlight() {
+        const activePart = state.hoveredPart || state.lockedPart;
+        const isFocused = activePart !== 'all';
+
+        // Classe globale d'atténuation
+        appRoot.classList.toggle('has-focus', isFocused);
+
+        // Mise en évidence des groupes SVG
+        svgParts.forEach(function (el) {
+          const part = el.getAttribute('data-part');
+          el.classList.toggle('is-highlighted', isFocused && part === activePart);
+        });
+
+        // Mise à jour des boutons-pilules
+        pillButtons.forEach(function (btn) {
+          const part = btn.getAttribute('data-part');
+          btn.classList.toggle('active', part === activePart);
+        });
+
+        // Mise à jour du bandeau pédagogique
+        const data = CONTENT[activePart] || CONTENT.all;
+        infoCard.style.borderLeftColor = data.color;
+        infoTitle.textContent = data.title;
+        infoReal.textContent = data.real;
+        infoSchema.textContent = data.schema;
+        infoTakeaway.innerHTML = data.takeaway;
+
+        if (state.lockedPart !== 'all') {
+          infoLockBadge.textContent = 'Sélection verrouillée (cliquez « Vue complète » pour réinitialiser)';
+        } else if (state.hoveredPart) {
+          infoLockBadge.textContent = 'Aperçu au survol (cliquez pour verrouiller)';
+        } else {
+          infoLockBadge.textContent = 'Survolez ou cliquez un élément';
+        }
+      }
+
+      function renderTools() {
+        // Sens du courant
+        appRoot.classList.toggle('show-current', state.showCurrent);
+        btnCurrent.classList.toggle('active-current', state.showCurrent);
+        btnCurrent.setAttribute('aria-pressed', String(state.showCurrent));
+
+        // Débranchement L1
+        appRoot.classList.toggle('l1-detached', state.detachL1);
+        btnDetachL1.classList.toggle('active-disconnect', state.detachL1);
+        btnDetachL1.setAttribute('aria-pressed', String(state.detachL1));
+        realLamp1.classList.toggle('bulb-off', state.detachL1);
+        schemaLamp1.classList.toggle('bulb-off', state.detachL1);
+        schemaL1WireClosed.style.display = state.detachL1 ? 'none' : 'inline';
+        schemaL1WireOpen.style.display = state.detachL1 ? 'inline' : 'none';
+
+        // Débranchement L2
+        appRoot.classList.toggle('l2-detached', state.detachL2);
+        btnDetachL2.classList.toggle('active-disconnect', state.detachL2);
+        btnDetachL2.setAttribute('aria-pressed', String(state.detachL2));
+        realLamp2.classList.toggle('bulb-off', state.detachL2);
+        schemaLamp2.classList.toggle('bulb-off', state.detachL2);
+        schemaL2WireClosed.style.display = state.detachL2 ? 'none' : 'inline';
+        schemaL2WireOpen.style.display = state.detachL2 ? 'inline' : 'none';
+
+        // Gestion fine des flèches de courant selon les branches ouvertes
+        const mainOff = state.detachL1 && state.detachL2;
+        [currRealMain1, currRealMain2, currSchemaMain1, currSchemaMain2].forEach(function (el) {
+          el.classList.toggle('current-off', mainOff);
+        });
+        [currSchemaB1a, currSchemaB1b].forEach(function (el) {
+          el.classList.toggle('current-off', state.detachL1);
+        });
+        [currRealB2a, currRealB2b, currSchemaB2a, currSchemaB2b].forEach(function (el) {
+          el.classList.toggle('current-off', state.detachL2);
+        });
+
+        // Message explicatif du test du débranchement
+        if (state.detachL1 && state.detachL2) {
+          disconnectBanner.innerHTML = '<strong>Test du débranchement :</strong> Les deux branches dérivées sont ouvertes. Aucune boucle n’est fermée : le courant ne circule plus nulle part et les deux lampes sont éteintes.';
+          disconnectBanner.classList.add('visible');
+        } else if (state.detachL1) {
+          disconnectBanner.innerHTML = '<strong>Test du débranchement (L₁ ouverte) :</strong> L₁ s’éteint, mais la boucle passant par le générateur et L₂ reste fermée : L₂ continue de briller normalement !';
+          disconnectBanner.classList.add('visible');
+        } else if (state.detachL2) {
+          disconnectBanner.innerHTML = '<strong>Test du débranchement (L₂ ouverte) :</strong> L₂ s’éteint, mais la boucle passant par le générateur et L₁ reste fermée : L₁ continue de briller normalement !';
+          disconnectBanner.classList.add('visible');
+        } else {
+          disconnectBanner.classList.remove('visible');
+        }
+      }
+
+      /* ======================================================================
+         ÉCOUTEURS D'ÉVÉNEMENTS (SOURIS + TACTILE)
+         ====================================================================== */
+      // Boutons-pilules
+      pillButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const part = btn.getAttribute('data-part');
+          if (part === 'all' || state.lockedPart === part) {
+            state.lockedPart = 'all';
+          } else {
+            state.lockedPart = part;
+          }
+          state.hoveredPart = null;
+          renderHighlight();
+        });
+      });
+
+      // Zones interactives dans les deux SVG
+      hitZones.forEach(function (zone) {
+        const part = zone.getAttribute('data-part');
+
+        zone.addEventListener('mouseenter', function () {
+          state.hoveredPart = part;
+          renderHighlight();
+        });
+
+        zone.addEventListener('mouseleave', function () {
+          if (state.hoveredPart === part) {
+            state.hoveredPart = null;
+            renderHighlight();
+          }
+        });
+
+        zone.addEventListener('click', function (e) {
+          e.stopPropagation();
+          state.lockedPart = (state.lockedPart === part) ? 'all' : part;
+          state.hoveredPart = null;
+          renderHighlight();
+        });
+      });
+
+      // Boutons outils
+      btnCurrent.addEventListener('click', function () {
+        state.showCurrent = !state.showCurrent;
+        renderTools();
+      });
+
+      btnDetachL1.addEventListener('click', function () {
+        state.detachL1 = !state.detachL1;
+        renderTools();
+      });
+
+      btnDetachL2.addEventListener('click', function () {
+        state.detachL2 = !state.detachL2;
+        renderTools();
+      });
+
+      // Initialisation
+      renderHighlight();
+      renderTools();
+    })();
+  </script>
+</body>
+</html>
