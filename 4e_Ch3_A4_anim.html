@@ -1,0 +1,2153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TP guidé : Loi des tensions dans un circuit en dérivation</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --blue: #0284c7;
+    --blue-soft: #f0f9ff;
+    --pink: #db2777;
+    --amber: #d97706;
+    --amber-soft: #fffbeb;
+    --border: #e2e8f0;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 12px;
+    max-width: 1020px;
+    margin: 0 auto;
+  }
+
+  /* ===== EN-TÊTE ===== */
+  header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  header h1 {
+    font-size: 1.32rem;
+    color: #0f172a;
+  }
+
+  .score-pill {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border: 2px solid #bfdbfe;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .problematique {
+    background: #f8fafc;
+    border-left: 4px solid var(--primary);
+    padding: 7px 12px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    color: #334155;
+  }
+
+  /* ===== BARRE DE PROGRESSION DES 6 ÉTAPES ===== */
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .step-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 9px 6px;
+    border: 2px solid var(--border);
+    background: var(--card);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.78rem;
+    text-align: center;
+    min-height: 58px;
+  }
+
+  .step-nav-btn:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+
+  .step-nav-btn.active {
+    background: var(--primary);
+    border-color: var(--primary-dark);
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  }
+
+  .step-nav-btn.completed:not(.active) {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: #166534;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .step-nav-btn.active .step-num {
+    background: #ffffff;
+    color: var(--primary-dark);
+  }
+
+  .step-nav-btn.completed .step-num {
+    background: var(--green);
+    color: #ffffff;
+  }
+
+  /* ===== PANNEAUX D'ÉTAPES ===== */
+  .step-panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+
+  .step-panel.active { display: block; }
+
+  .objective-banner {
+    background: var(--primary-soft);
+    border: 1.5px solid #bfdbfe;
+    border-radius: 11px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 0.92rem;
+    color: #1e3a8a;
+  }
+
+  .section-title {
+    font-size: 1.05rem;
+    color: #0f172a;
+    margin: 14px 0 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ===== SCÈNE SVG ===== */
+  .svg-stage {
+    width: 100%;
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* ===== CONTRÔLES & BOUTONS ===== */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  .btn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s ease, opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    background: #e2e8f0;
+    color: var(--text);
+    min-height: 42px;
+  }
+
+  .btn:hover { opacity: 0.92; }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-pink { background: var(--pink); color: #fff; }
+  .btn-outline { background: #fff; border: 2px solid #cbd5e1; color: var(--text); }
+  .btn-outline.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+  }
+  .btn-outline.valid-choice {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: #166534;
+  }
+  .btn-outline.wrong-choice {
+    border-color: var(--red);
+    background: var(--red-soft);
+    color: #991b1b;
+  }
+
+  /* ===== BOÎTES PÉDAGOGIQUES ===== */
+  .instruction-box {
+    background: var(--primary-soft);
+    border-left: 5px solid var(--primary);
+    padding: 11px 14px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 12px;
+    font-size: 0.94rem;
+  }
+  .instruction-box.loop1-box { background: var(--amber-soft); border-left-color: var(--amber); }
+  .instruction-box.loop2-box { background: var(--blue-soft); border-left-color: var(--blue); }
+  .instruction-box.done-box  { background: var(--green-soft); border-left-color: var(--green); }
+  .instruction-box.warn-box  { background: var(--red-soft); border-left-color: var(--red); }
+
+  .loop-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .tag-b1 { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .tag-b2 { background: #e0f2fe; color: #075985; border: 1px solid #0284c7; }
+  .tag-ok { background: #dcfce7; color: #166534; border: 1px solid #16a34a; }
+  .tag-warn { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; }
+
+  /* ===== TRACKER 2 BOUCLES ===== */
+  .loop-tracker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .loop-group {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    background: #f8fafc;
+  }
+  .loop-group.active-b1 { border-color: #f59e0b; background: var(--amber-soft); }
+  .loop-group.active-b2 { border-color: #0284c7; background: var(--blue-soft); }
+  .loop-group.complete  { border-color: var(--green); background: var(--green-soft); }
+  .loop-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    color: #334155;
+  }
+  .loop-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill-step {
+    flex: 1 1 auto;
+    padding: 7px 8px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    text-align: center;
+  }
+  .pill-step.done { background: #dcfce7; border-color: var(--green); color: #166534; }
+  .pill-step.current { background: var(--primary); border-color: var(--primary-dark); color: #fff; }
+
+  /* ===== CARTES QUESTIONS FICHE PAPIER ===== */
+  .question-card {
+    background: #f8fafc;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 14px;
+  }
+  .question-card.validated {
+    border-color: var(--green);
+    background: #f0fdf4;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .q-badge {
+    background: #0f172a;
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .q-status {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .question-card.validated .q-status { color: var(--green); }
+
+  .feedback {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: none;
+  }
+  .feedback.ok {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+    border: 1.5px solid #86efac;
+  }
+  .feedback.ko {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1.5px solid #fca5a5;
+  }
+
+  .paper-link {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: #fef9c3;
+    border-left: 4px solid #ca8a04;
+    color: #854d0e;
+    font-size: 0.88rem;
+    font-weight: 600;
+    display: none;
+  }
+  .paper-link.show { display: block; }
+
+  /* ===== FORMULAIRES & GRILLES ===== */
+  .measure-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin: 10px 0;
+  }
+  .measure-input-box {
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+  }
+  .measure-input-box label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 6px;
+    font-size: 0.95rem;
+  }
+  .measure-input-box input {
+    width: 90px;
+    padding: 8px;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    color: #0f172a;
+  }
+  .measure-input-box input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+
+  .relation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .relation-card {
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .relation-card:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .relation-card.circled {
+    border: 3px solid var(--green);
+    background: var(--green-soft);
+    color: #166534;
+    border-radius: 999px;
+    box-shadow: 0 0 0 3px #bbf7d0;
+  }
+  .relation-card.wrong {
+    border-color: var(--red);
+    background: var(--red-soft);
+    color: #991b1b;
+  }
+
+  /* Étiquettes Question 4 */
+  .sentence-zone {
+    min-height: 54px;
+    background: #fff;
+    border: 2px dashed #94a3b8;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 10px 0;
+  }
+  .word-chip {
+    padding: 8px 13px;
+    background: #eff6ff;
+    border: 2px solid #93c5fd;
+    color: #1e3a8a;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .word-chip:hover { background: #dbeafe; }
+  .word-chip.used { opacity: 0.35; pointer-events: none; }
+
+  /* Pied de page navigation */
+  .step-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 2px solid var(--border);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Bilan récapitulatif */
+  .recap-box {
+    display: none;
+    margin-top: 14px;
+    background: #ffffff;
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .recap-box.show { display: block; }
+  .recap-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 0.9rem;
+  }
+  .recap-table th, .recap-table td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .recap-table th { background: #eff6ff; color: #1e3a8a; }
+
+  /* Animations SVG */
+  @keyframes pulseNode {
+    0%, 100% { r: 10; opacity: 1; }
+    50% { r: 19; opacity: 0.25; }
+  }
+  .node-pulse { animation: pulseNode 1.3s infinite ease-in-out; }
+
+  @keyframes wireAppear {
+    from { stroke-dashoffset: 1050; }
+    to { stroke-dashoffset: 0; }
+  }
+  .wire-draw {
+    stroke-dasharray: 1050;
+    animation: wireAppear 0.65s ease-out forwards;
+  }
+
+  @keyframes alertBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .alert-blink { animation: alertBlink 0.85s infinite ease-in-out; }
+
+  .clickable-zone { cursor: pointer; transition: opacity 0.2s; }
+  .clickable-zone:hover { opacity: 0.82; }
+
+  @media (max-width: 720px) {
+    .stepper { grid-template-columns: repeat(3, 1fr); }
+    .loop-tracker { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.15rem; }
+    .step-panel { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== EN-TÊTE ==================== -->
+<header>
+  <div class="header-top">
+    <h1>TP guidé : Loi des tensions dans un circuit en dérivation</h1>
+    <div class="score-pill" id="globalScore">Questions validées : 0 / 10</div>
+  </div>
+  <div class="problematique">
+    <strong>Problématique :</strong> Comment se répartit la tension du générateur entre des récepteurs branchés en dérivation ?
+  </div>
+</header>
+
+<!-- ==================== BARRE DE PROGRESSION (6 ÉTAPES) ==================== -->
+<nav class="stepper" id="stepperNav" aria-label="Étapes du TP">
+  <button class="step-nav-btn active" onclick="goStep(1)" id="navStep1">
+    <span class="step-num" id="numStep1">1</span>
+    <span>Montage &amp; Éclat</span>
+  </button>
+  <button class="step-nav-btn" onclick="goStep(2)" id="navStep2">
+    <span class="step-num" id="numStep2">2</span>
+    <span>Mesures (Voltmètre)</span>
+  </button>
+  <button class="step-nav-btn" onclick="goStep(3)" id="navStep3">
+    <span class="step-num" id="numStep3">3</span>
+    <span>Schéma (Q1a-1b)</span>
+  </button>
+  <button class="step-nav-btn" onclick="goStep(4)" id="navStep4">
+    <span class="step-num" id="numStep4">4</span>
+    <span>Loi (Q2-3-4)</span>
+  </button>
+  <button class="step-nav-btn" onclick="goStep(5)" id="navStep5">
+    <span class="step-num" id="numStep5">5</span>
+    <span>Adaptation (Q5)</span>
+  </button>
+  <button class="step-nav-btn" onclick="goStep(6)" id="navStep6">
+    <span class="step-num" id="numStep6">6</span>
+    <span>Camping-car (Q6)</span>
+  </button>
+</nav>
+
+<!-- ==================== ÉTAPE 1 : MONTER LE CIRCUIT (DOC. 1) & OBSERVER L'ÉCLAT ==================== -->
+<section class="step-panel active" id="step1">
+  <div class="objective-banner">
+    <strong>Étape 1 — Objectif :</strong> Réaliser le montage en dérivation sur la paillasse (Doc. 1) puis compléter l'encadré <strong>« Observation de l'éclat des lampes »</strong> (Page 1 de la fiche).
+  </div>
+
+  <div class="loop-tracker" id="loopTracker1"></div>
+  <div class="instruction-box" id="stepInstruction1"></div>
+
+  <div class="controls">
+    <button class="btn" id="btnPrevWire1" onclick="changeWire1(-1)">⬅ Fil précédent</button>
+    <button class="btn btn-primary" id="btnNextWire1" onclick="changeWire1(1)">Fil suivant ➡</button>
+    <button class="btn btn-outline" onclick="setWire1(0)">🔄 Recommencer le montage</button>
+  </div>
+
+  <div class="svg-stage">
+    <svg viewBox="0 0 840 425" id="svgBuild1">
+      <defs>
+        <filter id="shadowSoft1" x="-15%" y="-15%" width="140%" height="140%">
+          <feDropShadow dx="4" dy="8" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.22"/>
+        </filter>
+        <filter id="wireShadow1" x="-10%" y="-10%" width="130%" height="130%">
+          <feDropShadow dx="1.5" dy="4" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.25"/>
+        </filter>
+        <radialGradient id="bulbGlowWeak1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef9c3"/>
+          <stop offset="55%" stop-color="#fde047" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="bulbGlowNorm1" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="45%" stop-color="#fde047" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="genTop1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#475569"/>
+          <stop offset="100%" stop-color="#1e293b"/>
+        </linearGradient>
+        <linearGradient id="genFront1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#334155"/>
+          <stop offset="100%" stop-color="#0f172a"/>
+        </linearGradient>
+        <linearGradient id="tableGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f8fafc"/>
+          <stop offset="100%" stop-color="#e2e8f0"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="840" height="425" fill="url(#tableGrad1)"/>
+      <line x1="0" y1="382" x2="840" y2="382" stroke="#cbd5e1" stroke-width="2"/>
+
+      <!-- Générateur 6 V en perspective 3/4 -->
+      <g filter="url(#shadowSoft1)">
+        <polygon points="44,126 148,74 282,126 178,178" fill="url(#genTop1)" stroke="#0f172a" stroke-width="2"/>
+        <g stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" opacity="0.5">
+          <line x1="86" y1="118" x2="128" y2="97"/>
+          <line x1="104" y1="125" x2="146" y2="104"/>
+          <line x1="122" y1="132" x2="164" y2="111"/>
+          <line x1="140" y1="139" x2="182" y2="118"/>
+        </g>
+        <polygon points="44,126 178,178 178,274 44,218" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+        <polygon points="178,178 282,126 282,222 178,274" fill="url(#genFront1)" stroke="#0f172a" stroke-width="2"/>
+        <text x="230" y="160" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle" transform="skewY(-26) translate(0, 114)">6 V =</text>
+        <ellipse cx="212" cy="198" rx="11" ry="14" fill="#475569" stroke="#94a3b8" stroke-width="1.8"/>
+        <line x1="212" y1="198" x2="220" y2="188" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+        <circle id="genLed1" cx="264" cy="152" r="5" fill="#475569" stroke="#cbd5e1" stroke-width="1.2"/>
+        <ellipse cx="252" cy="188" rx="9" ry="11" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+        <text x="252" y="192" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">+</text>
+        <ellipse cx="224" cy="232" rx="9" ry="11" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+        <text x="224" y="236" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">−</text>
+      </g>
+
+      <!-- Support lampe L1 (12 V) -->
+      <g filter="url(#shadowSoft1)">
+        <polygon points="340,262 440,196 544,244 444,312" fill="#1e293b"/>
+        <polygon points="340,262 444,312 444,328 340,278" fill="#0f172a"/>
+        <polygon points="444,312 544,244 544,260 444,328" fill="#334155"/>
+        <polygon points="342,255 440,190 542,237 444,304" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+        <line x1="398" y1="260" x2="486" y2="224" stroke="#cbd5e1" stroke-width="2"/>
+        <circle id="glowIsoL1" cx="442" cy="232" r="28" fill="url(#bulbGlowWeak1)" opacity="0"/>
+        <ellipse cx="442" cy="246" rx="14" ry="9" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+        <circle id="bulbIsoL1" cx="442" cy="232" r="14" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+        <path d="M 437 234 Q 442 224 447 234" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+        <ellipse cx="486" cy="224" rx="8.5" ry="5.5" fill="#dc2626" stroke="#1e293b" stroke-width="1.8"/>
+        <ellipse cx="398" cy="260" rx="8.5" ry="5.5" fill="#0f172a" stroke="#1e293b" stroke-width="1.8"/>
+        <text x="412" y="352" fill="#0f172a" font-size="20" font-weight="bold" text-anchor="middle">L<tspan dy="4" font-size="14">1</tspan><tspan dy="-4" font-size="13" fill="#64748b"> (12 V)</tspan></text>
+        <text id="statusIsoL1" x="412" y="372" fill="#64748b" font-size="12" font-weight="bold" text-anchor="middle">Éteinte</text>
+      </g>
+
+      <!-- Support lampe L2 (6 V) -->
+      <g filter="url(#shadowSoft1)">
+        <polygon points="566,288 666,222 770,270 670,338" fill="#1e293b"/>
+        <polygon points="566,288 670,338 670,354 566,304" fill="#0f172a"/>
+        <polygon points="670,338 770,270 770,286 670,354" fill="#334155"/>
+        <polygon points="568,281 666,216 768,263 670,330" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+        <line x1="624" y1="286" x2="712" y2="250" stroke="#cbd5e1" stroke-width="2"/>
+        <circle id="glowIsoL2" cx="668" cy="258" r="48" fill="url(#bulbGlowNorm1)" opacity="0"/>
+        <g id="raysIsoL2" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" opacity="0">
+          <line x1="668" y1="234" x2="668" y2="224"/>
+          <line x1="649" y1="242" x2="641" y2="234"/>
+          <line x1="687" y1="242" x2="695" y2="234"/>
+          <line x1="642" y1="258" x2="632" y2="258"/>
+          <line x1="694" y1="258" x2="704" y2="258"/>
+        </g>
+        <ellipse cx="668" cy="272" rx="14" ry="9" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+        <circle id="bulbIsoL2" cx="668" cy="258" r="14" fill="#e2e8f0" stroke="#64748b" stroke-width="1.8"/>
+        <path d="M 663 260 Q 668 250 673 260" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+        <ellipse cx="712" cy="250" rx="8.5" ry="5.5" fill="#dc2626" stroke="#1e293b" stroke-width="1.8"/>
+        <ellipse cx="624" cy="286" rx="8.5" ry="5.5" fill="#0f172a" stroke="#1e293b" stroke-width="1.8"/>
+        <text x="638" y="378" fill="#0f172a" font-size="20" font-weight="bold" text-anchor="middle">L<tspan dy="4" font-size="14">2</tspan><tspan dy="-4" font-size="13" fill="#64748b"> (6 V)</tspan></text>
+        <text id="statusIsoL2" x="638" y="398" fill="#64748b" font-size="12" font-weight="bold" text-anchor="middle">Éteinte</text>
+      </g>
+
+      <g id="plugsIso1"></g>
+      <g id="wiresIso1" filter="url(#wireShadow1)"></g>
+      <g id="badgesIso1"></g>
+
+      <g id="nodesIso1" opacity="0">
+        <circle cx="486" cy="202" r="14" fill="none" stroke="#db2777" stroke-width="3.5" class="node-pulse"/>
+        <circle cx="398" cy="238" r="14" fill="none" stroke="#db2777" stroke-width="3.5" class="node-pulse"/>
+        <rect x="440" y="16" width="355" height="52" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="2"/>
+        <text x="617" y="37" fill="#9d174d" font-size="14" font-weight="bold" text-anchor="middle">2 fiches empilées sur chaque borne de L<tspan dy="3" font-size="10">1</tspan></text>
+        <text x="617" y="56" fill="#9d174d" font-size="13" text-anchor="middle">= ce sont les 2 NŒUDS du circuit !</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- QUESTION INTERACTIVE : OBSERVATION DE L'ÉCLAT -->
+  <div class="question-card" id="cardObs">
+    <div class="q-header">
+      <span class="q-badge">Fiche Page 1 — Observation de l'éclat des lampes</span>
+      <span class="q-status" id="statusObs">À compléter</span>
+    </div>
+    <p style="margin-bottom:10px;">Une fois ton circuit monté (ou à l'étape 4 ci-dessus), observe l'éclat des deux lampes sous 6 V :</p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:12px;">
+      <div>
+        <div style="font-weight:700; margin-bottom:6px;">La lampe L<sub>1</sub> (12 V) brille :</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="pickObs('l1','faiblement',this)">faiblement</button>
+          <button class="btn btn-outline" onclick="pickObs('l1','normalement',this)">normalement</button>
+          <button class="btn btn-outline" onclick="pickObs('l1','très fortement',this)">très fortement</button>
+        </div>
+      </div>
+      <div>
+        <div style="font-weight:700; margin-bottom:6px;">La lampe L<sub>2</sub> (6 V) brille :</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="pickObs('l2','faiblement',this)">faiblement</button>
+          <button class="btn btn-outline" onclick="pickObs('l2','normalement',this)">normalement</button>
+          <button class="btn btn-outline" onclick="pickObs('l2','très fortement',this)">très fortement</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="checkObs()">✅ Vérifier mon observation</button>
+    <div class="feedback" id="fbObs"></div>
+    <div class="paper-link" id="paperObs">✏️ <strong>Sur ta fiche papier (Page 1) :</strong> Recopie tes observations dans l'encadré « Observation de l'éclat des lampes » : L<sub>1</sub> brille <strong>faiblement</strong> et L<sub>2</sub> brille <strong>normalement</strong>.</div>
+  </div>
+
+  <div class="step-footer">
+    <span></span>
+    <button class="btn btn-primary" onclick="goStep(2)">Passer à l'étape 2 : Mesurer au voltmètre ➡</button>
+  </div>
+</section>
+
+<!-- ==================== ÉTAPE 2 : MESURER LES TENSIONS AU VOLTMÈTRE ==================== -->
+<section class="step-panel" id="step2">
+  <div class="objective-banner">
+    <strong>Étape 2 — Objectif :</strong> Régler le voltmètre sur le bon calibre, effectuer les 3 mesures en dérivation (U<sub>G</sub>, U<sub>1</sub>, U<sub>2</sub>) et compléter le <strong>Tableau des mesures</strong> (Page 1 de la fiche).
+  </div>
+
+  <!-- Partie A : Réglage du calibre -->
+  <div class="question-card" id="cardCalibre" style="margin-top:0; margin-bottom:14px;">
+    <div class="q-header">
+      <span class="q-badge">Partie A — Réglage du voltmètre</span>
+      <span class="q-status" id="statusCalibre">À régler</span>
+    </div>
+    <p style="margin-bottom:10px;">Le générateur délivre environ <strong>6 V</strong> en courant continu. Sur quel calibre dois-tu placer le sélecteur du multimètre ?</p>
+    <div class="controls" style="justify-content:flex-start; margin-bottom:0;">
+      <button class="btn btn-outline" onclick="checkCalibre('10A', this)">10 A</button>
+      <button class="btn btn-outline" onclick="checkCalibre('2V', this)">2 V=</button>
+      <button class="btn btn-outline" onclick="checkCalibre('20V', this)">20 V=</button>
+      <button class="btn btn-outline" onclick="checkCalibre('200V', this)">200 V=</button>
+    </div>
+    <div class="feedback" id="fbCalibre"></div>
+  </div>
+
+  <!-- Partie B : Les 3 mesures pas à pas -->
+  <h2 class="section-title">Partie B — Effectuer les 3 mesures en dérivation (sans rien débrancher du circuit !)</h2>
+  <div class="controls">
+    <button class="btn btn-outline selected" id="mBtnG" onclick="selectMeasure('G')">Mesure 1 : U<sub>G</sub> (Générateur)</button>
+    <button class="btn btn-outline" id="mBtn1" onclick="selectMeasure('1')">Mesure 2 : U<sub>1</sub> (Lampe L<sub>1</sub>)</button>
+    <button class="btn btn-outline" id="mBtn2" onclick="selectMeasure('2')">Mesure 3 : U<sub>2</sub> (Lampe L<sub>2</sub>)</button>
+    <button class="btn btn-amber" id="btnInvertV" onclick="toggleInvertV()">🔁 Et si j'inverse V et COM ?</button>
+  </div>
+
+  <div class="instruction-box" id="measureInstruction"></div>
+
+  <div class="svg-stage">
+    <svg viewBox="0 0 820 350" id="svgMeasure2">
+      <rect width="820" height="350" fill="#ffffff"/>
+
+      <!-- Circuit de base en dérivation -->
+      <g stroke="#1e293b" stroke-width="4.5" fill="none" stroke-linejoin="round">
+        <polyline points="120,175 120,75 265,75"/>
+        <polyline points="325,75 490,75 490,175"/>
+        <line x1="120" y1="175" x2="269" y2="175"/>
+        <line x1="321" y1="175" x2="490" y2="175"/>
+        <polyline points="120,175 120,275 269,275"/>
+        <polyline points="321,275 490,275 490,175"/>
+      </g>
+
+      <!-- Générateur G -->
+      <circle cx="295" cy="75" r="27" fill="#ffedd5" stroke="#c2410c" stroke-width="3"/>
+      <text x="295" y="82" fill="#0f172a" font-size="22" font-weight="bold" text-anchor="middle">G</text>
+      <text x="252" y="65" fill="#0f172a" font-size="20" font-weight="bold">−</text>
+      <text x="330" y="65" fill="#dc2626" font-size="20" font-weight="bold">+</text>
+      <text x="195" y="62" fill="#475569" font-size="13" font-weight="bold">6 V</text>
+
+      <!-- Lampe L1 (12 V) -->
+      <circle cx="295" cy="175" r="24" fill="#fef9c3" stroke="#a16207" stroke-width="3"/>
+      <line x1="278" y1="158" x2="312" y2="192" stroke="#a16207" stroke-width="2.5"/>
+      <line x1="312" y1="158" x2="278" y2="192" stroke="#a16207" stroke-width="2.5"/>
+      <text x="172" y="165" fill="#0f172a" font-size="15" font-weight="bold" text-anchor="middle">L<tspan dy="3" font-size="11">1</tspan><tspan dy="-3"> (12 V)</tspan></text>
+
+      <!-- Lampe L2 (6 V) -->
+      <circle cx="295" cy="275" r="24" fill="#fde047" stroke="#a16207" stroke-width="3"/>
+      <line x1="278" y1="258" x2="312" y2="292" stroke="#a16207" stroke-width="2.5"/>
+      <line x1="312" y1="258" x2="278" y2="292" stroke="#a16207" stroke-width="2.5"/>
+      <text x="172" y="265" fill="#0f172a" font-size="15" font-weight="bold" text-anchor="middle">L<tspan dy="3" font-size="11">2</tspan><tspan dy="-3"> (6 V)</tspan></text>
+
+      <!-- Nœuds -->
+      <circle cx="120" cy="175" r="7" fill="#db2777" stroke="#fff" stroke-width="2"/>
+      <circle cx="490" cy="175" r="7" fill="#db2777" stroke="#fff" stroke-width="2"/>
+
+      <!-- Fils dynamiques du voltmètre -->
+      <g id="measureWiresLayer"></g>
+
+      <!-- Boîtier voltmètre à droite -->
+      <g transform="translate(670, 175)">
+        <rect x="-82" y="-102" width="164" height="204" rx="16" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>
+        <rect x="-72" y="-92" width="144" height="22" rx="7" fill="#1e3a8a"/>
+        <text x="0" y="-77" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">VOLTMÈTRE (20 V=)</text>
+        <rect x="-64" y="-62" width="128" height="44" rx="7" fill="#dcfce7" stroke="#0f172a" stroke-width="2"/>
+        <text id="voltLcdVal" x="0" y="-33" fill="#0f172a" font-size="22" font-weight="bold" text-anchor="middle">6,02 V</text>
+        <circle cx="0" cy="18" r="20" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+        <line x1="0" y1="18" x2="-13" y2="6" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+        <text x="-38" y="4" fill="#fde047" font-size="10.5" font-weight="bold">20 V=</text>
+        <!-- Bornes V (gauche: -38, 72) et COM (droite: +38, 72) -->
+        <circle cx="-38" cy="72" r="10" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="38" cy="72" r="10" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>
+        <text x="-38" y="94" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">V</text>
+        <text x="38" y="94" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">COM</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- SAISIE INTERACTIVE : TABLEAU DES MESURES -->
+  <div class="question-card" id="cardMeasures">
+    <div class="q-header">
+      <span class="q-badge">Fiche Page 1 — Tableau des mesures</span>
+      <span class="q-status" id="statusMeasures">À compléter</span>
+    </div>
+    <p style="margin-bottom:8px;">Note tes 3 valeurs mesurées sur la paillasse (ou clique sur le bouton ci-dessous pour utiliser les valeurs de l'animation) :</p>
+
+    <div class="measure-grid">
+      <div class="measure-input-box">
+        <label for="inUG">U<sub>G</sub> (Générateur)</label>
+        <input type="text" id="inUG" placeholder="ex: 6,02" inputmode="decimal"> <strong>V</strong>
+      </div>
+      <div class="measure-input-box">
+        <label for="inU1">U<sub>1</sub> (Lampe L<sub>1</sub>)</label>
+        <input type="text" id="inU1" placeholder="ex: 6,00" inputmode="decimal"> <strong>V</strong>
+      </div>
+      <div class="measure-input-box">
+        <label for="inU2">U<sub>2</sub> (Lampe L<sub>2</sub>)</label>
+        <input type="text" id="inU2" placeholder="ex: 5,99" inputmode="decimal"> <strong>V</strong>
+      </div>
+    </div>
+
+    <div class="controls" style="justify-content:flex-start; margin-bottom:0;">
+      <button class="btn btn-primary" onclick="checkMeasures()">✅ Valider mes 3 mesures</button>
+      <button class="btn btn-outline" onclick="fillDemoMeasures()">✨ Utiliser les valeurs de l'animation</button>
+    </div>
+
+    <div class="feedback" id="fbMeasures"></div>
+    <div class="paper-link" id="paperMeasures">✏️ <strong>Sur ta fiche papier (Page 1) :</strong> Recopie tes 3 valeurs (U<sub>G</sub>, U<sub>1</sub> et U<sub>2</sub>) dans le tableau des mesures, puis <strong>éteins le générateur</strong> !</div>
+  </div>
+
+  <div class="step-footer">
+    <button class="btn" onclick="goStep(1)">⬅ Étape 1</button>
+    <button class="btn btn-primary" onclick="goStep(3)">Passer à l'étape 3 : Schéma (Q1a-1b) ➡</button>
+  </div>
+</section>
+
+<!-- ==================== ÉTAPE 3 : COMPLÉTER LE SCHÉMA NORMALISÉ (Q1a & Q1b — DOC. 2) ==================== -->
+<section class="step-panel" id="step3">
+  <div class="objective-banner">
+    <strong>Étape 3 — Objectif :</strong> Répondre aux <strong>Questions 1a et 1b</strong> en complétant le schéma normalisé (Doc. 2, Page 2 de la fiche).
+  </div>
+
+  <div class="instruction-box" id="schemaInstruction3">
+    <strong>Suis les 3 mini-actions ci-dessous</strong> pour construire le schéma complet (Doc. 2) :
+  </div>
+
+  <!-- Mini-action 1 : Légender le nœud -->
+  <div class="question-card" id="cardQ1aNode" style="margin-top:0; margin-bottom:10px;">
+    <div class="q-header">
+      <span class="q-badge">Question 1a (1/2) — Légender le point indiqué par la flèche</span>
+      <span class="q-status" id="statusQ1aNode">À compléter</span>
+    </div>
+    <p style="margin-bottom:8px;">Comment appelle-t-on le point du circuit où se rejoignent 3 fils (indiqué par la flèche sur le Doc. 2) ?</p>
+    <div class="controls" style="justify-content:flex-start; margin-bottom:0;">
+      <button class="btn btn-outline" onclick="checkQ1aNode('Noeud', this)">Nœud</button>
+      <button class="btn btn-outline" onclick="checkQ1aNode('Branche', this)">Branche principale</button>
+      <button class="btn btn-outline" onclick="checkQ1aNode('Gen', this)">Générateur</button>
+    </div>
+    <div class="feedback" id="fbQ1aNode"></div>
+  </div>
+
+  <!-- Mini-action 2 : Placer les 3 voltmètres sur le SVG -->
+  <div class="question-card" id="cardQ1aVolts" style="margin-top:0; margin-bottom:10px;">
+    <div class="q-header">
+      <span class="q-badge">Question 1a (2/2) — Tracer les 3 voltmètres en dérivation</span>
+      <span class="q-status" id="statusQ1aVolts">0 / 3 placés</span>
+    </div>
+    <p style="margin-bottom:8px;">Clique sur les <strong>3 zones en pointillés</strong> du schéma ci-dessous pour placer les voltmètres V<sub>G</sub>, V<sub>1</sub> et V<sub>2</sub> en dérivation aux bornes de chaque dipôle :</p>
+
+    <div class="svg-stage" style="margin-bottom:8px;">
+      <svg viewBox="0 0 780 350" id="svgDoc2">
+        <rect width="780" height="350" fill="#ffffff"/>
+
+        <!-- Circuit principal -->
+        <g stroke="#1e293b" stroke-width="4.5" fill="none" stroke-linejoin="round">
+          <polyline points="175,185 175,95 315,95"/>
+          <polyline points="375,95 545,95 545,185"/>
+          <line x1="175" y1="185" x2="319" y2="185"/>
+          <line x1="371" y1="185" x2="545" y2="185"/>
+          <polyline points="175,185 175,275 319,275"/>
+          <polyline points="371,275 545,275 545,185"/>
+        </g>
+
+        <!-- Flèche vers le nœud de gauche -->
+        <line x1="108" y1="145" x2="164" y2="179" stroke="#1e293b" stroke-width="2.5"/>
+        <polygon points="167,181 155,180 161,171" fill="#1e293b"/>
+        <text id="doc2NodeText" x="64" y="140" fill="#64748b" font-size="15" font-weight="bold" text-anchor="middle">..................</text>
+
+        <!-- ZONE CLIQUABLE VG (au-dessus de G) -->
+        <g class="clickable-zone" id="zoneVG" onclick="placeVoltDoc2('G')">
+          <rect x="245" y="14" width="200" height="58" rx="10" fill="transparent"/>
+          <polyline id="lineVG" points="265,95 265,38 323,38" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 4"/>
+          <polyline id="lineVG2" points="367,38 425,38 425,95" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 4"/>
+          <circle id="circVG" cx="345" cy="38" r="21" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.8" stroke-dasharray="5 3"/>
+          <text id="txtVG" x="345" y="44" fill="#64748b" font-size="14" font-weight="bold" text-anchor="middle">+ V<tspan dy="3" font-size="10">G</tspan></text>
+          <g id="polVG" opacity="0">
+            <text x="275" y="31" fill="#0284c7" font-size="11" font-weight="bold">COM</text>
+            <text x="410" y="31" fill="#dc2626" font-size="11" font-weight="bold">V</text>
+          </g>
+        </g>
+
+        <!-- ZONE CLIQUABLE V1 (au-dessus de L1) -->
+        <g class="clickable-zone" id="zoneV1" onclick="placeVoltDoc2('1')">
+          <rect x="245" y="122" width="200" height="44" rx="10" fill="transparent"/>
+          <polyline id="lineV1" points="265,185 265,140 325,140" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 4"/>
+          <polyline id="lineV12" points="365,140 425,140 425,185" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 4"/>
+          <circle id="circV1" cx="345" cy="140" r="19" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.8" stroke-dasharray="5 3"/>
+          <text id="txtV1" x="345" y="146" fill="#64748b" font-size="13.5" font-weight="bold" text-anchor="middle">+ V<tspan dy="3" font-size="9.5">1</tspan></text>
+          <g id="polV1" opacity="0">
+            <text x="275" y="134" fill="#0284c7" font-size="10.5" font-weight="bold">COM</text>
+            <text x="410" y="134" fill="#dc2626" font-size="10.5" font-weight="bold">V</text>
+          </g>
+        </g>
+
+        <!-- ZONE CLIQUABLE V2 (en dessous de L2) -->
+        <g class="clickable-zone" id="zoneV2" onclick="placeVoltDoc2('2')">
+          <rect x="245" y="294" width="200" height="48" rx="10" fill="transparent"/>
+          <polyline id="lineV2" points="265,275 265,320 325,320" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 4"/>
+          <polyline id="lineV22" points="365,320 425,320 425,275" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 4"/>
+          <circle id="circV2" cx="345" cy="320" r="19" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.8" stroke-dasharray="5 3"/>
+          <text id="txtV2" x="345" y="326" fill="#64748b" font-size="13.5" font-weight="bold" text-anchor="middle">+ V<tspan dy="3" font-size="9.5">2</tspan></text>
+          <g id="polV2" opacity="0">
+            <text x="275" y="340" fill="#0284c7" font-size="10.5" font-weight="bold">COM</text>
+            <text x="410" y="340" fill="#dc2626" font-size="10.5" font-weight="bold">V</text>
+          </g>
+        </g>
+
+        <!-- Dipôles G, L1, L2 -->
+        <circle cx="345" cy="95" r="26" fill="#ffedd5" stroke="#c2410c" stroke-width="3"/>
+        <text x="345" y="102" fill="#0f172a" font-size="21" font-weight="bold" text-anchor="middle">G</text>
+        <text x="304" y="86" fill="#0f172a" font-size="19" font-weight="bold">−</text>
+        <text x="378" y="86" fill="#dc2626" font-size="19" font-weight="bold">+</text>
+
+        <circle cx="345" cy="185" r="23" fill="#fef9c3" stroke="#a16207" stroke-width="3"/>
+        <line x1="329" y1="169" x2="361" y2="201" stroke="#a16207" stroke-width="2.5"/>
+        <line x1="361" y1="169" x2="329" y2="201" stroke="#a16207" stroke-width="2.5"/>
+        <text x="225" y="176" fill="#0f172a" font-size="15" font-weight="bold" text-anchor="middle">L<tspan dy="3" font-size="11">1</tspan><tspan dy="-3"> (12 V)</tspan></text>
+
+        <circle cx="345" cy="275" r="23" fill="#fde047" stroke="#a16207" stroke-width="3"/>
+        <line x1="329" y1="259" x2="361" y2="291" stroke="#a16207" stroke-width="2.5"/>
+        <line x1="361" y1="259" x2="329" y2="291" stroke="#a16207" stroke-width="2.5"/>
+        <text x="225" y="266" fill="#0f172a" font-size="15" font-weight="bold" text-anchor="middle">L<tspan dy="3" font-size="11">2</tspan><tspan dy="-3"> (6 V)</tspan></text>
+
+        <!-- Nœuds -->
+        <circle cx="175" cy="185" r="7.5" fill="#db2777" stroke="#fff" stroke-width="2"/>
+        <circle cx="545" cy="185" r="7.5" fill="#db2777" stroke="#fff" stroke-width="2"/>
+
+        <!-- Valeurs à droite -->
+        <text id="doc2ValG" x="572" y="101" fill="#0f172a" font-size="16" font-weight="bold">U<tspan dy="3" font-size="11">G</tspan><tspan dy="-3"> = ........ V</tspan></text>
+        <text id="doc2Val1" x="572" y="191" fill="#0f172a" font-size="16" font-weight="bold">U<tspan dy="3" font-size="11">1</tspan><tspan dy="-3"> = ........ V</tspan></text>
+        <text id="doc2Val2" x="572" y="281" fill="#0f172a" font-size="16" font-weight="bold">U<tspan dy="3" font-size="11">2</tspan><tspan dy="-3"> = ........ V</tspan></text>
+      </svg>
+    </div>
+    <div class="feedback" id="fbQ1aVolts"></div>
+  </div>
+
+  <!-- Mini-action 3 : Polarité V et COM (Question 1b) -->
+  <div class="question-card" id="cardQ1b" style="margin-top:0;">
+    <div class="q-header">
+      <span class="q-badge">Question 1b — Bornes V et COM &amp; report des valeurs</span>
+      <span class="q-status" id="statusQ1b">À compléter</span>
+    </div>
+    <p style="margin-bottom:8px;">De quel côté branche-t-on la borne <strong>V</strong> (rouge) de chaque voltmètre pour obtenir une mesure positive ?</p>
+    <div class="controls" style="justify-content:flex-start; margin-bottom:0;">
+      <button class="btn btn-outline" onclick="checkQ1b('plus', this)">Du côté de la borne + du générateur</button>
+      <button class="btn btn-outline" onclick="checkQ1b('minus', this)">Du côté de la borne − du générateur</button>
+    </div>
+    <div class="feedback" id="fbQ1b"></div>
+    <div class="paper-link" id="paperQ1">✏️ <strong>Sur ta fiche papier (Page 2 — Doc. 2, Questions 1a et 1b) :</strong> Recopie ce schéma complet : écris « Nœud », trace V<sub>G</sub>, V<sub>1</sub>, V<sub>2</sub> en dérivation, indique les bornes V / COM et reporte tes mesures !</div>
+  </div>
+
+  <div class="step-footer">
+    <button class="btn" onclick="goStep(2)">⬅ Étape 2</button>
+    <button class="btn btn-primary" onclick="goStep(4)">Passer à l'étape 4 : Interpréter (Q2-3-4) ➡</button>
+  </div>
+</section>
+
+<!-- ==================== ÉTAPE 4 : INTERPRÉTER ET CONCLURE (Q2, Q3, Q4) ==================== -->
+<section class="step-panel" id="step4">
+  <div class="objective-banner">
+    <strong>Étape 4 — Objectif :</strong> Exploiter tes mesures pour répondre aux <strong>Questions 2, 3 et 4</strong> de la fiche (Page 2).
+  </div>
+
+  <div class="instruction-box done-box" id="recapMeasuresBar">
+    <strong>Rappel de tes mesures :</strong> U<sub>G</sub> = 6,02 V &nbsp;|&nbsp; U<sub>1</sub> = 6,00 V &nbsp;|&nbsp; U<sub>2</sub> = 5,99 V
+  </div>
+
+  <!-- Question 2 : Comparer -->
+  <div class="question-card" id="cardQ2">
+    <div class="q-header">
+      <span class="q-badge">Question 2 — Comparer U<sub>G</sub>, U<sub>1</sub> et U<sub>2</sub></span>
+      <span class="q-status" id="statusQ2">À compléter</span>
+    </div>
+    <p style="margin-bottom:8px;">Complète la phrase : « Aux incertitudes de mesure près, les tensions U<sub>G</sub>, U<sub>1</sub> et U<sub>2</sub> sont… »</p>
+    <div class="controls" style="justify-content:flex-start; margin-bottom:0;">
+      <button class="btn btn-outline" onclick="checkQ2('egales', this)">égales</button>
+      <button class="btn btn-outline" onclick="checkQ2('diff', this)">différentes</button>
+      <button class="btn btn-outline" onclick="checkQ2('petites', this)">de plus en plus petites</button>
+    </div>
+    <div class="feedback" id="fbQ2"></div>
+    <div class="paper-link" id="paperQ2">✏️ <strong>Sur ta fiche papier (Question 2) :</strong> Écris : « Aux incertitudes de mesure près, les tensions U<sub>G</sub>, U<sub>1</sub> et U<sub>2</sub> sont égales (environ 6 V). »</div>
+  </div>
+
+  <!-- Question 3 : Relation mathématique -->
+  <div class="question-card" id="cardQ3">
+    <div class="q-header">
+      <span class="q-badge">Question 3 — Entourer la relation mathématique</span>
+      <span class="q-status" id="statusQ3">À compléter</span>
+    </div>
+    <p style="margin-bottom:6px;">Clique sur la relation mathématique qui lie U<sub>G</sub>, U<sub>1</sub> et U<sub>2</sub> :</p>
+    <div class="relation-grid">
+      <button class="relation-card" onclick="checkQ3('add', this)">U<sub>G</sub> = U<sub>1</sub> + U<sub>2</sub></button>
+      <button class="relation-card" onclick="checkQ3('eq', this)">U<sub>G</sub> = U<sub>1</sub> = U<sub>2</sub></button>
+      <button class="relation-card" onclick="checkQ3('sub', this)">U<sub>G</sub> = U<sub>1</sub> − U<sub>2</sub></button>
+      <button class="relation-card" onclick="checkQ3('inv', this)">U<sub>1</sub> = U<sub>G</sub> + U<sub>2</sub></button>
+    </div>
+    <div class="feedback" id="fbQ3"></div>
+    <div class="paper-link" id="paperQ3">✏️ <strong>Sur ta fiche papier (Question 3) :</strong> Entoure <strong>U<sub>G</sub> = U<sub>1</sub> = U<sub>2</sub></strong>.</div>
+  </div>
+
+  <!-- Question 4 : Étiquettes dans l'ordre -->
+  <div class="question-card" id="cardQ4">
+    <div class="q-header">
+      <span class="q-badge">Question 4 — Énoncer la loi d'unicité des tensions</span>
+      <span class="q-status" id="statusQ4">À compléter</span>
+    </div>
+    <p>Clique sur les 4 étiquettes <strong>dans le bon ordre</strong> pour former la phrase de conclusion :</p>
+
+    <div class="sentence-zone" id="sentenceZone">
+      <span style="color:#94a3b8; font-size:0.9rem;">Clique sur les étiquettes ci-dessous pour construire la phrase…</span>
+    </div>
+
+    <div class="controls" style="justify-content:flex-start;" id="chipsPool"></div>
+
+    <div class="controls" style="justify-content:flex-start; margin-bottom:0;">
+      <button class="btn btn-primary" onclick="checkQ4()">✅ Vérifier ma phrase</button>
+      <button class="btn btn-outline" onclick="resetQ4()">🔄 Effacer / Recommencer</button>
+    </div>
+    <div class="feedback" id="fbQ4"></div>
+    <div class="paper-link" id="paperQ4">✏️ <strong>Sur ta fiche papier (Question 4) :</strong> Recopie : « Dans un circuit en dérivation, la tension électrique est la même aux bornes de tous les dipôles. »</div>
+  </div>
+
+  <div class="step-footer">
+    <button class="btn" onclick="goStep(3)">⬅ Étape 3</button>
+    <button class="btn btn-primary" onclick="goStep(5)">Passer à l'étape 5 : Adaptation (Q5) ➡</button>
+  </div>
+</section>
+
+<!-- ==================== ÉTAPE 5 : POUR ALLER PLUS LOIN — ADAPTATION (Q5) ==================== -->
+<section class="step-panel" id="step5">
+  <div class="objective-banner">
+    <strong>Étape 5 — Objectif :</strong> Comprendre la tension nominale et répondre à la <strong>Question 5</strong> (« Les lampes L<sub>1</sub> et L<sub>2</sub> sont-elles adaptées au générateur de 6 V ? »).
+  </div>
+
+  <div class="controls">
+    <span style="font-weight:700; font-size:0.9rem;">Tester la tension du générateur :</span>
+    <button class="btn btn-outline selected" id="sim5Btn6" onclick="setSim5V(6)">6 V (Tension du TP)</button>
+    <button class="btn btn-outline" id="sim5Btn12" onclick="setSim5V(12)">12 V (Pour comparer)</button>
+  </div>
+
+  <div class="svg-stage">
+    <svg viewBox="0 0 780 230" id="svgSim5">
+      <defs>
+        <radialGradient id="g5Weak" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef9c3"/><stop offset="60%" stop-color="#fde047" stop-opacity="0.45"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="g5Norm" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#fde047" stop-opacity="0.95"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="g5Danger" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#fef08a"/><stop offset="75%" stop-color="#ef4444" stop-opacity="0.8"/><stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="780" height="230" fill="#ffffff"/>
+
+      <!-- Générateur -->
+      <rect x="30" y="65" width="145" height="95" rx="12" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+      <text x="102" y="95" fill="#94a3b8" font-size="12" font-weight="bold" text-anchor="middle">GÉNÉRATEUR</text>
+      <text id="sim5GenTxt" x="102" y="132" fill="#38bdf8" font-size="26" font-weight="bold" text-anchor="middle">6 V</text>
+
+      <!-- Flèches vers les deux lampes -->
+      <line x1="175" y1="95" x2="255" y2="95" stroke="#dc2626" stroke-width="4"/>
+      <line x1="175" y1="130" x2="255" y2="130" stroke="#1e293b" stroke-width="4"/>
+
+      <!-- Carte L1 (12 V) -->
+      <rect id="sim5Box1" x="260" y="25" width="235" height="180" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2.5"/>
+      <text x="377" y="52" fill="#0f172a" font-size="16" font-weight="bold" text-anchor="middle">Lampe L<tspan dy="3" font-size="11">1</tspan><tspan dy="-3"> (nominale : 12 V)</tspan></text>
+      <circle id="sim5Glow1" cx="377" cy="108" r="32" fill="url(#g5Weak)"/>
+      <circle id="sim5Bulb1" cx="377" cy="108" r="22" fill="#fef9c3" stroke="#a16207" stroke-width="3"/>
+      <line x1="362" y1="93" x2="392" y2="123" stroke="#a16207" stroke-width="2.5"/>
+      <line x1="392" y1="93" x2="362" y2="123" stroke="#a16207" stroke-width="2.5"/>
+      <text id="sim5Rec1" x="377" y="160" fill="#334155" font-size="13.5" font-weight="bold" text-anchor="middle">Reçoit : 6 V (&lt; 12 V)</text>
+      <text id="sim5Stat1" x="377" y="185" fill="#d97706" font-size="14" font-weight="bold" text-anchor="middle">Sous-tension (éclat faible)</text>
+
+      <!-- Carte L2 (6 V) -->
+      <rect id="sim5Box2" x="515" y="25" width="235" height="180" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5"/>
+      <text x="632" y="52" fill="#0f172a" font-size="16" font-weight="bold" text-anchor="middle">Lampe L<tspan dy="3" font-size="11">2</tspan><tspan dy="-3"> (nominale : 6 V)</tspan></text>
+      <circle id="sim5Glow2" cx="632" cy="108" r="44" fill="url(#g5Norm)"/>
+      <circle id="sim5Bulb2" cx="632" cy="108" r="22" fill="#fde047" stroke="#a16207" stroke-width="3"/>
+      <line x1="617" y1="93" x2="647" y2="123" stroke="#a16207" stroke-width="2.5"/>
+      <line x1="647" y1="93" x2="617" y2="123" stroke="#a16207" stroke-width="2.5"/>
+      <text id="sim5Rec2" x="632" y="160" fill="#334155" font-size="13.5" font-weight="bold" text-anchor="middle">Reçoit : 6 V (= 6 V)</text>
+      <text id="sim5Stat2" x="632" y="185" fill="#16a34a" font-size="14" font-weight="bold" text-anchor="middle">Adaptée (éclat normal)</text>
+    </svg>
+  </div>
+
+  <!-- Question 5 interactive -->
+  <div class="question-card" id="cardQ5">
+    <div class="q-header">
+      <span class="q-badge">Question 5 — Les lampes sont-elles adaptées au générateur de 6 V ?</span>
+      <span class="q-status" id="statusQ5">À compléter</span>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <p style="font-weight:700; margin-bottom:6px;">1) Pour L<sub>1</sub> (tension nominale 12 V) alimentée sous 6 V :</p>
+      <div class="controls" style="justify-content:flex-start; margin-bottom:0;">
+        <button class="btn btn-outline" onclick="pickQ5('l1','oui',this)">Oui, elle est adaptée</button>
+        <button class="btn btn-outline" onclick="pickQ5('l1','sous',this)">Non, elle est en sous-tension</button>
+        <button class="btn btn-outline" onclick="pickQ5('l1','sur',this)">Non, elle est en surtension</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <p style="font-weight:700; margin-bottom:6px;">2) Pour L<sub>2</sub> (tension nominale 6 V) alimentée sous 6 V :</p>
+      <div class="controls" style="justify-content:flex-start; margin-bottom:0;">
+        <button class="btn btn-outline" onclick="pickQ5('l2','oui',this)">Oui, la tension reçue égale sa tension nominale</button>
+        <button class="btn btn-outline" onclick="pickQ5('l2','sous',this)">Non, elle est en sous-tension</button>
+        <button class="btn btn-outline" onclick="pickQ5('l2','sur',this)">Non, elle est en surtension</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="checkQ5()">✅ Vérifier ma réponse à la Question 5</button>
+    <div class="feedback" id="fbQ5"></div>
+    <div class="paper-link" id="paperQ5">✏️ <strong>Aide à la rédaction (Question 5) :</strong> « Seule la lampe L<sub>2</sub> (6 V) est adaptée au générateur de 6 V car elle reçoit 6 V et brille normalement. La lampe L<sub>1</sub> (12 V) n'est pas adaptée : elle ne reçoit que 6 V, elle est en sous-tension et brille faiblement. »</div>
+  </div>
+
+  <div class="step-footer">
+    <button class="btn" onclick="goStep(4)">⬅ Étape 4</button>
+    <button class="btn btn-primary" onclick="goStep(6)">Passer à l'étape 6 : Application Camping-car (Q6) ➡</button>
+  </div>
+</section>
+
+<!-- ==================== ÉTAPE 6 : APPLICATION CAMPING-CAR (Q6a, Q6b, Q6c — DOC. 3) ==================== -->
+<section class="step-panel" id="step6">
+  <div class="objective-banner">
+    <strong>Étape 6 — Objectif :</strong> Résoudre l'application <strong>« L'éclairage d'un camping-car »</strong> (Questions 6a, 6b et 6c — Doc. 3, Page 2).
+  </div>
+
+  <div class="instruction-box">
+    <strong>Énoncé :</strong> Dans un camping-car, on branche en dérivation sur une <strong>batterie de 12 V</strong> un plafonnier <strong>L<sub>1</sub> (12 V)</strong> et une veilleuse <strong>L<sub>2</sub> (6 V)</strong>. L'interrupteur est fermé et le voltmètre V<sub>1</sub> indique <strong>12 V</strong> (Doc. 3).
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-primary" id="btnTestCamp" onclick="setCampMode('on')">⚡ Tester le circuit (interrupteur fermé)</button>
+    <button class="btn btn-amber" id="btnBurnCamp" onclick="setCampMode('burn')">💡 Simuler : le plafonnier L<sub>1</sub> grille !</button>
+  </div>
+
+  <div class="svg-stage">
+    <svg viewBox="0 0 780 310" id="svgDoc3">
+      <defs>
+        <radialGradient id="g6Norm" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#fde047" stop-opacity="0.95"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="g6Danger" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="40%" stop-color="#fef08a"/><stop offset="75%" stop-color="#ef4444" stop-opacity="0.85"/><stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="780" height="310" fill="#ffffff"/>
+
+      <!-- Circuit Doc. 3 -->
+      <g stroke="#1e293b" stroke-width="4.2" fill="none" stroke-linejoin="round">
+        <!-- Fil haut + -->
+        <polyline points="110,126 110,48 560,48"/>
+        <!-- Fil bas - -->
+        <polyline points="110,166 110,260 560,260"/>
+        <!-- Branche L1 -->
+        <line x1="330" y1="48" x2="330" y2="128"/>
+        <line x1="330" y1="180" x2="330" y2="260"/>
+        <!-- Branche L2 -->
+        <line x1="560" y1="48" x2="560" y2="128"/>
+        <line x1="560" y1="180" x2="560" y2="260"/>
+      </g>
+
+      <!-- Batterie 12 V -->
+      <line x1="78" y1="126" x2="142" y2="126" stroke="#1e293b" stroke-width="4.5"/>
+      <line x1="94" y1="166" x2="126" y2="166" stroke="#1e293b" stroke-width="7.5"/>
+      <text x="64" y="118" fill="#dc2626" font-size="20" font-weight="bold">+</text>
+      <text x="64" y="182" fill="#0f172a" font-size="20" font-weight="bold">−</text>
+      <text x="154" y="142" fill="#0f172a" font-size="16" font-weight="bold">Batterie</text>
+      <text x="154" y="164" fill="#dc2626" font-size="16" font-weight="bold">12 V</text>
+
+      <!-- Interrupteur fermé -->
+      <circle cx="195" cy="260" r="5.5" fill="#1e293b"/>
+      <circle cx="250" cy="260" r="5.5" fill="#1e293b"/>
+      <line x1="195" y1="260" x2="250" y2="260" stroke="#1e293b" stroke-width="5"/>
+
+      <!-- Nœuds roses -->
+      <circle cx="330" cy="48" r="7.5" fill="#db2777" stroke="#fff" stroke-width="2"/>
+      <circle cx="330" cy="260" r="7.5" fill="#db2777" stroke="#fff" stroke-width="2"/>
+
+      <!-- Lampe L1 (12 V) + V1 -->
+      <circle id="campGlow1" cx="330" cy="154" r="42" fill="url(#g6Norm)" opacity="0"/>
+      <circle id="campBulb1" cx="330" cy="154" r="25" fill="#fef9c3" stroke="#a16207" stroke-width="3"/>
+      <line x1="312" y1="136" x2="348" y2="172" stroke="#a16207" stroke-width="2.5"/>
+      <line x1="348" y1="136" x2="312" y2="172" stroke="#a16207" stroke-width="2.5"/>
+      <g id="campBurn1" opacity="0">
+        <line x1="306" y1="130" x2="354" y2="178" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+        <line x1="354" y1="130" x2="306" y2="178" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <text x="276" y="148" fill="#0f172a" font-size="16" font-weight="bold" text-anchor="end">L<tspan dy="3" font-size="11">1</tspan></text>
+      <text x="276" y="168" fill="#64748b" font-size="13" text-anchor="end">(12 V)</text>
+
+      <!-- V1 en dérivation -->
+      <polyline points="330,96 420,96 420,132" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="5 4"/>
+      <polyline points="420,176 420,212 330,212" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="5 4"/>
+      <circle cx="330" cy="96" r="4.5" fill="#2563eb"/>
+      <circle cx="330" cy="212" r="4.5" fill="#2563eb"/>
+      <circle cx="420" cy="154" r="22" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+      <text x="420" y="160" fill="#1e3a8a" font-size="15" font-weight="bold" text-anchor="middle">V<tspan dy="3" font-size="10">1</tspan></text>
+      <text x="420" y="86" fill="#2563eb" font-size="13" font-weight="bold" text-anchor="middle">12 V</text>
+
+      <!-- Lampe L2 (6 V) + V2 -->
+      <circle id="campGlow2" cx="560" cy="154" r="52" fill="url(#g6Danger)" opacity="0"/>
+      <circle id="campBulb2" cx="560" cy="154" r="25" fill="#fde047" stroke="#a16207" stroke-width="3"/>
+      <line x1="542" y1="136" x2="578" y2="172" stroke="#a16207" stroke-width="2.5"/>
+      <line x1="578" y1="136" x2="542" y2="172" stroke="#a16207" stroke-width="2.5"/>
+      <text x="530" y="84" fill="#0f172a" font-size="16" font-weight="bold" text-anchor="end">L<tspan dy="3" font-size="11">2</tspan><tspan dy="-3"> (6 V)</tspan></text>
+
+      <!-- V2 en dérivation -->
+      <polyline points="560,96 650,96 650,132" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="5 4"/>
+      <polyline points="650,176 650,212 560,212" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="5 4"/>
+      <circle cx="560" cy="96" r="4.5" fill="#2563eb"/>
+      <circle cx="560" cy="212" r="4.5" fill="#2563eb"/>
+      <circle cx="650" cy="154" r="22" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+      <text x="650" y="160" fill="#1e3a8a" font-size="15" font-weight="bold" text-anchor="middle">V<tspan dy="3" font-size="10">2</tspan></text>
+      <text id="campV2Read" x="650" y="86" fill="#2563eb" font-size="13.5" font-weight="bold" text-anchor="middle">? V</text>
+
+      <!-- Bandeau alerte surtension -->
+      <g id="campAlert" opacity="0">
+        <rect x="495" y="228" width="265" height="28" rx="7" fill="#fee2e2" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="627" y="247" fill="#991b1b" font-size="12.5" font-weight="bold" text-anchor="middle">⚠️ Surtension sur L2 (12 V &gt; 6 V) !</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Question 6a -->
+  <div class="question-card" id="cardQ6a">
+    <div class="q-header">
+      <span class="q-badge">Question 6a — Valeur indiquée par V<sub>2</sub></span>
+      <span class="q-status" id="statusQ6a">À compléter</span>
+    </div>
+    <p style="margin-bottom:8px;"><strong>1)</strong> Quelle valeur indiquera le voltmètre V<sub>2</sub> ?</p>
+    <div class="controls" style="justify-content:flex-start; margin-bottom:10px;">
+      <button class="btn btn-outline" onclick="pickQ6a('val','6V',this)">6 V</button>
+      <button class="btn btn-outline" onclick="pickQ6a('val','12V',this)">12 V</button>
+      <button class="btn btn-outline" onclick="pickQ6a('val','0V',this)">0 V</button>
+    </div>
+    <p style="margin-bottom:8px;"><strong>2)</strong> Quelle justification correspond à la loi du cours ?</p>
+    <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
+      <button class="btn btn-outline" style="text-align:left;" onclick="pickQ6a('just','loi',this)">D'après la loi d'unicité des tensions en dérivation, tous les dipôles ont la même tension aux bornes (12 V).</button>
+      <button class="btn btn-outline" style="text-align:left;" onclick="pickQ6a('just','partage',this)">La tension de la batterie se partage en deux (6 V pour chaque lampe).</button>
+      <button class="btn btn-outline" style="text-align:left;" onclick="pickQ6a('just','nom',this)">Un voltmètre indique toujours la tension nominale inscrite sur la lampe.</button>
+    </div>
+    <button class="btn btn-primary" onclick="checkQ6a()">✅ Vérifier 6a</button>
+    <div class="feedback" id="fbQ6a"></div>
+    <div class="paper-link" id="paperQ6a">✏️ <strong>Sur ta fiche papier (Question 6a) :</strong> Écris que V<sub>2</sub> indique <strong>12 V</strong> d'après la loi d'unicité des tensions en dérivation.</div>
+  </div>
+
+  <!-- Question 6b -->
+  <div class="question-card" id="cardQ6b">
+    <div class="q-header">
+      <span class="q-badge">Question 6b — Fonctionnement de la veilleuse L<sub>2</sub> (6 V)</span>
+      <span class="q-status" id="statusQ6b">À compléter</span>
+    </div>
+    <p style="margin-bottom:8px;">La veilleuse L<sub>2</sub> (6 V) fonctionne-t-elle normalement ? Que risque-t-il de lui arriver ?</p>
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <button class="btn btn-outline" style="text-align:left;" onclick="checkQ6b('norm', this)">Oui, elle fonctionne normalement car elle est branchée en dérivation.</button>
+      <button class="btn btn-outline" style="text-align:left;" onclick="checkQ6b('sur', this)">Non, elle est en surtension (12 V &gt; 6 V) : elle brille trop fort et risque de griller.</button>
+      <button class="btn btn-outline" style="text-align:left;" onclick="checkQ6b('sous', this)">Non, elle est en sous-tension et ne s'allume presque pas.</button>
+    </div>
+    <div class="feedback" id="fbQ6b"></div>
+    <div class="paper-link" id="paperQ6b">✏️ <strong>Sur ta fiche papier (Question 6b) :</strong> Explique que L<sub>2</sub> reçoit 12 V alors que sa tension nominale est 6 V : elle est en <strong>surtension</strong> et risque de <strong>griller</strong>.</div>
+  </div>
+
+  <!-- Question 6c -->
+  <div class="question-card" id="cardQ6c">
+    <div class="q-header">
+      <span class="q-badge">Question 6c — Si le plafonnier L<sub>1</sub> grille…</span>
+      <span class="q-status" id="statusQ6c">À compléter</span>
+    </div>
+    <p style="margin-bottom:8px;">Si le plafonnier L<sub>1</sub> grille, la lampe L<sub>2</sub> reçoit-elle toujours une tension de 12 V ?</p>
+    <div style="display:flex; flex-direction:column; gap:6px;">
+      <button class="btn btn-outline" style="text-align:left;" onclick="checkQ6c('oui', this)">Oui, car les dipôles sont en dérivation : les branches sont indépendantes et L<sub>2</sub> reste reliée à la batterie de 12 V.</button>
+      <button class="btn btn-outline" style="text-align:left;" onclick="checkQ6c('non', this)">Non, le circuit est complètement ouvert et L<sub>2</sub> s'éteint aussitôt.</button>
+    </div>
+    <div class="feedback" id="fbQ6c"></div>
+    <div class="paper-link" id="paperQ6c">✏️ <strong>Sur ta fiche papier (Question 6c) :</strong> Rédige que <strong>oui</strong>, les branches en dérivation sont indépendantes, donc L<sub>2</sub> reste alimentée en 12 V.</div>
+  </div>
+
+  <!-- Bilan final -->
+  <div class="question-card" style="border-color:var(--primary); background:#eff6ff; text-align:center;">
+    <h3 style="color:#1e3a8a; margin-bottom:6px;">🎯 Bilan de ton TP</h3>
+    <p id="finalScoreText" style="font-weight:700; margin-bottom:10px;">Tu as validé 0 / 10 questions.</p>
+    <button class="btn btn-primary" onclick="toggleRecap()">📋 Afficher le récapitulatif de mes réponses</button>
+
+    <div class="recap-box" id="recapBox">
+      <h4 style="color:#0f172a; margin-bottom:6px;">Fiche récapitulative pour vérifier ta feuille papier</h4>
+      <table class="recap-table" id="recapTable"></table>
+    </div>
+  </div>
+
+  <div class="step-footer">
+    <button class="btn" onclick="goStep(5)">⬅ Étape 5</button>
+    <button class="btn btn-green" onclick="goStep(1)">🔄 Retour à l'étape 1</button>
+  </div>
+</section>
+
+<script>
+/* ==================== ÉTAT GLOBAL & SCORE ==================== */
+const validated = {
+  obs: false,
+  measures: false,
+  q1aNode: false,
+  q1aVolts: false,
+  q1b: false,
+  q2: false,
+  q3: false,
+  q4: false,
+  q5: false,
+  q6: false
+};
+let q6Parts = { a: false, b: false, c: false };
+let userMeasures = { g: '6,02', l1: '6,00', l2: '5,99' };
+
+function updateGlobalProgress() {
+  validated.q6 = q6Parts.a && q6Parts.b && q6Parts.c;
+  const total = Object.keys(validated).length;
+  const count = Object.values(validated).filter(Boolean).length;
+
+  document.getElementById('globalScore').textContent = `Questions validées : ${count} / ${total}`;
+  document.getElementById('finalScoreText').textContent = `Tu as validé ${count} / ${total} étapes de la fiche.`;
+
+  const stepDone = [
+    validated.obs,
+    validated.measures,
+    validated.q1aNode && validated.q1aVolts && validated.q1b,
+    validated.q2 && validated.q3 && validated.q4,
+    validated.q5,
+    validated.q6
+  ];
+
+  stepDone.forEach((isDone, idx) => {
+    const btn = document.getElementById('navStep' + (idx + 1));
+    const num = document.getElementById('numStep' + (idx + 1));
+    btn.classList.toggle('completed', isDone);
+    num.textContent = isDone ? '✓' : String(idx + 1);
+  });
+
+  if (document.getElementById('recapBox').classList.contains('show')) {
+    renderRecapTable();
+  }
+}
+
+function goStep(n) {
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.step-nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  document.getElementById('navStep' + n).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ==================== UTILITAIRES SVG ==================== */
+function makePlugUp(x, y, color, stackLevel = 0, h = 22) {
+  const dy = -stackLevel * h;
+  const bodyH = h - 5;
+  return `
+    <g transform="translate(${x}, ${y + dy})">
+      <rect x="-2.2" y="-4" width="4.4" height="5" rx="1" fill="#cbd5e1" stroke="#475569" stroke-width="0.9"/>
+      <rect x="-5.5" y="${-bodyH - 3}" width="11" height="${bodyH}" rx="2.8" fill="${color}" stroke="#0f172a" stroke-width="1.3"/>
+      <rect x="-7" y="${-h - 1}" width="14" height="4.5" rx="1.8" fill="${color}" stroke="#0f172a" stroke-width="1.2"/>
+    </g>`;
+}
+
+function makePlugAngled(x, y, color) {
+  return `
+    <g transform="translate(${x}, ${y}) rotate(24)">
+      <rect x="-1" y="-5" width="17" height="10" rx="2.8" fill="${color}" stroke="#0f172a" stroke-width="1.3"/>
+      <rect x="14" y="-6.2" width="4.5" height="12.4" rx="1.8" fill="${color}" stroke="#0f172a" stroke-width="1.2"/>
+    </g>`;
+}
+
+function makeBadge(x, y, num, bg) {
+  return `
+    <g transform="translate(${x}, ${y})">
+      <circle cx="0" cy="0" r="11.5" fill="${bg}" stroke="#ffffff" stroke-width="2.2"/>
+      <text x="0" y="4.5" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle">${num}</text>
+    </g>`;
+}
+
+/* ==================== ÉTAPE 1 : MONTAGE PAS À PAS & OBSERVATION ==================== */
+const wiresSteps1 = [
+  {
+    loop: 0,
+    text: "<strong>Départ :</strong> Dispose le générateur (réglé sur <strong>6 V</strong>, éteint) à gauche, la lampe <strong>L<sub>1</sub> (12 V)</strong> au milieu et la lampe <strong>L<sub>2</sub> (6 V)</strong> à droite.",
+    wires: [], plugs: [], badges: [], l1On: false, l2On: false, genOn: false, showNodes: false
+  },
+  {
+    loop: 1,
+    text: "<span class='loop-tag tag-b1'>BOUCLE 1 · FIL 1/2</span> <strong>Fil ① (rouge) :</strong> Relie la borne <strong>+</strong> du générateur à la borne rouge de <strong>L<sub>1</sub> (12 V)</strong>.",
+    wires: [{ d: "M 270 196 C 325 170, 395 62, 486 202", color: "#dc2626" }],
+    plugs: [{ t: 'a', x: 252, y: 188, color: "#dc2626" }, { t: 'u', x: 486, y: 224, color: "#dc2626", s: 0 }],
+    badges: [{ x: 384, y: 132, n: '1', bg: '#dc2626' }],
+    l1On: false, l2On: false, genOn: false, showNodes: false
+  },
+  {
+    loop: 1,
+    text: "<span class='loop-tag tag-ok'>BOUCLE 1 FERMÉE</span> <strong>Fil ② (noir) :</strong> Relie la borne noire de <strong>L<sub>1</sub></strong> à la borne <strong>−</strong> du générateur. Teste en allumant : <strong>L<sub>1</sub> (12 V) brille faiblement</strong>. <em>Éteins avant la 2<sup>e</sup> boucle !</em>",
+    wires: [
+      { d: "M 270 196 C 325 170, 395 62, 486 202", color: "#dc2626" },
+      { d: "M 398 238 C 345 275, 290 282, 242 240", color: "#1e293b" }
+    ],
+    plugs: [
+      { t: 'a', x: 252, y: 188, color: "#dc2626" }, { t: 'u', x: 486, y: 224, color: "#dc2626", s: 0 },
+      { t: 'a', x: 224, y: 232, color: "#1e293b" }, { t: 'u', x: 398, y: 260, color: "#1e293b", s: 0 }
+    ],
+    badges: [{ x: 384, y: 132, n: '1', bg: '#dc2626' }, { x: 320, y: 268, n: '2', bg: '#0f172a' }],
+    l1On: true, l2On: false, genOn: true, showNodes: false
+  },
+  {
+    loop: 2,
+    text: "<span class='loop-tag tag-b2'>BOUCLE 2 · FIL 1/2</span> <strong>Fil ③ (rouge, empilé) :</strong> Empile un fil rouge sur la fiche rouge de <strong>L<sub>1</sub></strong> et relie-le à la borne rouge de <strong>L<sub>2</sub> (6 V)</strong>.",
+    wires: [
+      { d: "M 270 196 C 325 170, 395 62, 486 202", color: "#dc2626" },
+      { d: "M 398 238 C 345 275, 290 282, 242 240", color: "#1e293b" },
+      { d: "M 486 180 C 542 62, 678 82, 712 228", color: "#dc2626" }
+    ],
+    plugs: [
+      { t: 'a', x: 252, y: 188, color: "#dc2626" }, { t: 'u', x: 486, y: 224, color: "#dc2626", s: 0 },
+      { t: 'a', x: 224, y: 232, color: "#1e293b" }, { t: 'u', x: 398, y: 260, color: "#1e293b", s: 0 },
+      { t: 'u', x: 486, y: 224, color: "#dc2626", s: 1 }, { t: 'u', x: 712, y: 250, color: "#dc2626", s: 0 }
+    ],
+    badges: [
+      { x: 384, y: 132, n: '1', bg: '#dc2626' }, { x: 320, y: 268, n: '2', bg: '#0f172a' },
+      { x: 617, y: 108, n: '3', bg: '#dc2626' }
+    ],
+    l1On: false, l2On: false, genOn: false, showNodes: false
+  },
+  {
+    loop: 2,
+    text: "<span class='loop-tag tag-ok'>CIRCUIT TERMINÉ !</span> <strong>Fil ④ (noir, empilé) :</strong> Empile un fil noir sur la fiche noire de <strong>L<sub>1</sub></strong> et relie-le à la borne noire de <strong>L<sub>2</sub></strong>. Allume : observe l'éclat des deux lampes et réponds ci-dessous !",
+    wires: [
+      { d: "M 270 196 C 325 170, 395 62, 486 202", color: "#dc2626" },
+      { d: "M 398 238 C 345 275, 290 282, 242 240", color: "#1e293b" },
+      { d: "M 486 180 C 542 62, 678 82, 712 228", color: "#dc2626" },
+      { d: "M 398 216 C 430 335, 555 340, 624 264", color: "#1e293b" }
+    ],
+    plugs: [
+      { t: 'a', x: 252, y: 188, color: "#dc2626" }, { t: 'u', x: 486, y: 224, color: "#dc2626", s: 0 },
+      { t: 'a', x: 224, y: 232, color: "#1e293b" }, { t: 'u', x: 398, y: 260, color: "#1e293b", s: 0 },
+      { t: 'u', x: 486, y: 224, color: "#dc2626", s: 1 }, { t: 'u', x: 712, y: 250, color: "#dc2626", s: 0 },
+      { t: 'u', x: 398, y: 260, color: "#1e293b", s: 1 }, { t: 'u', x: 624, y: 286, color: "#1e293b", s: 0 }
+    ],
+    badges: [
+      { x: 384, y: 132, n: '1', bg: '#dc2626' }, { x: 320, y: 268, n: '2', bg: '#0f172a' },
+      { x: 617, y: 108, n: '3', bg: '#dc2626' }, { x: 510, y: 312, n: '4', bg: '#0f172a' }
+    ],
+    l1On: true, l2On: true, genOn: true, showNodes: true
+  }
+];
+
+let curWire1 = 0;
+
+function renderWire1() {
+  const s = wiresSteps1[curWire1];
+  const b1State = curWire1 >= 2 ? 'complete' : (curWire1 >= 1 ? 'active-b1' : '');
+  const b2State = curWire1 >= 4 ? 'complete' : (curWire1 >= 3 ? 'active-b2' : '');
+  const labels = ['', '① + → L₁', '② L₁ → −', '③ L₁ → L₂ (rouge)', '④ L₁ → L₂ (noir)'];
+  const pill = (i) => `<button class="pill-step ${i < curWire1 ? 'done' : (i === curWire1 ? 'current' : '')}" onclick="setWire1(${i})">${labels[i]}</button>`;
+
+  document.getElementById('loopTracker1').innerHTML = `
+    <div class="loop-group ${b1State}">
+      <div class="loop-title"><span>1<sup>re</sup> boucle (avec L<sub>1</sub>)</span><span>${curWire1 >= 2 ? '✅ Fermée' : curWire1 + '/2 fils'}</span></div>
+      <div class="loop-pills">${pill(1)}${pill(2)}</div>
+    </div>
+    <div class="loop-group ${b2State}">
+      <div class="loop-title"><span>2<sup>e</sup> boucle (ajout de L<sub>2</sub>)</span><span>${curWire1 >= 4 ? '✅ Fermée' : Math.max(0, curWire1 - 2) + '/2 fils'}</span></div>
+      <div class="loop-pills">${pill(3)}${pill(4)}</div>
+    </div>`;
+
+  const box = document.getElementById('stepInstruction1');
+  box.innerHTML = s.text;
+  box.className = 'instruction-box' + (curWire1 === 2 || curWire1 === 4 ? ' done-box' : (s.loop === 1 ? ' loop1-box' : (s.loop === 2 ? ' loop2-box' : '')));
+
+  document.getElementById('btnPrevWire1').disabled = curWire1 === 0;
+  document.getElementById('btnNextWire1').disabled = curWire1 === wiresSteps1.length - 1;
+
+  document.getElementById('plugsIso1').innerHTML = s.plugs.map(pl =>
+    pl.t === 'a' ? makePlugAngled(pl.x, pl.y, pl.color) : makePlugUp(pl.x, pl.y, pl.color, pl.s, 22)
+  ).join('');
+
+  const wG = document.getElementById('wiresIso1');
+  wG.innerHTML = '';
+  s.wires.forEach((w, idx) => {
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", w.d);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", w.color);
+    p.setAttribute("stroke-width", "6");
+    p.setAttribute("stroke-linecap", "round");
+    if (idx === s.wires.length - 1) p.setAttribute("class", "wire-draw");
+    wG.appendChild(p);
+  });
+
+  document.getElementById('badgesIso1').innerHTML = s.badges.map(b => makeBadge(b.x, b.y, b.n, b.bg)).join('');
+  document.getElementById('glowIsoL1').setAttribute('opacity', s.l1On ? '0.85' : '0');
+  document.getElementById('bulbIsoL1').setAttribute('fill', s.l1On ? '#fef08a' : '#e2e8f0');
+  document.getElementById('statusIsoL1').textContent = s.l1On ? 'Éclat faible' : 'Éteinte';
+  document.getElementById('statusIsoL1').setAttribute('fill', s.l1On ? '#d97706' : '#64748b');
+
+  document.getElementById('glowIsoL2').setAttribute('opacity', s.l2On ? '1' : '0');
+  document.getElementById('raysIsoL2').setAttribute('opacity', s.l2On ? '1' : '0');
+  document.getElementById('bulbIsoL2').setAttribute('fill', s.l2On ? '#fde047' : '#e2e8f0');
+  document.getElementById('statusIsoL2').textContent = s.l2On ? 'Éclat normal' : 'Éteinte';
+  document.getElementById('statusIsoL2').setAttribute('fill', s.l2On ? '#16a34a' : '#64748b');
+
+  document.getElementById('genLed1').setAttribute('fill', s.genOn ? '#22c55e' : '#475569');
+  document.getElementById('nodesIso1').setAttribute('opacity', s.showNodes ? '1' : '0');
+}
+
+function changeWire1(d) {
+  const n = curWire1 + d;
+  if (n >= 0 && n < wiresSteps1.length) { curWire1 = n; renderWire1(); }
+}
+function setWire1(i) { curWire1 = i; renderWire1(); }
+
+let obsChoice = { l1: null, l2: null };
+function pickObs(lamp, val, btn) {
+  obsChoice[lamp] = val;
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function checkObs() {
+  const fb = document.getElementById('fbObs');
+  const paper = document.getElementById('paperObs');
+  if (!obsChoice.l1 || !obsChoice.l2) {
+    fb.className = 'feedback ko';
+    fb.textContent = "Sélectionne d'abord un éclat pour L₁ et un éclat pour L₂.";
+    return;
+  }
+  if (obsChoice.l1 === 'faiblement' && obsChoice.l2 === 'normalement') {
+    fb.className = 'feedback ok';
+    fb.innerHTML = "Bravo ! Sous 6 V, L<sub>1</sub> (12 V) brille faiblement et L<sub>2</sub> (6 V) brille normalement.";
+    paper.classList.add('show');
+    document.getElementById('cardObs').classList.add('validated');
+    document.getElementById('statusObs').textContent = '✓ Validé';
+    validated.obs = true;
+    updateGlobalProgress();
+  } else {
+    fb.className = 'feedback ko';
+    fb.innerHTML = "Regarde bien le montage à l'étape 4 (ou ta paillasse) : L<sub>1</sub> a besoin de 12 V mais ne reçoit que 6 V, tandis que L<sub>2</sub> est prévue pour 6 V.";
+  }
+}
+
+/* ==================== ÉTAPE 2 : RÉGLAGE & MESURES AU VOLTMÈTRE ==================== */
+function checkCalibre(val, btn) {
+  const fb = document.getElementById('fbCalibre');
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('valid-choice', 'wrong-choice'));
+  if (val === '20V') {
+    btn.classList.add('valid-choice');
+    fb.className = 'feedback ok';
+    fb.textContent = "Exact ! Le calibre 20 V= est juste au-dessus de 6 V : il donne une mesure précise en courant continu.";
+    document.getElementById('cardCalibre').classList.add('validated');
+    document.getElementById('statusCalibre').textContent = '✓ Calibre 20 V=';
+  } else if (val === '10A') {
+    btn.classList.add('wrong-choice');
+    fb.className = 'feedback ko';
+    fb.textContent = "Non ! 10 A sert pour l'ampèremètre (mesurer l'intensité), pas pour le voltmètre.";
+  } else if (val === '2V') {
+    btn.classList.add('wrong-choice');
+    fb.className = 'feedback ko';
+    fb.textContent = "Trop petit ! 2 V est inférieur à 6 V, le voltmètre afficherait « 1. » (dépassement de calibre).";
+  } else {
+    btn.classList.add('wrong-choice');
+    fb.className = 'feedback ko';
+    fb.textContent = "200 V= fonctionne mais est moins précis que le calibre juste au-dessus de 6 V. Choisis un calibre plus petit.";
+  }
+}
+
+let curMeasure = 'G';
+let invertV = false;
+
+const measureSpecs = {
+  G: {
+    btn: 'mBtnG', val: '6,02', neg: '-6,02',
+    desc: "<strong>Mesure 1 (U<sub>G</sub>) :</strong> Branche le voltmètre <strong>en dérivation</strong> aux bornes du générateur (borne <strong>V</strong> rouge sur +, borne <strong>COM</strong> bleue sur −).",
+    wV: "M 632 247 C 580 280, 560 40, 390 75",
+    wC: "M 708 247 C 708 320, 480 20, 210 75",
+    wV_inv: "M 632 247 C 560 310, 470 20, 210 75",
+    wC_inv: "M 708 247 C 640 280, 560 40, 390 75",
+    pPlus: { x: 390, y: 75 }, pMinus: { x: 210, y: 75 }
+  },
+  1: {
+    btn: 'mBtn1', val: '6,00', neg: '-6,00',
+    desc: "<strong>Mesure 2 (U<sub>1</sub>) :</strong> Déplace le voltmètre <strong>en dérivation</strong> aux bornes de la lampe <strong>L<sub>1</sub></strong> (borne <strong>V</strong> côté +, borne <strong>COM</strong> côté −).",
+    wV: "M 632 247 C 570 247, 540 135, 390 175",
+    wC: "M 708 247 C 708 335, 220 335, 210 175",
+    wV_inv: "M 632 247 C 610 325, 220 325, 210 175",
+    wC_inv: "M 708 247 C 610 247, 540 135, 390 175",
+    pPlus: { x: 390, y: 175 }, pMinus: { x: 210, y: 175 }
+  },
+  2: {
+    btn: 'mBtn2', val: '5,99', neg: '-5,99',
+    desc: "<strong>Mesure 3 (U<sub>2</sub>) :</strong> Déplace le voltmètre <strong>en dérivation</strong> aux bornes de la lampe <strong>L<sub>2</sub></strong> (borne <strong>V</strong> côté +, borne <strong>COM</strong> côté −).",
+    wV: "M 632 247 C 560 275, 470 275, 390 275",
+    wC: "M 708 247 C 708 335, 240 335, 210 275",
+    wV_inv: "M 632 247 C 590 330, 240 330, 210 275",
+    wC_inv: "M 708 247 C 620 275, 470 275, 390 275",
+    pPlus: { x: 390, y: 275 }, pMinus: { x: 210, y: 275 }
+  }
+};
+
+function selectMeasure(m) {
+  curMeasure = m;
+  invertV = false;
+  ['mBtnG', 'mBtn1', 'mBtn2'].forEach(id => document.getElementById(id).classList.remove('selected'));
+  document.getElementById(measureSpecs[m].btn).classList.add('selected');
+  renderMeasureSVG();
+}
+
+function toggleInvertV() {
+  invertV = !invertV;
+  renderMeasureSVG();
+}
+
+function renderMeasureSVG() {
+  const s = measureSpecs[curMeasure];
+  const box = document.getElementById('measureInstruction');
+  const lcd = document.getElementById('voltLcdVal');
+  document.getElementById('btnInvertV').textContent = invertV ? '✅ Remettre V et COM dans le bon sens' : '🔁 Et si j\'inverse V et COM ?';
+
+  if (invertV) {
+    box.className = 'instruction-box warn-box';
+    box.innerHTML = "<strong>Inversion de V et COM :</strong> Le voltmètre affiche un signe <strong>moins (" + s.neg + " V)</strong>. Il n'y a aucun danger : il suffit d'échanger les deux fils sur V et COM !";
+    lcd.textContent = s.neg + ' V';
+    lcd.setAttribute('fill', '#dc2626');
+  } else {
+    box.className = 'instruction-box loop2-box';
+    box.innerHTML = s.desc;
+    lcd.textContent = s.val + ' V';
+    lcd.setAttribute('fill', '#0f172a');
+  }
+
+  const dV = invertV ? s.wV_inv : s.wV;
+  const dC = invertV ? s.wC_inv : s.wC;
+  document.getElementById('measureWiresLayer').innerHTML = `
+    <path d="${dV}" fill="none" stroke="#dc2626" stroke-width="4" stroke-dasharray="7 4" stroke-linecap="round"/>
+    <path d="${dC}" fill="none" stroke="#0284c7" stroke-width="4" stroke-dasharray="7 4" stroke-linecap="round"/>
+    <circle cx="${s.pPlus.x}" cy="${s.pPlus.y}" r="6" fill="${invertV ? '#0284c7' : '#dc2626'}" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="${s.pMinus.x}" cy="${s.pMinus.y}" r="6" fill="${invertV ? '#dc2626' : '#0284c7'}" stroke="#fff" stroke-width="1.5"/>
+  `;
+}
+
+function fillDemoMeasures() {
+  document.getElementById('inUG').value = '6,02';
+  document.getElementById('inU1').value = '6,00';
+  document.getElementById('inU2').value = '5,99';
+}
+
+function parseNum(str) {
+  const v = parseFloat(String(str).trim().replace(',', '.'));
+  return Number.isFinite(v) ? v : NaN;
+}
+
+function checkMeasures() {
+  const fb = document.getElementById('fbMeasures');
+  const paper = document.getElementById('paperMeasures');
+  const vg = parseNum(document.getElementById('inUG').value);
+  const v1 = parseNum(document.getElementById('inU1').value);
+  const v2 = parseNum(document.getElementById('inU2').value);
+
+  if (isNaN(vg) || isNaN(v1) || isNaN(v2)) {
+    fb.className = 'feedback ko';
+    fb.textContent = "Saisis bien les 3 valeurs numériques (exemple : 6,02).";
+    return;
+  }
+  const inRange = (x) => x >= 5.4 && x <= 6.6;
+  const diff = Math.max(vg, v1, v2) - Math.min(vg, v1, v2);
+  if (!inRange(vg) || !inRange(v1) || !inRange(v2)) {
+    fb.className = 'feedback ko';
+    fb.textContent = "Attention : avec un générateur réglé sur 6 V, tes mesures doivent être proches de 6 V (entre 5,4 V et 6,6 V). Vérifie ton calibre (20 V=) !";
+    return;
+  }
+  if (diff > 0.3) {
+    fb.className = 'feedback ko';
+    fb.textContent = "L'écart entre tes 3 mesures est un peu grand (> 0,3 V). Vérifie que le voltmètre est bien branché en dérivation aux bornes de chaque dipôle.";
+    return;
+  }
+
+  userMeasures = {
+    g: vg.toFixed(2).replace('.', ','),
+    l1: v1.toFixed(2).replace('.', ','),
+    l2: v2.toFixed(2).replace('.', ',')
+  };
+  fb.className = 'feedback ok';
+  fb.innerHTML = `Mesures validées ! U<sub>G</sub> = ${userMeasures.g} V, U<sub>1</sub> = ${userMeasures.l1} V, U<sub>2</sub> = ${userMeasures.l2} V.`;
+  paper.classList.add('show');
+  document.getElementById('cardMeasures').classList.add('validated');
+  document.getElementById('statusMeasures').textContent = '✓ Validé';
+  validated.measures = true;
+
+  // Mise à jour du rappel à l'étape 4 et du Doc. 2 si Q1b déjà validée
+  document.getElementById('recapMeasuresBar').innerHTML = `<strong>Rappel de tes mesures :</strong> U<sub>G</sub> = ${userMeasures.g} V &nbsp;|&nbsp; U<sub>1</sub> = ${userMeasures.l1} V &nbsp;|&nbsp; U<sub>2</sub> = ${userMeasures.l2} V`;
+  if (validated.q1b) showDoc2Values();
+  updateGlobalProgress();
+}
+
+/* ==================== ÉTAPE 3 : SCHÉMA NORMALISÉ (Q1a & Q1b) ==================== */
+function checkQ1aNode(val, btn) {
+  const fb = document.getElementById('fbQ1aNode');
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('valid-choice', 'wrong-choice'));
+  if (val === 'Noeud') {
+    btn.classList.add('valid-choice');
+    fb.className = 'feedback ok';
+    fb.textContent = "Bravo ! Un nœud est un point du circuit où se rejoignent au moins 3 fils.";
+    document.getElementById('doc2NodeText').textContent = 'Nœud';
+    document.getElementById('doc2NodeText').setAttribute('fill', '#db2777');
+    document.getElementById('cardQ1aNode').classList.add('validated');
+    document.getElementById('statusQ1aNode').textContent = '✓ Validé';
+    validated.q1aNode = true;
+    checkStep3Paper();
+    updateGlobalProgress();
+  } else {
+    btn.classList.add('wrong-choice');
+    fb.className = 'feedback ko';
+    fb.textContent = "Ce n'est pas ça : la flèche pointe un point précis où 3 fils se rejoignent.";
+  }
+}
+
+const placedVolts = { G: false, 1: false, 2: false };
+function placeVoltDoc2(k) {
+  if (placedVolts[k]) return;
+  placedVolts[k] = true;
+  document.getElementById('lineV' + k).setAttribute('stroke', '#2563eb');
+  document.getElementById('lineV' + k).removeAttribute('stroke-dasharray');
+  document.getElementById('lineV' + k + '2').setAttribute('stroke', '#2563eb');
+  document.getElementById('lineV' + k + '2').removeAttribute('stroke-dasharray');
+  document.getElementById('circV' + k).setAttribute('fill', '#dbeafe');
+  document.getElementById('circV' + k).setAttribute('stroke', '#2563eb');
+  document.getElementById('circV' + k).removeAttribute('stroke-dasharray');
+  document.getElementById('txtV' + k).setAttribute('fill', '#1e3a8a');
+  document.getElementById('txtV' + k).innerHTML = `V<tspan dy="3" font-size="10">${k}</tspan>`;
+
+  const n = Object.values(placedVolts).filter(Boolean).length;
+  document.getElementById('statusQ1aVolts').textContent = `${n} / 3 placés`;
+  if (n === 3) {
+    const fb = document.getElementById('fbQ1aVolts');
+    fb.className = 'feedback ok';
+    fb.innerHTML = "Parfait ! Les 3 voltmètres V<sub>G</sub>, V<sub>1</sub> et V<sub>2</sub> sont bien tracés en dérivation.";
+    document.getElementById('cardQ1aVolts').classList.add('validated');
+    validated.q1aVolts = true;
+    checkStep3Paper();
+    updateGlobalProgress();
+  }
+}
+
+function showDoc2Values() {
+  document.getElementById('doc2ValG').innerHTML = `U<tspan dy="3" font-size="11">G</tspan><tspan dy="-3"> = ${userMeasures.g} V</tspan>`;
+  document.getElementById('doc2Val1').innerHTML = `U<tspan dy="3" font-size="11">1</tspan><tspan dy="-3"> = ${userMeasures.l1} V</tspan>`;
+  document.getElementById('doc2Val2').innerHTML = `U<tspan dy="3" font-size="11">2</tspan><tspan dy="-3"> = ${userMeasures.l2} V</tspan>`;
+}
+
+function checkQ1b(val, btn) {
+  const fb = document.getElementById('fbQ1b');
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('valid-choice', 'wrong-choice'));
+  if (val === 'plus') {
+    btn.classList.add('valid-choice');
+    fb.className = 'feedback ok';
+    fb.textContent = "Exact ! La borne V (rouge) est toujours reliée du côté + du générateur et COM du côté −.";
+    ['polVG', 'polV1', 'polV2'].forEach(id => document.getElementById(id).setAttribute('opacity', '1'));
+    showDoc2Values();
+    document.getElementById('cardQ1b').classList.add('validated');
+    document.getElementById('statusQ1b').textContent = '✓ Validé';
+    validated.q1b = true;
+    checkStep3Paper();
+    updateGlobalProgress();
+  } else {
+    btn.classList.add('wrong-choice');
+    fb.className = 'feedback ko';
+    fb.textContent = "Attention : si tu branches V côté −, le voltmètre affiche un signe moins !";
+  }
+}
+
+function checkStep3Paper() {
+  if (validated.q1aNode && validated.q1aVolts && validated.q1b) {
+    document.getElementById('paperQ1').classList.add('show');
+  }
+}
+
+/* ==================== ÉTAPE 4 : INTERPRÉTER & CONCLURE (Q2, Q3, Q4) ==================== */
+function checkQ2(val, btn) {
+  const fb = document.getElementById('fbQ2');
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('valid-choice', 'wrong-choice'));
+  if (val === 'egales') {
+    btn.classList.add('valid-choice');
+    fb.className = 'feedback ok';
+    fb.innerHTML = "Bravo ! Aux incertitudes de mesure près, U<sub>G</sub>, U<sub>1</sub> et U<sub>2</sub> sont toutes égales (≈ 6 V).";
+    document.getElementById('paperQ2').classList.add('show');
+    document.getElementById('cardQ2').classList.add('validated');
+    document.getElementById('statusQ2').textContent = '✓ Validé';
+    validated.q2 = true;
+    updateGlobalProgress();
+  } else {
+    btn.classList.add('wrong-choice');
+    fb.className = 'feedback ko';
+    fb.textContent = "Regarde tes 3 mesures en haut : elles sont toutes très proches de 6 V !";
+  }
+}
+
+function checkQ3(val, btn) {
+  const fb = document.getElementById('fbQ3');
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('circled', 'wrong'));
+  if (val === 'eq') {
+    btn.classList.add('circled');
+    fb.className = 'feedback ok';
+    fb.innerHTML = "Exact ! Dans un circuit en dérivation, on a bien U<sub>G</sub> = U<sub>1</sub> = U<sub>2</sub>.";
+    document.getElementById('paperQ3').classList.add('show');
+    document.getElementById('cardQ3').classList.add('validated');
+    document.getElementById('statusQ3').textContent = '✓ Validé';
+    validated.q3 = true;
+    updateGlobalProgress();
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback ko';
+    fb.textContent = val === 'add'
+      ? "Attention à ne pas confondre avec la loi des intensités ! Ici 6 V ≠ 6 V + 6 V."
+      : "Vérifie avec tes mesures (~6 V chacune) : quelle relation est vraie ?";
+  }
+}
+
+const q4Chips = [
+  { id: 0, text: "est la même" },
+  { id: 1, text: "dans un circuit en dérivation," },
+  { id: 2, text: "aux bornes de tous les dipôles" },
+  { id: 3, text: "la tension électrique" }
+];
+const q4OrderTarget = [1, 3, 0, 2];
+let q4Selected = [];
+
+function renderQ4Chips() {
+  const pool = document.getElementById('chipsPool');
+  pool.innerHTML = q4Chips.map(c =>
+    `<button class="word-chip ${q4Selected.includes(c.id) ? 'used' : ''}" onclick="addQ4Chip(${c.id})">${c.text}</button>`
+  ).join('');
+
+  const zone = document.getElementById('sentenceZone');
+  if (q4Selected.length === 0) {
+    zone.innerHTML = '<span style="color:#94a3b8; font-size:0.9rem;">Clique sur les étiquettes ci-dessous pour construire la phrase…</span>';
+  } else {
+    zone.innerHTML = q4Selected.map((id, idx) => {
+      let txt = q4Chips.find(c => c.id === id).text;
+      if (idx === 0) txt = txt.charAt(0).toUpperCase() + txt.slice(1);
+      return `<span class="word-chip" style="cursor:default;">${txt}</span>`;
+    }).join('');
+  }
+}
+
+function addQ4Chip(id) {
+  if (!q4Selected.includes(id)) {
+    q4Selected.push(id);
+    renderQ4Chips();
+  }
+}
+
+function resetQ4() {
+  q4Selected = [];
+  document.getElementById('fbQ4').className = 'feedback';
+  renderQ4Chips();
+}
+
+function checkQ4() {
+  const fb = document.getElementById('fbQ4');
+  if (q4Selected.length < 4) {
+    fb.className = 'feedback ko';
+    fb.textContent = "Place les 4 étiquettes avant de vérifier.";
+    return;
+  }
+  const ok = q4Selected.every((v, i) => v === q4OrderTarget[i]);
+  if (ok) {
+    fb.className = 'feedback ok';
+    fb.textContent = "Parfait ! Tu viens d'énoncer la loi d'unicité des tensions !";
+    document.getElementById('paperQ4').classList.add('show');
+    document.getElementById('cardQ4').classList.add('validated');
+    document.getElementById('statusQ4').textContent = '✓ Validé';
+    validated.q4 = true;
+    updateGlobalProgress();
+  } else {
+    fb.className = 'feedback ko';
+    fb.textContent = "L'ordre n'est pas tout à fait correct. Indice : commence par « Dans un circuit en dérivation, » puis clique sur « Effacer » pour réessayer.";
+  }
+}
+
+/* ==================== ÉTAPE 5 : ADAPTATION DES LAMPES (Q5) ==================== */
+function setSim5V(v) {
+  document.getElementById('sim5Btn6').classList.toggle('selected', v === 6);
+  document.getElementById('sim5Btn12').classList.toggle('selected', v === 12);
+  document.getElementById('sim5GenTxt').textContent = v + ' V';
+
+  const g1 = document.getElementById('sim5Glow1'), b1 = document.getElementById('sim5Bulb1');
+  const g2 = document.getElementById('sim5Glow2'), b2 = document.getElementById('sim5Bulb2');
+  g2.classList.remove('alert-blink');
+
+  if (v === 6) {
+    document.getElementById('sim5Box1').setAttribute('fill', '#fffbeb');
+    document.getElementById('sim5Box1').setAttribute('stroke', '#f59e0b');
+    g1.setAttribute('fill', 'url(#g5Weak)'); g1.setAttribute('r', '32');
+    b1.setAttribute('fill', '#fef9c3');
+    document.getElementById('sim5Rec1').textContent = 'Reçoit : 6 V (< 12 V)';
+    document.getElementById('sim5Stat1').textContent = 'Sous-tension (éclat faible)';
+    document.getElementById('sim5Stat1').setAttribute('fill', '#d97706');
+
+    document.getElementById('sim5Box2').setAttribute('fill', '#f0fdf4');
+    document.getElementById('sim5Box2').setAttribute('stroke', '#16a34a');
+    g2.setAttribute('fill', 'url(#g5Norm)'); g2.setAttribute('r', '44');
+    b2.setAttribute('fill', '#fde047');
+    document.getElementById('sim5Rec2').textContent = 'Reçoit : 6 V (= 6 V)';
+    document.getElementById('sim5Stat2').textContent = 'Adaptée (éclat normal)';
+    document.getElementById('sim5Stat2').setAttribute('fill', '#16a34a');
+  } else {
+    document.getElementById('sim5Box1').setAttribute('fill', '#f0fdf4');
+    document.getElementById('sim5Box1').setAttribute('stroke', '#16a34a');
+    g1.setAttribute('fill', 'url(#g5Norm)'); g1.setAttribute('r', '44');
+    b1.setAttribute('fill', '#fde047');
+    document.getElementById('sim5Rec1').textContent = 'Reçoit : 12 V (= 12 V)';
+    document.getElementById('sim5Stat1').textContent = 'Adaptée (éclat normal)';
+    document.getElementById('sim5Stat1').setAttribute('fill', '#16a34a');
+
+    document.getElementById('sim5Box2').setAttribute('fill', '#fef2f2');
+    document.getElementById('sim5Box2').setAttribute('stroke', '#dc2626');
+    g2.setAttribute('fill', 'url(#g5Danger)'); g2.setAttribute('r', '52');
+    g2.classList.add('alert-blink');
+    b2.setAttribute('fill', '#ffffff');
+    document.getElementById('sim5Rec2').textContent = 'Reçoit : 12 V (> 6 V)';
+    document.getElementById('sim5Stat2').textContent = 'Surtension (risque de griller !)';
+    document.getElementById('sim5Stat2').setAttribute('fill', '#dc2626');
+  }
+}
+
+let q5Choice = { l1: null, l2: null };
+function pickQ5(lamp, val, btn) {
+  q5Choice[lamp] = val;
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function checkQ5() {
+  const fb = document.getElementById('fbQ5');
+  if (!q5Choice.l1 || !q5Choice.l2) {
+    fb.className = 'feedback ko';
+    fb.textContent = "Réponds aux deux sous-questions (L₁ et L₂) avant de vérifier.";
+    return;
+  }
+  if (q5Choice.l1 === 'sous' && q5Choice.l2 === 'oui') {
+    fb.className = 'feedback ok';
+    fb.innerHTML = "Bravo ! L<sub>1</sub> (12 V) est en sous-tension sous 6 V, et L<sub>2</sub> (6 V) est parfaitement adaptée.";
+    document.getElementById('paperQ5').classList.add('show');
+    document.getElementById('cardQ5').classList.add('validated');
+    document.getElementById('statusQ5').textContent = '✓ Validé';
+    validated.q5 = true;
+    updateGlobalProgress();
+  } else {
+    fb.className = 'feedback ko';
+    fb.innerHTML = "Compare la tension reçue (6 V) avec la tension nominale de chaque lampe (12 V pour L<sub>1</sub>, 6 V pour L<sub>2</sub>).";
+  }
+}
+
+/* ==================== ÉTAPE 6 : APPLICATION CAMPING-CAR (Q6a, Q6b, Q6c) ==================== */
+function setCampMode(mode) {
+  const g1 = document.getElementById('campGlow1'), b1 = document.getElementById('campBulb1');
+  const g2 = document.getElementById('campGlow2'), b2 = document.getElementById('campBulb2');
+  const burn1 = document.getElementById('campBurn1');
+  const alertBox = document.getElementById('campAlert');
+  const v2Read = document.getElementById('campV2Read');
+
+  v2Read.textContent = '12 V';
+  g2.setAttribute('opacity', '1');
+  g2.classList.add('alert-blink');
+  b2.setAttribute('fill', '#ffffff');
+  alertBox.setAttribute('opacity', '1');
+
+  if (mode === 'on') {
+    g1.setAttribute('opacity', '1');
+    b1.setAttribute('fill', '#fde047');
+    burn1.setAttribute('opacity', '0');
+  } else {
+    g1.setAttribute('opacity', '0');
+    b1.setAttribute('fill', '#e2e8f0');
+    burn1.setAttribute('opacity', '1');
+  }
+}
+
+let q6aChoice = { val: null, just: null };
+function pickQ6a(part, val, btn) {
+  q6aChoice[part] = val;
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function checkQ6a() {
+  const fb = document.getElementById('fbQ6a');
+  if (!q6aChoice.val || !q6aChoice.just) {
+    fb.className = 'feedback ko';
+    fb.textContent = "Choisis une valeur et une justification avant de vérifier.";
+    return;
+  }
+  if (q6aChoice.val === '12V' && q6aChoice.just === 'loi') {
+    fb.className = 'feedback ok';
+    fb.innerHTML = "Exact ! V<sub>2</sub> indique 12 V d'après la loi d'unicité des tensions en dérivation.";
+    document.getElementById('campV2Read').textContent = '12 V';
+    document.getElementById('paperQ6a').classList.add('show');
+    document.getElementById('cardQ6a').classList.add('validated');
+    document.getElementById('statusQ6a').textContent = '✓ Validé';
+    q6Parts.a = true;
+    updateGlobalProgress();
+  } else {
+    fb.className = 'feedback ko';
+    fb.textContent = "Rappelle-toi la loi d'unicité des tensions : en dérivation, tous les dipôles reçoivent la même tension que la batterie (12 V).";
+  }
+}
+
+function checkQ6b(val, btn) {
+  const fb = document.getElementById('fbQ6b');
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('valid-choice', 'wrong-choice'));
+  if (val === 'sur') {
+    btn.classList.add('valid-choice');
+    fb.className = 'feedback ok';
+    fb.innerHTML = "Bravo ! La veilleuse L<sub>2</sub> (6 V) reçoit 12 V : elle est en surtension et risque de griller.";
+    document.getElementById('paperQ6b').classList.add('show');
+    document.getElementById('cardQ6b').classList.add('validated');
+    document.getElementById('statusQ6b').textContent = '✓ Validé';
+    q6Parts.b = true;
+    updateGlobalProgress();
+  } else {
+    btn.classList.add('wrong-choice');
+    fb.className = 'feedback ko';
+    fb.textContent = "Compare la tension reçue (12 V) avec la tension nominale de L₂ (6 V) : 12 V est le double de 6 V !";
+  }
+}
+
+function checkQ6c(val, btn) {
+  const fb = document.getElementById('fbQ6c');
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('valid-choice', 'wrong-choice'));
+  if (val === 'oui') {
+    btn.classList.add('valid-choice');
+    fb.className = 'feedback ok';
+    fb.innerHTML = "Parfait ! En dérivation, les branches sont indépendantes : L<sub>2</sub> reste reliée à la batterie de 12 V.";
+    document.getElementById('paperQ6c').classList.add('show');
+    document.getElementById('cardQ6c').classList.add('validated');
+    document.getElementById('statusQ6c').textContent = '✓ Validé';
+    q6Parts.c = true;
+    updateGlobalProgress();
+  } else {
+    btn.classList.add('wrong-choice');
+    fb.className = 'feedback ko';
+    fb.textContent = "Clique sur « Simuler : le plafonnier L₁ grille ! » sur le schéma : L₂ reste-t-elle reliée à la batterie ?";
+  }
+}
+
+function toggleRecap() {
+  const box = document.getElementById('recapBox');
+  box.classList.toggle('show');
+  if (box.classList.contains('show')) renderRecapTable();
+}
+
+function renderRecapTable() {
+  const rows = [
+    ['Observation (Page 1)', validated.obs ? '✓ L<sub>1</sub> brille faiblement ; L<sub>2</sub> brille normalement.' : 'À compléter à l\'étape 1'],
+    ['Tableau des mesures (Page 1)', validated.measures ? `✓ U<sub>G</sub> = ${userMeasures.g} V ; U<sub>1</sub> = ${userMeasures.l1} V ; U<sub>2</sub> = ${userMeasures.l2} V` : 'À compléter à l\'étape 2'],
+    ['Questions 1a & 1b (Doc. 2)', (validated.q1aNode && validated.q1aVolts && validated.q1b) ? '✓ Nœud légendé, V<sub>G</sub>, V<sub>1</sub>, V<sub>2</sub> en dérivation, borne V côté +, valeurs reportées.' : 'À compléter à l\'étape 3'],
+    ['Question 2 (Comparer)', validated.q2 ? '✓ Les tensions U<sub>G</sub>, U<sub>1</sub> et U<sub>2</sub> sont égales.' : 'À compléter à l\'étape 4'],
+    ['Question 3 (Relation)', validated.q3 ? '✓ U<sub>G</sub> = U<sub>1</sub> = U<sub>2</sub>' : 'À compléter à l\'étape 4'],
+    ['Question 4 (Loi)', validated.q4 ? '✓ Dans un circuit en dérivation, la tension électrique est la même aux bornes de tous les dipôles.' : 'À compléter à l\'étape 4'],
+    ['Question 5 (Adaptation)', validated.q5 ? '✓ L<sub>2</sub> (6 V) est adaptée ; L<sub>1</sub> (12 V) est en sous-tension.' : 'À compléter à l\'étape 5'],
+    ['Question 6a (Camping-car)', q6Parts.a ? '✓ V<sub>2</sub> = 12 V (loi d\'unicité des tensions en dérivation).' : 'À compléter à l\'étape 6'],
+    ['Question 6b (Veilleuse)', q6Parts.b ? '✓ Non, surtension (12 V > 6 V) : elle risque de griller.' : 'À compléter à l\'étape 6'],
+    ['Question 6c (L<sub>1</sub> grillée)', q6Parts.c ? '✓ Oui (12 V), car les branches en dérivation sont indépendantes.' : 'À compléter à l\'étape 6']
+  ];
+  document.getElementById('recapTable').innerHTML =
+    '<tr><th>Rubrique de la fiche</th><th>Réponse validée</th></tr>' +
+    rows.map(r => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td></tr>`).join('');
+}
+
+/* ==================== INITIALISATION ==================== */
+window.onload = function () {
+  renderWire1();
+  renderMeasureSVG();
+  renderQ4Chips();
+  updateGlobalProgress();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM – Loi des tensions en dérivation</title>
+<style>
+  :root {
+    --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569;
+    --primary: #1d4ed8; --primary-light: #eff6ff; --ok: #15803d; --ok-bg: #dcfce7;
+    --ko: #b91c1c; --ko-bg: #fee2e2; --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+    padding: 14px; max-width: 820px; margin: 0 auto;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); margin-bottom: 14px;
+  }
+  h1 { font-size: 1.35rem; text-align: center; color: var(--text); margin-bottom: 6px; }
+  .subtitle { text-align: center; color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+  .hidden { display: none !important; }
+  .legend-box {
+    background: #f8fafc; border: 1px solid var(--border); border-left: 4px solid var(--primary);
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.88rem; color: #334155;
+  }
+  .legend-box strong { color: var(--text); }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+  input[type="text"] {
+    width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 10px;
+    font-size: 1rem; outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--primary); }
+  .btn {
+    display: inline-block; width: 100%; padding: 13px 18px; border: none; border-radius: 10px;
+    font-size: 1rem; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff;
+    transition: opacity 0.15s, transform 0.1s; min-height: 48px;
+  }
+  .btn:hover { opacity: 0.93; }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-secondary { background: #e2e8f0; color: var(--text); }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; gap: 8px; flex-wrap: wrap; }
+  .progress-wrap { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+  .progress-bar { height: 100%; width: 0%; background: var(--primary); transition: width 0.25s ease; }
+  .theme-badge { display: inline-block; background: var(--primary-light); color: var(--primary); font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .q-text { font-size: 1.06rem; font-weight: 700; margin-bottom: 14px; }
+  .svg-box {
+    background: #ffffff; border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 12px; margin-bottom: 14px; text-align: center;
+  }
+  .svg-box svg { max-width: 460px; width: 100%; height: auto; display: block; margin: 0 auto; }
+  .svg-caption { font-size: 0.82rem; color: var(--muted); margin-top: 6px; font-style: italic; }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .opt-btn {
+    text-align: left; padding: 13px 15px; border: 2px solid var(--border); border-radius: 10px;
+    background: #fff; color: var(--text); font-size: 0.98rem; font-weight: 500;
+    cursor: pointer; min-height: 50px; transition: all 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+  .opt-btn.correct { border-color: var(--ok); background: var(--ok-bg); color: #14532d; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--ko); background: var(--ko-bg); color: #7f1d1d; font-weight: 700; }
+  .feedback { padding: 12px 14px; border-radius: 10px; font-size: 0.93rem; margin-bottom: 14px; border-left: 5px solid; }
+  .feedback.ok { background: var(--ok-bg); border-color: var(--ok); color: #14532d; }
+  .feedback.ko { background: var(--ko-bg); border-color: var(--ko); color: #7f1d1d; }
+  .score-box { text-align: center; padding: 14px; background: var(--primary-light); border-radius: 12px; margin-bottom: 14px; }
+  .score-big { font-size: 2.2rem; font-weight: 800; color: var(--primary); }
+  .status-box { padding: 11px 14px; border-radius: 10px; font-size: 0.92rem; font-weight: 600; text-align: center; margin-bottom: 14px; background: #f8fafc; border: 1px solid var(--border); }
+  .status-box.sent { background: var(--ok-bg); color: #14532d; border-color: var(--ok); }
+  .status-box.err { background: var(--ko-bg); color: #7f1d1d; border-color: var(--ko); }
+  .review-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.9rem; }
+  .review-item.ok { border-left: 5px solid var(--ok); }
+  .review-item.ko { border-left: 5px solid var(--ko); }
+  sub { font-size: 0.74em; line-height: 0; }
+</style>
+</head>
+<body>
+
+<div class="card" id="screen-start">
+  <h1>QCM – Loi des tensions en dérivation</h1>
+  <p class="subtitle">10 questions tirées au sort parmi 40 · Une seule bonne réponse par question</p>
+  <div class="legend-box">
+    <strong>Notations utilisées dans ce QCM :</strong><br>
+    • <strong>U<sub>G</sub></strong> : tension électrique aux bornes du générateur G.<br>
+    • <strong>U<sub>1</sub></strong> : tension électrique aux bornes de la lampe L<sub>1</sub>.<br>
+    • <strong>U<sub>2</sub></strong> : tension électrique aux bornes de la lampe L<sub>2</sub>.<br>
+    • <strong>U<sub>3</sub></strong> : tension électrique aux bornes de la lampe L<sub>3</sub>.
+  </div>
+  <div class="form-grid">
+    <div><label for="inp-nom">Nom</label><input type="text" id="inp-nom" placeholder="Ex : MARTIN" autocomplete="family-name"></div>
+    <div><label for="inp-prenom">Prénom</label><input type="text" id="inp-prenom" placeholder="Ex : Lina" autocomplete="given-name"></div>
+    <div><label for="inp-classe">Classe</label><input type="text" id="inp-classe" placeholder="Ex : 4eA"></div>
+  </div>
+  <p id="start-err" style="color:#b91c1c; font-size:0.9rem; font-weight:600; margin-bottom:10px;" class="hidden">Merci de renseigner ton nom, ton prénom et ta classe.</p>
+  <button class="btn" onclick="startQuiz()">Commencer le QCM</button>
+</div>
+
+<div class="card hidden" id="screen-quiz">
+  <div class="top-bar">
+    <span id="q-counter">Question 1 / 10</span>
+    <span id="q-timer">00:00</span>
+  </div>
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  <div class="theme-badge" id="q-theme"></div>
+  <div class="q-text" id="q-text"></div>
+  <div class="svg-box hidden" id="q-svg"></div>
+  <div class="options" id="q-options"></div>
+  <div class="feedback hidden" id="q-feedback"></div>
+  <button class="btn hidden" id="btn-next" onclick="nextQuestion()">Question suivante</button>
+</div>
+
+<div class="card hidden" id="screen-result">
+  <h1>Résultat du QCM</h1>
+  <p class="subtitle" id="res-student"></p>
+  <div class="score-box">
+    <div class="score-big" id="res-score">0 / 10</div>
+    <div id="res-details" style="font-size:0.95rem; color:#334155; margin-top:4px;"></div>
+  </div>
+  <div class="status-box" id="sheet-status">Envoi de la note en cours...</div>
+  <button class="btn btn-secondary hidden" id="btn-retry-send" onclick="sendToSheet()" style="margin-bottom:10px;">Réessayer l'envoi</button>
+  <button class="btn" onclick="restartQuiz()" style="margin-bottom:14px;">Faire un nouveau tirage (10 questions)</button>
+  <div id="res-review"></div>
+</div>
+
+<script>
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxLJ8q5V6pVb5zDMVr1SNzkP3Ah96ccu-O0Snwd6Cxt6uZWbVHngXF8QxOZJaN17ick/exec";
+
+/* ==================== SCHÉMAS SVG NORMALISÉS SOIGNÉS ==================== */
+function getSVG(type) {
+  const lamp = (cx, cy, r, fill) => `
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="#854d0e" stroke-width="2.4"/>
+    <line x1="${cx - r*0.7}" y1="${cy - r*0.7}" x2="${cx + r*0.7}" y2="${cy + r*0.7}" stroke="#854d0e" stroke-width="2.1"/>
+    <line x1="${cx + r*0.7}" y1="${cy - r*0.7}" x2="${cx - r*0.7}" y2="${cy + r*0.7}" stroke="#854d0e" stroke-width="2.1"/>
+  `;
+  const gen = (cx, cy, r) => `
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffedd5" stroke="#9a3412" stroke-width="2.4"/>
+    <text x="${cx}" y="${cy + 6}" font-family="Arial,sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#0f172a">G</text>
+    <text x="${cx - r - 13}" y="${cy - 7}" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#0f172a">−</text>
+    <text x="${cx + r + 5}" y="${cy - 7}" font-family="Arial,sans-serif" font-size="16" font-weight="bold" fill="#dc2626">+</text>
+  `;
+  const volt = (cx, cy, r, lbl = "V") => `
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.4"/>
+    <text x="${cx}" y="${cy + 5}" font-family="Arial,sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#1e3a8a">${lbl}</text>
+  `;
+
+  // 1) Circuit en dérivation U_G = 6 V avec étiquettes propres
+  if (type === "deriv_6V") {
+    return `
+      <svg viewBox="0 0 430 225" xmlns="http://www.w3.org/2000/svg">
+        <rect width="430" height="225" rx="8" fill="#ffffff"/>
+        <polyline points="55,115 55,40 156,40" fill="none" stroke="#dc2626" stroke-width="3"/>
+        <polyline points="196,40 295,40 295,115" fill="none" stroke="#dc2626" stroke-width="3"/>
+        <line x1="55" y1="115" x2="158" y2="115" stroke="#16a34a" stroke-width="3"/>
+        <line x1="194" y1="115" x2="295" y2="115" stroke="#16a34a" stroke-width="3"/>
+        <polyline points="55,115 55,188 158,188" fill="none" stroke="#0284c7" stroke-width="3"/>
+        <polyline points="194,188 295,188 295,115" fill="none" stroke="#0284c7" stroke-width="3"/>
+        <circle cx="55" cy="115" r="5" fill="#db2777" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="295" cy="115" r="5" fill="#db2777" stroke="#fff" stroke-width="1.5"/>
+        ${gen(176, 40, 20)}
+        ${lamp(176, 115, 18, "#fef9c3")}
+        ${lamp(176, 188, 18, "#fde047")}
+        <text x="108" y="106" font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#0f172a">L<tspan dy="3" font-size="9.5">1</tspan></text>
+        <text x="108" y="179" font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#0f172a">L<tspan dy="3" font-size="9.5">2</tspan></text>
+        <rect x="310" y="24" width="108" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+        <text x="364" y="44" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#b91c1c">U<tspan dy="3" font-size="9.5">G</tspan><tspan dy="-3"> = 6 V</tspan></text>
+        <rect x="310" y="100" width="108" height="30" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.4"/>
+        <text x="364" y="120" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#15803d">U<tspan dy="3" font-size="9.5">1</tspan><tspan dy="-3"> = ? V</tspan></text>
+        <rect x="310" y="173" width="108" height="30" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"/>
+        <text x="364" y="193" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0369a1">U<tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3"> (sur L</tspan><tspan dy="3" font-size="9">2</tspan><tspan dy="-3">)</tspan></text>
+      </svg>
+      <div class="svg-caption">U<sub>G</sub> : tension aux bornes de G · U<sub>1</sub> : tension aux bornes de L<sub>1</sub> · U<sub>2</sub> : tension aux bornes de L<sub>2</sub></div>
+    `;
+  }
+
+  // 2) Circuit en dérivation 12 V (L1 12V et L2 6V)
+  if (type === "deriv_12V") {
+    return `
+      <svg viewBox="0 0 430 225" xmlns="http://www.w3.org/2000/svg">
+        <rect width="430" height="225" rx="8" fill="#ffffff"/>
+        <polyline points="55,115 55,40 156,40" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <polyline points="196,40 295,40 295,115" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <line x1="55" y1="115" x2="158" y2="115" stroke="#1e293b" stroke-width="2.8"/>
+        <line x1="194" y1="115" x2="295" y2="115" stroke="#1e293b" stroke-width="2.8"/>
+        <polyline points="55,115 55,188 158,188" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <polyline points="194,188 295,188 295,115" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <circle cx="55" cy="115" r="5" fill="#db2777" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="295" cy="115" r="5" fill="#db2777" stroke="#fff" stroke-width="1.5"/>
+        ${gen(176, 40, 20)}
+        ${lamp(176, 115, 18, "#fef08a")}
+        ${lamp(176, 188, 18, "#fde047")}
+        <text x="106" y="106" font-family="Arial,sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0f172a">L<tspan dy="3" font-size="9">1</tspan><tspan dy="-3"> (12 V)</tspan></text>
+        <text x="106" y="179" font-family="Arial,sans-serif" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#b91c1c">L<tspan dy="3" font-size="9">2</tspan><tspan dy="-3"> (6 V)</tspan></text>
+        <rect x="310" y="24" width="108" height="30" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+        <text x="364" y="44" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#b91c1c">U<tspan dy="3" font-size="9.5">G</tspan><tspan dy="-3"> = 12 V</tspan></text>
+        <rect x="310" y="100" width="108" height="30" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.4"/>
+        <text x="364" y="120" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#334155">U<tspan dy="3" font-size="9.5">1</tspan><tspan dy="-3"> = 12 V</tspan></text>
+        <rect x="310" y="173" width="108" height="30" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+        <text x="364" y="193" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#1d4ed8">U<tspan dy="3" font-size="9.5">2</tspan><tspan dy="-3"> = ? V</tspan></text>
+      </svg>
+      <div class="svg-caption">Tensions nominales : L<sub>1</sub> (12 V) et L<sub>2</sub> (6 V) branchées en dérivation sur 12 V</div>
+    `;
+  }
+
+  // 3) Voltmètre correctement branché en dérivation aux bornes de L2
+  if (type === "volt_ok") {
+    return `
+      <svg viewBox="0 0 400 245" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="245" rx="8" fill="#ffffff"/>
+        <polyline points="62,102 62,36 180,36" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <polyline points="220,36 338,36 338,102" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <line x1="62" y1="102" x2="182" y2="102" stroke="#1e293b" stroke-width="2.8"/>
+        <line x1="218" y1="102" x2="338" y2="102" stroke="#1e293b" stroke-width="2.8"/>
+        <polyline points="62,102 62,162 182,162" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <polyline points="218,162 338,162 338,102" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <circle cx="62" cy="102" r="4.8" fill="#1e293b"/>
+        <circle cx="338" cy="102" r="4.8" fill="#1e293b"/>
+        ${gen(200, 36, 20)}
+        ${lamp(200, 102, 18, "#fef9c3")}
+        ${lamp(200, 162, 18, "#fde047")}
+        <text x="108" y="94" font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#0f172a">L<tspan dy="3" font-size="9.5">1</tspan></text>
+        <text x="108" y="154" font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#0f172a">L<tspan dy="3" font-size="9.5">2</tspan></text>
+        <polyline points="146,162 146,214 184,214" fill="none" stroke="#1d4ed8" stroke-width="2.6" stroke-dasharray="5,3"/>
+        <polyline points="254,162 254,214 216,214" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="5,3"/>
+        <circle cx="146" cy="162" r="4.2" fill="#1d4ed8"/>
+        <circle cx="254" cy="162" r="4.2" fill="#dc2626"/>
+        ${volt(200, 214, 16, "V")}
+        <text x="122" y="218" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e3a8a">COM</text>
+        <text x="270" y="218" font-family="Arial,sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#dc2626">V</text>
+      </svg>
+      <div class="svg-caption">Voltmètre branché aux bornes de la lampe L<sub>2</sub> (V côté +, COM côté −)</div>
+    `;
+  }
+
+  // 4) Erreur classique : voltmètre branché en série
+  if (type === "volt_serie_ko") {
+    return `
+      <svg viewBox="0 0 380 175" xmlns="http://www.w3.org/2000/svg">
+        <rect width="380" height="175" rx="8" fill="#ffffff"/>
+        <rect x="65" y="40" width="250" height="98" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        ${gen(190, 40, 20)}
+        ${lamp(135, 138, 18, "#fef08a")}
+        ${volt(245, 138, 18, "V")}
+        <text x="135" y="112" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#0f172a">L<tspan dy="3" font-size="9.5">1</tspan></text>
+        <text x="245" y="112" font-family="Arial,sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#1e3a8a">Voltmètre</text>
+      </svg>
+      <div class="svg-caption">Montage réalisé par un élève pour mesurer la tension U<sub>1</sub> aux bornes de L<sub>1</sub></div>
+    `;
+  }
+
+  // 5) Bornes V et COM inversées sur L1
+  if (type === "volt_inv") {
+    return `
+      <svg viewBox="0 0 400 245" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="245" rx="8" fill="#ffffff"/>
+        <polyline points="62,152 62,36 180,36" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <polyline points="220,36 338,36 338,152" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <line x1="62" y1="152" x2="182" y2="152" stroke="#1e293b" stroke-width="2.8"/>
+        <line x1="218" y1="152" x2="338" y2="152" stroke="#1e293b" stroke-width="2.8"/>
+        <polyline points="62,152 62,214 182,214" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <polyline points="218,214 338,214 338,152" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <circle cx="62" cy="152" r="4.8" fill="#1e293b"/>
+        <circle cx="338" cy="152" r="4.8" fill="#1e293b"/>
+        ${gen(200, 36, 20)}
+        <text x="284" y="28" font-family="Arial,sans-serif" font-size="12" font-weight="bold" fill="#b91c1c">U<tspan dy="3" font-size="9">G</tspan><tspan dy="-3"> = 6 V</tspan></text>
+        ${lamp(200, 152, 18, "#fef9c3")}
+        ${lamp(200, 214, 18, "#fde047")}
+        <text x="98" y="144" font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#0f172a">L<tspan dy="3" font-size="9.5">1</tspan></text>
+        <text x="98" y="206" font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#0f172a">L<tspan dy="3" font-size="9.5">2</tspan></text>
+        <polyline points="146,152 146,96 184,96" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="5,3"/>
+        <polyline points="254,152 254,96 216,96" fill="none" stroke="#1d4ed8" stroke-width="2.6" stroke-dasharray="5,3"/>
+        <circle cx="146" cy="152" r="4.2" fill="#dc2626"/>
+        <circle cx="254" cy="152" r="4.2" fill="#1d4ed8"/>
+        ${volt(200, 96, 16, "V")}
+        <text x="130" y="100" font-family="Arial,sans-serif" font-size="12" font-weight="bold" text-anchor="middle" fill="#dc2626">V</text>
+        <text x="278" y="100" font-family="Arial,sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#1e3a8a">COM</text>
+      </svg>
+      <div class="svg-caption">Observe bien où sont branchées les bornes V et COM par rapport aux bornes + et − de G</div>
+    `;
+  }
+
+  // 6) Repérage des 2 nœuds et des 3 branches
+  if (type === "noeuds") {
+    return `
+      <svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+        <rect width="420" height="220" rx="8" fill="#ffffff"/>
+        <polyline points="82,112 82,38 190,38" fill="none" stroke="#dc2626" stroke-width="3"/>
+        <polyline points="230,38 338,38 338,112" fill="none" stroke="#dc2626" stroke-width="3"/>
+        <line x1="82" y1="112" x2="192" y2="112" stroke="#16a34a" stroke-width="3"/>
+        <line x1="228" y1="112" x2="338" y2="112" stroke="#16a34a" stroke-width="3"/>
+        <polyline points="82,112 82,184 192,184" fill="none" stroke="#0284c7" stroke-width="3"/>
+        <polyline points="228,184 338,184 338,112" fill="none" stroke="#0284c7" stroke-width="3"/>
+        ${gen(210, 38, 20)}
+        ${lamp(210, 112, 18, "#fef9c3")}
+        ${lamp(210, 184, 18, "#fde047")}
+        <text x="142" y="103" font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#0f172a">L<tspan dy="3" font-size="9.5">1</tspan></text>
+        <text x="142" y="175" font-family="Arial,sans-serif" font-size="13" font-weight="bold" fill="#0f172a">L<tspan dy="3" font-size="9.5">2</tspan></text>
+        <circle cx="82" cy="112" r="5.5" fill="#db2777"/>
+        <circle cx="82" cy="112" r="13" fill="none" stroke="#db2777" stroke-width="2.5" stroke-dasharray="4,2"/>
+        <circle cx="338" cy="112" r="5.5" fill="#db2777"/>
+        <circle cx="338" cy="112" r="13" fill="none" stroke="#db2777" stroke-width="2.5" stroke-dasharray="4,2"/>
+        <text x="36" y="116" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#db2777">?</text>
+        <text x="384" y="116" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#db2777">?</text>
+      </svg>
+      <div class="svg-caption">Circuit en dérivation : branche principale en rouge, branches dérivées en vert et en bleu</div>
+    `;
+  }
+
+  // 7) Schéma camping-car (batterie 12 V, plafonnier L1 12 V, veilleuse L2 6 V)
+  if (type === "camping_car") {
+    return `
+      <svg viewBox="0 0 450 225" xmlns="http://www.w3.org/2000/svg">
+        <rect width="450" height="225" rx="8" fill="#ffffff"/>
+        <polyline points="50,96 50,34 338,34" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <polyline points="50,118 50,188 108,188" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <polyline points="144,188 338,188" fill="none" stroke="#1e293b" stroke-width="2.8"/>
+        <line x1="32" y1="96" x2="68" y2="96" stroke="#1e293b" stroke-width="2.5"/>
+        <line x1="40" y1="118" x2="60" y2="118" stroke="#1e293b" stroke-width="5"/>
+        <text x="18" y="92" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#dc2626">+</text>
+        <text x="20" y="126" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#0f172a">−</text>
+        <text x="74" y="102" font-family="Arial,sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Batterie</text>
+        <text x="74" y="117" font-family="Arial,sans-serif" font-size="11.5" font-weight="bold" fill="#dc2626">U<tspan dy="3" font-size="8.5">G</tspan><tspan dy="-3"> = 12 V</tspan></text>
+        <circle cx="108" cy="188" r="3.5" fill="#1e293b"/>
+        <circle cx="144" cy="188" r="3.5" fill="#1e293b"/>
+        <line x1="108" y1="188" x2="144" y2="188" stroke="#1e293b" stroke-width="3"/>
+        <line x1="214" y1="34" x2="214" y2="90" stroke="#1e293b" stroke-width="2.8"/>
+        <line x1="214" y1="126" x2="214" y2="188" stroke="#1e293b" stroke-width="2.8"/>
+        ${lamp(214, 108, 18, "#fef08a")}
+        <text x="189" y="102" font-family="Arial,sans-serif" font-size="12" font-weight="bold" text-anchor="end" fill="#0f172a">L<tspan dy="3" font-size="9">1</tspan></text>
+        <text x="189" y="117" font-family="Arial,sans-serif" font-size="10.5" text-anchor="end" fill="#475569">(12 V)</text>
+        <polyline points="214,68 264,68 264,92" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-dasharray="4,2"/>
+        <polyline points="214,148 264,148 264,124" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-dasharray="4,2"/>
+        <circle cx="214" cy="68" r="3.2" fill="#1d4ed8"/><circle cx="214" cy="148" r="3.2" fill="#1d4ed8"/>
+        ${volt(264, 108, 15, 'V<tspan dy="3" font-size="9">1</tspan>')}
+        <line x1="338" y1="34" x2="338" y2="90" stroke="#1e293b" stroke-width="2.8"/>
+        <line x1="338" y1="126" x2="338" y2="188" stroke="#1e293b" stroke-width="2.8"/>
+        ${lamp(338, 108, 18, "#fde047")}
+        <text x="330" y="56" font-family="Arial,sans-serif" font-size="12" font-weight="bold" text-anchor="end" fill="#b91c1c">L<tspan dy="3" font-size="9">2</tspan><tspan dy="-3"> (6 V)</tspan></text>
+        <polyline points="338,68 394,68 394,92" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-dasharray="4,2"/>
+        <polyline points="338,148 394,148 394,124" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-dasharray="4,2"/>
+        <circle cx="338" cy="68" r="3.2" fill="#1d4ed8"/><circle cx="338" cy="148" r="3.2" fill="#1d4ed8"/>
+        ${volt(394, 108, 15, 'V<tspan dy="3" font-size="9">2</tspan>')}
+        <circle cx="214" cy="34" r="4.8" fill="#db2777"/><circle cx="214" cy="188" r="4.8" fill="#db2777"/>
+      </svg>
+      <div class="svg-caption">Éclairage d'un camping-car : V<sub>1</sub> mesure U<sub>1</sub> aux bornes de L<sub>1</sub> · V<sub>2</sub> mesure U<sub>2</sub> aux bornes de L<sub>2</sub></div>
+    `;
+  }
+
+  return "";
+}
+
+/* ==================== BANQUE DE 40 QUESTIONS (8 PAR THÈME x 5 THÈMES) ==================== */
+const BANK = [
+  // === THÈME 1 : Voltmètre, unité et branchement (8) ===
+  { t:"Voltmètre & mesure", q:"Quelle est l'unité de mesure de la tension électrique ?", o:["Le volt (V)","L'ampère (A)","Le watt (W)","L'ohm (Ω)"], a:0, e:"La tension électrique (notée U) s'exprime en volts (V)." },
+  { t:"Voltmètre & mesure", q:"Quel appareil permet de mesurer la tension électrique aux bornes d'un dipôle ?", o:["Un voltmètre","Un ampèremètre","Un dynamomètre","Un thermomètre"], a:0, e:"Le voltmètre mesure la tension ; l'ampèremètre mesure l'intensité du courant." },
+  { t:"Voltmètre & mesure", q:"Comment branche-t-on toujours un voltmètre pour mesurer la tension U<sub>1</sub> aux bornes d'une lampe L<sub>1</sub> ?", o:["En dérivation aux bornes de la lampe L<sub>1</sub>","En série à côté de la lampe L<sub>1</sub>","Uniquement sur la borne + du générateur","À la place de la lampe L<sub>1</sub>"], a:0, e:"Un voltmètre se branche toujours en dérivation aux bornes du dipôle, sans débrancher le circuit existant." },
+  { t:"Voltmètre & mesure", q:"Quelles bornes du multimètre utilise-t-on pour mesurer une tension électrique ?", o:["Les bornes V et COM","Les bornes 10 A et COM","Les bornes mA et V","Les bornes + et −"], a:0, e:"En mode voltmètre, on branche les deux fils sur la borne V et la borne COM." },
+  { t:"Voltmètre & mesure", q:"Pour obtenir une valeur positive lors de la mesure de U<sub>G</sub> (tension aux bornes du générateur), la borne V du voltmètre doit être reliée :", o:["Du côté de la borne + du générateur","Du côté de la borne − du générateur","Sur la borne COM","N'importe où, le sens ne change rien"], a:0, e:"La borne V va du côté + du générateur et la borne COM du côté −." },
+  { t:"Voltmètre & mesure", q:"Pour mesurer une tension U<sub>G</sub> d'environ 6 V aux bornes du générateur, quel calibre continu choisir parmi ceux-ci ?", o:["20 V","2 V","200 mV","600 V"], a:0, e:"20 V est le calibre juste supérieur à 6 V : la mesure est précise et sans surcharge." },
+  { t:"Voltmètre & mesure", q:"Que se passe-t-il si on inverse les branchements des bornes V et COM du voltmètre aux bornes d'une lampe ?", o:["La valeur affichée est précédée d'un signe « − »","Le fusible grille immédiatement","Les lampes s'éteignent","Le voltmètre affiche 0 V"], a:0, e:"Inverser V et COM n'abîme pas le voltmètre mais fait apparaître un signe négatif (ex : −6,0 V)." },
+  { t:"Voltmètre & mesure", q:"Quelle lettre représente la grandeur « tension électrique » dans une formule (ex : tension aux bornes de L<sub>1</sub>) ?", o:["U (ex : U<sub>1</sub>)","I (ex : I<sub>1</sub>)","R (ex : R<sub>1</sub>)","V (ex : V<sub>1</sub>)"], a:0, e:"U est le symbole de la grandeur tension (U<sub>1</sub> aux bornes de L<sub>1</sub>) ; V est le symbole de son unité (le volt)." },
+
+  // === THÈME 2 : Loi d'unicité des tensions (8) ===
+  { t:"Loi d'unicité des tensions", q:"Dans un circuit en dérivation comportant un générateur G et deux lampes L<sub>1</sub> et L<sub>2</sub>, quelle relation relie U<sub>G</sub> (tension aux bornes de G), U<sub>1</sub> (tension aux bornes de L<sub>1</sub>) et U<sub>2</sub> (tension aux bornes de L<sub>2</sub>) ?", o:["U<sub>G</sub> = U<sub>1</sub> = U<sub>2</sub>","U<sub>G</sub> = U<sub>1</sub> + U<sub>2</sub>","U<sub>G</sub> = U<sub>1</sub> − U<sub>2</sub>","U<sub>1</sub> = U<sub>G</sub> + U<sub>2</sub>"], a:0, e:"C'est la loi d'unicité des tensions : la tension est la même aux bornes de tous les dipôles branchés en dérivation." },
+  { t:"Loi d'unicité des tensions", q:"Comment s'appelle la loi des tensions dans un circuit en dérivation ?", o:["La loi d'unicité des tensions","La loi d'additivité des tensions","La loi d'additivité des intensités","La loi d'unicité des intensités"], a:0, e:"En dérivation, la tension est unique (identique aux bornes de chaque branche) : c'est la loi d'unicité des tensions." },
+  { t:"Loi d'unicité des tensions", q:"Un générateur délivre une tension U<sub>G</sub> = 6 V et alimente deux lampes L<sub>1</sub> et L<sub>2</sub> branchées en dérivation. Quelle est la tension U<sub>2</sub> aux bornes de la lampe L<sub>2</sub> ?", o:["U<sub>2</sub> = 6 V","U<sub>2</sub> = 3 V","U<sub>2</sub> = 12 V","U<sub>2</sub> = 0 V"], a:0, e:"D'après la loi d'unicité des tensions en dérivation, U<sub>2</sub> = U<sub>G</sub> = 6 V." },
+  { t:"Loi d'unicité des tensions", q:"Deux lampes différentes L<sub>1</sub> et L<sub>2</sub> sont branchées en dérivation sur une pile de tension U<sub>G</sub> = 4,5 V. Que valent U<sub>1</sub> (aux bornes de L<sub>1</sub>) et U<sub>2</sub> (aux bornes de L<sub>2</sub>) ?", o:["U<sub>1</sub> = 4,5 V et U<sub>2</sub> = 4,5 V","U<sub>1</sub> = 2,25 V et U<sub>2</sub> = 2,25 V","U<sub>1</sub> = 9 V et U<sub>2</sub> = 9 V","On ne peut pas savoir car les lampes sont différentes"], a:0, e:"Même si les lampes sont différentes, elles reçoivent toutes les deux la même tension : U<sub>1</sub> = U<sub>2</sub> = 4,5 V." },
+  { t:"Loi d'unicité des tensions", q:"Dans un circuit en dérivation, on mesure une tension U<sub>1</sub> = 9,0 V aux bornes de la lampe L<sub>1</sub>. Quelle est la valeur de la tension U<sub>G</sub> aux bornes du générateur ?", o:["U<sub>G</sub> = 9,0 V","U<sub>G</sub> = 18,0 V","U<sub>G</sub> = 4,5 V","U<sub>G</sub> = 0 V"], a:0, e:"En dérivation, U<sub>G</sub> = U<sub>1</sub> = 9,0 V." },
+  { t:"Loi d'unicité des tensions", q:"Trois lampes L<sub>1</sub>, L<sub>2</sub> et L<sub>3</sub> sont branchées en dérivation sur un générateur de tension U<sub>G</sub> = 12 V. Que vaut la tension U<sub>3</sub> aux bornes de la 3<sup>e</sup> lampe L<sub>3</sub> ?", o:["U<sub>3</sub> = 12 V","U<sub>3</sub> = 4 V","U<sub>3</sub> = 6 V","U<sub>3</sub> = 36 V"], a:0, e:"La tension reste égale à 12 V aux bornes de chaque branche dérivée : U<sub>1</sub> = U<sub>2</sub> = U<sub>3</sub> = U<sub>G</sub> = 12 V." },
+  { t:"Loi d'unicité des tensions", q:"Lors d'un TP (générateur réglé sur 6 V), un élève mesure U<sub>G</sub> = 6,02 V (aux bornes de G), U<sub>1</sub> = 5,98 V (aux bornes de L<sub>1</sub>) et U<sub>2</sub> = 5,97 V (aux bornes de L<sub>2</sub>). Que doit-il conclure ?", o:["Les tensions U<sub>G</sub>, U<sub>1</sub> et U<sub>2</sub> sont égales aux incertitudes de mesure près","U<sub>G</sub> est la somme de U<sub>1</sub> et U<sub>2</sub>","Les trois tensions sont totalement différentes","Son voltmètre est cassé"], a:0, e:"De faibles écarts de quelques centièmes de volt sont normaux (précision, fils) : on conclut U<sub>G</sub> = U<sub>1</sub> = U<sub>2</sub>." },
+  { t:"Loi d'unicité des tensions", q:"Complète l'énoncé : « Dans un circuit en dérivation, la tension électrique est ... aux bornes de tous les dipôles. »", o:["la même","partagée","additionnée","divisée par deux"], a:0, e:"Dans un circuit en dérivation, la tension électrique est la même aux bornes de tous les dipôles." },
+
+  // === THÈME 3 : Lecture de schémas (8) ===
+  { t:"Lecture de schémas", svg:"deriv_6V", q:"Sur ce schéma, la tension aux bornes du générateur vaut U<sub>G</sub> = 6 V. Quelle est la valeur de la tension U<sub>1</sub> aux bornes de la lampe L<sub>1</sub> ?", o:["U<sub>1</sub> = 6 V","U<sub>1</sub> = 3 V","U<sub>1</sub> = 12 V","U<sub>1</sub> = 2 V"], a:0, e:"L<sub>1</sub> est branchée en dérivation avec le générateur G, donc U<sub>1</sub> = U<sub>G</sub> = 6 V." },
+  { t:"Lecture de schémas", svg:"volt_ok", q:"Sur ce schéma, quelle grandeur mesure le voltmètre V ?", o:["La tension U<sub>2</sub> aux bornes de la lampe L<sub>2</sub>","L'intensité I<sub>2</sub> dans la lampe L<sub>2</sub>","La somme U<sub>1</sub> + U<sub>2</sub>","Aucune, il est mal branché"], a:0, e:"Le voltmètre est branché en dérivation aux bornes de L<sub>2</sub> avec V côté + et COM côté − : il mesure U<sub>2</sub>." },
+  { t:"Lecture de schémas", svg:"volt_serie_ko", q:"Quel est le problème sur le montage schématisé ci-dessous ?", o:["Le voltmètre est branché en série au lieu d'être en dérivation aux bornes de L<sub>1</sub>","Le générateur G est branché à l'envers","Il manque obligatoirement une deuxième lampe L<sub>2</sub>","Le symbole du voltmètre est faux"], a:0, e:"Un voltmètre ne se branche jamais en série dans une boucle : il doit être placé en dérivation aux bornes de L<sub>1</sub>." },
+  { t:"Lecture de schémas", svg:"volt_inv", q:"Sur ce schéma (U<sub>G</sub> = 6 V aux bornes du générateur), que va afficher le voltmètre branché aux bornes de la lampe L<sub>1</sub> ?", o:["−6 V (valeur négative)","+6 V","0 V","12 V"], a:0, e:"La borne V est reliée du côté − du générateur et COM du côté + : le voltmètre mesure −U<sub>1</sub> = −6 V." },
+  { t:"Lecture de schémas", svg:"noeuds", q:"Que représentent les deux points entourés en rose sur ce circuit en dérivation ?", o:["Les 2 nœuds du circuit","Les 2 bornes du voltmètre","Des interrupteurs ouverts","Des courts-circuits"], a:0, e:"Un nœud est un point du circuit où se rejoignent au moins 3 fils sur le schéma." },
+  { t:"Lecture de schémas", svg:"deriv_12V", q:"Sur ce schéma (U<sub>G</sub> = 12 V aux bornes de G), quelle est la tension U<sub>2</sub> reçue par la lampe L<sub>2</sub> (dont la tension nominale est 6 V) ?", o:["U<sub>2</sub> = 12 V","U<sub>2</sub> = 6 V","U<sub>2</sub> = 18 V","U<sub>2</sub> = 0 V"], a:0, e:"En dérivation sur 12 V, la tension aux bornes de L<sub>2</sub> vaut U<sub>2</sub> = U<sub>G</sub> = 12 V (elle est donc en surtension)." },
+  { t:"Lecture de schémas", svg:"deriv_6V", q:"Combien de branches dérivées (sans compter la branche principale en rouge) comporte ce circuit ?", o:["2 branches dérivées (celle de L<sub>1</sub> et celle de L<sub>2</sub>)","1 branche dérivée","3 branches dérivées","4 branches dérivées"], a:0, e:"La branche rouge avec le générateur G est la branche principale ; les branches verte (L<sub>1</sub>) et bleue (L<sub>2</sub>) sont les 2 branches dérivées." },
+  { t:"Lecture de schémas", svg:"volt_ok", q:"Si l'on débranche le voltmètre V de ce circuit, que font les lampes L<sub>1</sub> et L<sub>2</sub> ?", o:["Elles continuent de briller normalement","Elles s'éteignent toutes les deux","Seule L<sub>2</sub> s'éteint","Seule L<sub>1</sub> s'éteint"], a:0, e:"Le voltmètre étant en dérivation, le retirer n'ouvre aucune des boucles des lampes." },
+
+  // === THÈME 4 : Adaptation, tension nominale et éclat (8) ===
+  { t:"Adaptation & éclat", q:"Qu'appelle-t-on la « tension nominale » inscrite sur une lampe ?", o:["La tension pour laquelle la lampe brille normalement","La tension maximale avant explosion","La tension mesurée quand la lampe est éteinte","L'intensité du courant qui la traverse"], a:0, e:"La tension nominale est la tension indiquée sur le culot de la lampe pour un fonctionnement normal." },
+  { t:"Adaptation & éclat", q:"Une lampe L<sub>1</sub> (tension nominale 12 V) et une lampe L<sub>2</sub> (tension nominale 6 V) sont en dérivation sur un générateur de tension U<sub>G</sub> = 6 V. Comment brille L<sub>1</sub> ?", o:["Faiblement, car elle reçoit U<sub>1</sub> = 6 V < 12 V (sous-tension)","Normalement","Très fortement, elle risque de griller","Elle grille instantanément"], a:0, e:"L<sub>1</sub> reçoit U<sub>1</sub> = 6 V alors que sa tension nominale est de 12 V : elle est en sous-tension et brille faiblement." },
+  { t:"Adaptation & éclat", q:"Dans le même montage (U<sub>G</sub> = 6 V, L<sub>1</sub> de 12 V et L<sub>2</sub> de 6 V en dérivation), comment brille la lampe L<sub>2</sub> ?", o:["Normalement, car elle reçoit U<sub>2</sub> = 6 V (elle est adaptée)","Faiblement (sous-tension)","En surtension","Elle ne s'allume pas"], a:0, e:"L<sub>2</sub> reçoit U<sub>2</sub> = 6 V, ce qui correspond exactement à sa tension nominale (6 V) : elle est adaptée." },
+  { t:"Adaptation & éclat", svg:"camping_car", q:"Dans ce camping-car (batterie U<sub>G</sub> = 12 V), on branche en dérivation le plafonnier L<sub>1</sub> (12 V) et la veilleuse L<sub>2</sub> (6 V). Que risque la veilleuse L<sub>2</sub> ?", o:["Elle reçoit U<sub>2</sub> = 12 V : elle est en surtension et risque de griller","Elle va briller faiblement","Elle va briller normalement","Elle ne recevra que 6 V"], a:0, e:"En dérivation sur 12 V, la tension aux bornes de L<sub>2</sub> est U<sub>2</sub> = 12 V > 6 V : c'est une surtension, elle risque de griller." },
+  { t:"Adaptation & éclat", q:"Pour qu'une lampe L<sub>2</sub> fonctionne normalement en dérivation sur un générateur de tension U<sub>G</sub> = 12 V, quelle tension nominale choisir ?", o:["12 V","6 V","24 V","3,5 V"], a:0, e:"Une lampe est adaptée quand la tension U<sub>2</sub> qu'elle reçoit est égale à sa tension nominale (12 V)." },
+  { t:"Adaptation & éclat", q:"On règle le générateur sur U<sub>G</sub> = 6 V. Deux lampes L<sub>1</sub> et L<sub>2</sub> de tension nominale 6 V sont branchées en dérivation. Comment brillent-elles ?", o:["Toutes les deux brillent normalement (U<sub>1</sub> = U<sub>2</sub> = 6 V)","Elles brillent faiblement car la tension est divisée par 2","Seule la lampe L<sub>1</sub> brille normalement","Elles sont en surtension"], a:0, e:"Chaque lampe reçoit 6 V (U<sub>1</sub> = U<sub>2</sub> = U<sub>G</sub> = 6 V), donc les deux brillent normalement." },
+  { t:"Adaptation & éclat", q:"Une lampe L<sub>1</sub> de tension nominale 6 V reçoit une tension U<sub>1</sub> = 2 V à ses bornes. Dans quel état est-elle ?", o:["En sous-tension","Adaptée","En surtension","En court-circuit"], a:0, e:"U<sub>1</sub> = 2 V est inférieur à sa tension nominale de 6 V : la lampe est en sous-tension." },
+  { t:"Adaptation & éclat", q:"Pourquoi ne faut-il pas brancher une lampe L<sub>2</sub> (3,5 V) en dérivation sur un générateur réglé sur U<sub>G</sub> = 12 V ?", o:["Elle recevrait U<sub>2</sub> = 12 V : forte surtension, elle grillerait","Elle ne s'allumerait pas du tout","Le générateur s'éteindrait tout seul","La tension se diviserait automatiquement"], a:0, e:"12 V est très supérieur à 3,5 V : la lampe serait en surtension et son filament fondrait." },
+
+  // === THÈME 5 : Indépendance des branches & vie quotidienne (8) ===
+  { t:"Indépendance & maison", q:"Dans une maison, comment sont branchés les appareils électriques (lampes, télévision, prises de courant) ?", o:["En dérivation","En série","Dans une seule boucle","Alternativement en série et en dérivation"], a:0, e:"Dans une habitation, tous les appareils sont en dérivation pour recevoir 230 V et fonctionner indépendamment." },
+  { t:"Indépendance & maison", q:"Quelle est la tension électrique aux bornes d'une prise de courant domestique en France ?", o:["230 V","12 V","6 V","1 000 V"], a:0, e:"En France, les prises domestiques délivrent une tension efficace de 230 V." },
+  { t:"Indépendance & maison", q:"On branche un grille-pain (appareil 1) et une lampe (appareil 2) sur une multiprise (en dérivation sur 230 V). Quelle tension reçoit chaque appareil ?", o:["U<sub>1</sub> = 230 V et U<sub>2</sub> = 230 V","U<sub>1</sub> = 115 V et U<sub>2</sub> = 115 V","U<sub>1</sub> = 460 V et U<sub>2</sub> = 460 V","0 V si l'un des deux est éteint"], a:0, e:"Les prises d'une multiprise sont en dérivation : chaque appareil reçoit la même tension de 230 V." },
+  { t:"Indépendance & maison", q:"Dans un circuit en dérivation sur un générateur (U<sub>G</sub> = 6 V), la lampe L<sub>1</sub> grille. Quelle tension U<sub>2</sub> reçoit encore la lampe L<sub>2</sub> ?", o:["U<sub>2</sub> = 6 V (L<sub>2</sub> continue de briller normalement)","U<sub>2</sub> = 0 V (L<sub>2</sub> s'éteint)","U<sub>2</sub> = 12 V (L<sub>2</sub> grille aussi)","U<sub>2</sub> = 3 V"], a:0, e:"Les branches dérivées sont indépendantes : si L<sub>1</sub> grille, L<sub>2</sub> reste reliée au générateur et reçoit U<sub>2</sub> = 6 V." },
+  { t:"Indépendance & maison", q:"On ajoute une 3<sup>e</sup> lampe L<sub>3</sub> en dérivation aux bornes d'un générateur (U<sub>G</sub> = 6 V). Comment évolue la tension U<sub>1</sub> aux bornes de L<sub>1</sub> ?", o:["Elle reste égale à U<sub>1</sub> = 6 V","Elle diminue à 2 V","Elle augmente à 18 V","Elle devient nulle"], a:0, e:"Ajouter une branche en dérivation ne modifie pas la tension du générateur aux bornes des autres lampes : U<sub>1</sub> reste à 6 V." },
+  { t:"Indépendance & maison", q:"Si on dévisse la lampe L<sub>2</sub> dans un circuit en dérivation, que fait la lampe L<sub>1</sub> ?", o:["Elle continue de briller avec exactement le même éclat","Elle s'éteint immédiatement","Elle brille deux fois plus fort","Elle brille deux fois moins fort"], a:0, e:"La tension U<sub>1</sub> aux bornes de L<sub>1</sub> reste égale à U<sub>G</sub> : son éclat ne change pas." },
+  { t:"Indépendance & maison", q:"Quelle grandeur physique augmente dans la branche principale quand on branche plusieurs appareils sur une même multiprise ?", o:["L'intensité du courant I<sub>G</sub> (la tension reste à 230 V)","La tension électrique U<sub>G</sub>","Le nombre de voltmètres","Rien n'augmente"], a:0, e:"La tension reste fixe à 230 V (unicité), mais l'intensité principale s'additionne (risque de surcharge)." },
+  { t:"Indépendance & maison", svg:"camping_car", q:"Dans ce camping-car (batterie U<sub>G</sub> = 12 V), si l'interrupteur de la branche principale est OUVERT, quelle valeur indiquera le voltmètre V<sub>1</sub> (tension U<sub>1</sub> aux bornes de L<sub>1</sub>) ?", o:["U<sub>1</sub> = 0 V","U<sub>1</sub> = 12 V","U<sub>1</sub> = 6 V","U<sub>1</sub> = 230 V"], a:0, e:"Si l'interrupteur de la branche principale est ouvert, le circuit n'est plus alimenté : U<sub>1</sub> = U<sub>2</sub> = 0 V." }
+];
+
+let quiz = [], idx = 0, score = 0, startTime = 0, timerInt = null;
+let student = { nom:"", prenom:"", classe:"" }, history = [], lastPayload = null;
+
+function stripHTML(str) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = str;
+  return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pick10Questions() {
+  const themes = [...new Set(BANK.map(x => x.t))];
+  let chosen = [];
+  themes.forEach(th => {
+    const pool = shuffle(BANK.filter(x => x.t === th));
+    chosen.push(pool[0], pool[1]);
+  });
+  return shuffle(chosen).map(q => {
+    const opts = q.o.map((txt, i) => ({ txt, ok: i === q.a }));
+    return { ...q, shuffledOpts: shuffle(opts) };
+  });
+}
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function startQuiz() {
+  const nom = document.getElementById("inp-nom").value.trim().toUpperCase();
+  const prenom = document.getElementById("inp-prenom").value.trim();
+  const classe = document.getElementById("inp-classe").value.trim().toUpperCase();
+  if (!nom || !prenom || !classe) {
+    document.getElementById("start-err").classList.remove("hidden");
+    return;
+  }
+  document.getElementById("start-err").classList.add("hidden");
+  student = { nom, prenom, classe };
+  launchSession();
+}
+
+function launchSession() {
+  quiz = pick10Questions();
+  idx = 0; score = 0; history = [];
+  startTime = Date.now();
+  clearInterval(timerInt);
+  timerInt = setInterval(() => {
+    const sec = Math.floor((Date.now() - startTime) / 1000);
+    document.getElementById("q-timer").textContent = formatTime(sec);
+  }, 500);
+  document.getElementById("screen-start").classList.add("hidden");
+  document.getElementById("screen-result").classList.add("hidden");
+  document.getElementById("screen-quiz").classList.remove("hidden");
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = quiz[idx];
+  document.getElementById("q-counter").textContent = `Question ${idx + 1} / ${quiz.length}`;
+  document.getElementById("progress-bar").style.width = `${(idx / quiz.length) * 100}%`;
+  document.getElementById("q-theme").textContent = q.t;
+  document.getElementById("q-text").innerHTML = q.q;
+
+  const svgBox = document.getElementById("q-svg");
+  if (q.svg) {
+    svgBox.innerHTML = getSVG(q.svg);
+    svgBox.classList.remove("hidden");
+  } else {
+    svgBox.innerHTML = "";
+    svgBox.classList.add("hidden");
+  }
+
+  const fb = document.getElementById("q-feedback");
+  fb.className = "feedback hidden";
+  fb.innerHTML = "";
+  const btnNext = document.getElementById("btn-next");
+  btnNext.classList.add("hidden");
+  btnNext.textContent = idx === quiz.length - 1 ? "Voir mon résultat" : "Question suivante";
+
+  const optDiv = document.getElementById("q-options");
+  optDiv.innerHTML = "";
+  q.shuffledOpts.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "opt-btn";
+    b.innerHTML = `<strong>${String.fromCharCode(65 + i)}.</strong> ${opt.txt}`;
+    b.onclick = () => selectAnswer(b, opt, q);
+    optDiv.appendChild(b);
+  });
+}
+
+function selectAnswer(btn, chosen, q) {
+  const buttons = document.querySelectorAll("#q-options .opt-btn");
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (q.shuffledOpts[i].ok) b.classList.add("correct");
+  });
+  const fb = document.getElementById("q-feedback");
+  if (chosen.ok) {
+    score++;
+    fb.className = "feedback ok";
+    fb.innerHTML = "<strong>Bonne réponse !</strong> " + q.e;
+  } else {
+    btn.classList.add("wrong");
+    fb.className = "feedback ko";
+    fb.innerHTML = "<strong>Incorrect.</strong> " + q.e;
+  }
+  history.push({ q: q.q, chosen: chosen.txt, correct: q.o[q.a], ok: chosen.ok, e: q.e });
+  document.getElementById("btn-next").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  idx++;
+  if (idx < quiz.length) {
+    showQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+function finishQuiz() {
+  clearInterval(timerInt);
+  const elapsedSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+  const note20 = score * 2;
+  const pct = Math.round((score / quiz.length) * 100);
+  const errs = history
+    .filter(h => !h.ok)
+    .map((h, i) => `${i+1}) ${stripHTML(h.q)} [Répondu: ${stripHTML(h.chosen)}]`)
+    .join(" | ") || "Aucune erreur";
+
+  document.getElementById("screen-quiz").classList.add("hidden");
+  document.getElementById("screen-result").classList.remove("hidden");
+  document.getElementById("res-student").textContent = `${student.prenom} ${student.nom} (${student.classe})`;
+  document.getElementById("res-score").textContent = `${score} / 10`;
+  document.getElementById("res-details").textContent = `Soit ${note20} / 20 (${pct} %) · Temps : ${formatTime(elapsedSec)}`;
+
+  document.getElementById("res-review").innerHTML = history.map((h, i) => `
+    <div class="review-item ${h.ok ? "ok" : "ko"}">
+      <strong>Q${i+1}. ${h.q}</strong><br>
+      Ta réponse : <em>${h.chosen}</em> ${h.ok ? "✅" : `❌ · Bonne réponse : <strong>${h.correct}</strong>`}<br>
+      <span style="color:#475569; font-size:0.85rem;">${h.e}</span>
+    </div>
+  `).join("");
+
+  lastPayload = {
+    date: new Date().toLocaleString("fr-FR"),
+    nom: student.nom,
+    prenom: student.prenom,
+    classe: student.classe,
+    note: score,
+    noteSur20: note20,
+    pourcentage: pct,
+    tempsSecondes: elapsedSec,
+    tempsFormate: formatTime(elapsedSec),
+    detailsErreurs: errs
+  };
+  sendToSheet();
+}
+
+function sendToSheet() {
+  const st = document.getElementById("sheet-status");
+  const retry = document.getElementById("btn-retry-send");
+  st.className = "status-box";
+  st.textContent = "Envoi de la note vers le tableau du professeur...";
+  retry.classList.add("hidden");
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(lastPayload)
+  })
+  .then(() => {
+    st.className = "status-box sent";
+    st.textContent = "Note transmise au professeur avec succès.";
+  })
+  .catch(() => {
+    st.className = "status-box err";
+    st.textContent = "Échec de l'envoi (vérifie la connexion Wi-Fi) et clique sur Réessayer.";
+    retry.classList.remove("hidden");
+  });
+}
+
+function restartQuiz() {
+  launchSession();
+}
+</script>
+</body>
+</html>
